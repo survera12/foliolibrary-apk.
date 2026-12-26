@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FolioLibrary" />
   <link rel="manifest" href="manifest.json" />
-  <title>FolioLibrary — Books, Notes, Scanner & Spreadsheets</title>
+  <title>FolioLibrary — Books, Notes, Budgets & Scanner</title>
   <style>
     :root {
       --bg-app: #f3ede2;
@@ -23,6 +23,8 @@
       --accent: #8b4513;
       --accent-hover: #6e350d;
       --danger: #b83b3b;
+      --success: #246b3b;
+      --warn: #b7791f;
       --star: #d99b26;
       --code-bg: #efeae0;
 
@@ -61,6 +63,8 @@
       --accent: #d48c46;
       --accent-hover: #e09f5e;
       --danger: #e05c5c;
+      --success: #4ade80;
+      --warn: #fbbf24;
       --star: #eab308;
       --code-bg: #2c2722;
 
@@ -515,6 +519,7 @@
     }
     .cover-preview-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
+    /* ================= BOOK WORKSPACE ================= */
     .book-view { flex: 1; display: none; overflow: hidden; position: relative; min-height: 0; }
     .book-view.active { display: flex; }
 
@@ -581,7 +586,13 @@
     .note-nav-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .note-star-mini { color: var(--star); font-size: 0.8rem; }
 
-    .sidebar-footer { padding: 10px 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+    .sidebar-footer {
+      padding: 10px 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
 
     .note-workspace {
       flex: 1; display: flex; flex-direction: column; background: var(--bg-surface);
@@ -695,6 +706,7 @@
     .task-item { list-style: none; margin-left: -20px; display: flex; align-items: baseline; gap: 8px; }
     .task-item input[type="checkbox"] { accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
 
+    /* ================= SPREADSHEET & MONEY BUDGET ================= */
     .sheet-container { flex: 1; display: none; flex-direction: column; overflow: hidden; }
     .sheet-container.active { display: flex; }
     .sheet-toolbar {
@@ -702,9 +714,61 @@
       background: var(--bg-app); display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0;
     }
     .sheet-hint { margin-left: auto; font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
-    .sheet-grid-wrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px 20px 60px; }
+
+    .budget-summary-bar {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .budget-summary-bar.active { display: flex; }
+
+    .budget-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .budget-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .budget-card-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+    .budget-card-val { font-size: 1.08rem; font-weight: 700; font-family: var(--font-sans); }
+    .budget-card-val.pos { color: var(--success); }
+    .budget-card-val.neg { color: var(--danger); }
+
+    .budget-meter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .budget-meter-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .budget-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .sheet-grid-wrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 20px 60px; }
     .sheet-table { border-collapse: collapse; min-width: 100%; background: var(--bg-surface); font-size: 0.9rem; }
-    .sheet-table th, .sheet-table td { border: 1px solid var(--border); padding: 0; min-width: 110px; height: 36px; }
+    .sheet-table th, .sheet-table td { border: 1px solid var(--border); padding: 0; min-width: 104px; height: 36px; }
     .sheet-table th {
       background: var(--bg-sidebar); color: var(--text-muted); font-size: 0.76rem; font-weight: 700;
       text-align: center; user-select: none; position: sticky; top: 0; z-index: 2;
@@ -717,6 +781,8 @@
     }
     .sheet-cell-input:focus { background: var(--bg-input); box-shadow: inset 0 0 0 2px var(--accent); }
     .sheet-row-header .sheet-cell-input { font-weight: 700; background: rgba(139, 69, 19, 0.05); }
+    .sheet-row-income td:first-of-type .sheet-cell-input,
+    .sheet-row-income .sheet-cell-input { background: rgba(36, 107, 59, 0.06); }
 
     .note-statusbar {
       height: 32px; padding: 0 18px; border-top: 1px solid var(--border);
@@ -768,58 +834,24 @@
 
     .camera-video { width: 100%; max-height: 55dvh; border-radius: 10px; background: #000; object-fit: cover; }
 
-    /* Document Scan Preview & Chart Cropping */
     .scan-preview-wrap { display: none; flex-direction: column; gap: 8px; }
     .scan-preview-wrap.active { display: flex; }
-
-    .scan-image-stage {
-      position: relative;
-      display: inline-block;
-      margin: 0 auto;
-      max-width: 100%;
-      user-select: none;
-    }
-    .scan-image-stage.cropping {
-      cursor: crosshair;
-      touch-action: none;
-      outline: 2px dashed var(--accent);
-      border-radius: 8px;
-    }
+    .scan-image-stage { position: relative; display: inline-block; margin: 0 auto; max-width: 100%; user-select: none; }
+    .scan-image-stage.cropping { cursor: crosshair; touch-action: none; outline: 2px dashed var(--accent); border-radius: 8px; }
     .scan-preview-img {
-      display: block;
-      max-height: 220px;
-      max-width: 100%;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-app);
+      display: block; max-height: 220px; max-width: 100%; object-fit: contain;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--bg-app);
     }
     .scan-crop-box {
-      position: absolute;
-      border: 2px solid #eab308;
-      background: rgba(234, 179, 8, 0.22);
-      pointer-events: none;
-      display: none;
-      border-radius: 3px;
+      position: absolute; border: 2px solid #eab308; background: rgba(234, 179, 8, 0.22);
+      pointer-events: none; display: none; border-radius: 3px;
     }
-
     .scan-charts-wrap {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      background: var(--bg-app);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 8px;
+      display: none; flex-direction: column; gap: 6px;
+      background: var(--bg-app); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px;
     }
     .scan-charts-wrap.has-charts { display: flex; }
-    .scan-charts-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
+    .scan-charts-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
     .scan-progress-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; display: none; }
     .scan-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
 
@@ -882,8 +914,10 @@
       .note-photos-strip { padding: 8px 14px; }
       .reader-pane { padding: 16px 18px 70px; border-left: none; }
       .format-bar, .sheet-toolbar { padding: 6px 12px; }
+      .budget-summary-bar { padding: 10px 12px; }
+      .budget-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .sheet-grid-wrap { padding: 10px 10px 50px; }
-      .sheet-table th, .sheet-table td { min-width: 92px; }
+      .sheet-table th, .sheet-table td { min-width: 90px; }
     }
   </style>
 </head>
@@ -964,9 +998,10 @@
         <div id="tocList" class="toc-list"></div>
 
         <div class="sidebar-footer">
-          <button id="btnAddChapter" class="btn btn-sm" style="flex:1;">+ Chapter</button>
-          <button id="btnAddNote" class="btn btn-primary btn-sm" style="flex:1;">+ Page</button>
-          <button id="btnAddSheet" class="btn btn-sm" style="flex:1;">📊 + Sheet</button>
+          <button id="btnAddChapter" class="btn btn-sm">+ Chapter</button>
+          <button id="btnAddNote" class="btn btn-primary btn-sm">+ Page</button>
+          <button id="btnAddSheet" class="btn btn-sm">📊 + Sheet</button>
+          <button id="btnAddBudget" class="btn btn-sm">💰 + Budget</button>
         </div>
       </aside>
 
@@ -974,11 +1009,12 @@
         <div id="noteEmptyState" class="note-empty-state">
           <div style="font-size:2.6rem;">📖</div>
           <h2 style="margin:0; font-family:var(--font-serif);">Open a page or start a new one</h2>
-          <p style="margin:0; max-width:340px;">Take photos, scan documents & charts into organized notes, build spreadsheets, and share notebooks.</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <p style="margin:0; max-width:340px;">Take photos, scan documents & charts into organized notes, track money budgets, and share notebooks.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
             <button id="btnEmptyOpenToc" class="btn btn-mobile-toc">📑 Contents</button>
             <button id="btnEmptyNewNote" class="btn btn-primary">+ New Page</button>
-            <button id="btnEmptyNewSheet" class="btn">📊 + Spreadsheet</button>
+            <button id="btnEmptyNewSheet" class="btn">📊 + Sheet</button>
+            <button id="btnEmptyNewBudget" class="btn">💰 + Money Budget</button>
           </div>
         </div>
 
@@ -989,7 +1025,8 @@
               <select id="noteChapterSelect" class="chapter-select" title="Move to chapter"></select>
               <button id="btnToggleBookmark" class="btn btn-sm" title="Bookmark">☆</button>
               <button id="btnOpenScanModal" class="btn btn-sm" title="Scan Document or Import File">📄 Scan / Import</button>
-              <button id="btnQuickNewSheet" class="btn btn-sm" title="Add Spreadsheet to Book">📊 + Sheet</button>
+              <button id="btnQuickNewSheet" class="btn btn-sm" title="Add Spreadsheet">📊 + Sheet</button>
+              <button id="btnQuickNewBudget" class="btn btn-sm" title="Add Money Budget">💰 + Budget</button>
               <button id="btnShareCurrentBook" class="btn btn-sm" title="Share Notebook via Email">✉️ Share</button>
             </div>
 
@@ -1038,15 +1075,56 @@
             </div>
           </div>
 
+          <!-- Spreadsheet & Money Budget Editor -->
           <div id="sheetContainer" class="sheet-container">
             <div class="sheet-toolbar">
+              <button id="btnToggleBudgetMode" class="btn btn-sm" title="Turn Money Budget Mode On/Off">💰 Money Budget</button>
+              <button id="btnBudgetAddIncome" class="btn btn-sm" style="display:none;">+ Income</button>
+              <button id="btnBudgetAddExpense" class="btn btn-sm" style="display:none;">+ Expense</button>
+              <select id="budgetCurrencySelect" class="chapter-select" style="display:none; width:auto;" title="Currency">
+                <option value="$">$ USD</option>
+                <option value="€">€ EUR</option>
+                <option value="£">£ GBP</option>
+                <option value="¥">¥ JPY</option>
+                <option value="₹">₹ INR</option>
+              </select>
+              <span class="fmt-sep"></span>
               <button id="btnSheetAddRow" class="btn btn-sm">+ Row</button>
               <button id="btnSheetDelRow" class="btn btn-sm">− Row</button>
               <button id="btnSheetAddCol" class="btn btn-sm">+ Col</button>
               <button id="btnSheetDelCol" class="btn btn-sm">− Col</button>
               <button id="btnSheetExportCsv" class="btn btn-sm">⬇ CSV</button>
-              <span class="sheet-hint">Tip: Formulas like =SUM(B2:B4) or =B2*C2 work!</span>
+              <span class="sheet-hint">Formulas: =SUM(B2:B4), =C2-D2</span>
             </div>
+
+            <!-- Live Money Budget Summary Cards -->
+            <div id="budgetSummaryBar" class="budget-summary-bar">
+              <div class="budget-cards">
+                <div class="budget-card">
+                  <span class="budget-card-label">Income</span>
+                  <span id="budgetValIncome" class="budget-card-val pos">$0.00</span>
+                </div>
+                <div class="budget-card">
+                  <span class="budget-card-label">Planned Spent</span>
+                  <span id="budgetValPlanned" class="budget-card-val">$0.00</span>
+                </div>
+                <div class="budget-card">
+                  <span class="budget-card-label">Actual Spent</span>
+                  <span id="budgetValSpent" class="budget-card-val">$0.00</span>
+                </div>
+                <div class="budget-card">
+                  <span class="budget-card-label">Remaining</span>
+                  <span id="budgetValRemaining" class="budget-card-val pos">$0.00</span>
+                </div>
+              </div>
+              <div class="budget-meter-row">
+                <span id="budgetProgressLabel">0% of income spent</span>
+                <div class="budget-meter-track">
+                  <div id="budgetProgressFill" class="budget-meter-fill"></div>
+                </div>
+              </div>
+            </div>
+
             <div class="sheet-grid-wrap">
               <table id="sheetTable" class="sheet-table"></table>
             </div>
@@ -1226,7 +1304,7 @@
         <div class="field">
           <label>Include Format</label>
           <select id="shareFormatSelect">
-            <option value="html">HTML Notebook File (Includes Pictures & Tables!)</option>
+            <option value="html">HTML Notebook File (Includes Pictures & Budgets!)</option>
             <option value="markdown">Markdown (.md) Text</option>
             <option value="plain">Plain Readable Text</option>
           </select>
@@ -1275,6 +1353,22 @@
         '#8b5a2b', '#36454f', '#9b2c43', '#3b6275',
         '#5a6e38', '#423832'
       ];
+
+      function createBudgetTemplateSheet() {
+        return {
+          isBudget: true,
+          currency: '$',
+          rows: [
+            ['Category', 'Type', 'Planned', 'Actual', 'Difference'],
+            ['Paycheck / Income', 'Income', '4000', '4000', '=D2-C2'],
+            ['Housing / Rent', 'Expense', '1500', '1500', '=C3-D3'],
+            ['Groceries', 'Expense', '550', '420', '=C4-D4'],
+            ['Utilities & Bills', 'Expense', '260', '235', '=C5-D5'],
+            ['Savings', 'Expense', '500', '500', '=C6-D6'],
+            ['Fun & Dining', 'Expense', '250', '160', '=C7-D7']
+          ]
+        };
+      }
 
       function openDB() {
         return new Promise((resolve, reject) => {
@@ -1348,8 +1442,8 @@
             },
             {
               id: 'b_budget',
-              title: 'Planner & Budget',
-              subtitle: 'Spreadsheets, scans & expenses',
+              title: 'Monthly Money Budget',
+              subtitle: 'Income, bills, savings & expenses',
               shelf: 'Personal',
               color: '#2e5e4e',
               coverImage: '',
@@ -1358,23 +1452,16 @@
               chapters: [
                 {
                   id: 'c_sheets',
-                  title: 'Spreadsheets',
+                  title: 'Budgets',
                   collapsed: false,
                   notes: [
                     {
                       id: 'n_sample_sheet',
                       type: 'sheet',
-                      title: 'Sample Expense Sheet',
-                      sheet: {
-                        rows: [
-                          ['Item', 'Qty', 'Cost', 'Total'],
-                          ['Notebook', '2', '12', '=B2*C2'],
-                          ['Pens', '4', '3', '=B3*C3'],
-                          ['Total', '', '', '=SUM(D2:D3)']
-                        ]
-                      },
+                      title: 'Monthly Budget Plan',
+                      sheet: createBudgetTemplateSheet(),
                       bookmarked: true,
-                      tags: ['budget'],
+                      tags: ['budget', 'money'],
                       createdAt: now - 900000,
                       updatedAt: now - 900000
                     }
@@ -1432,7 +1519,7 @@
       let cameraResolve = null;
       let scanOriginalDataUrl = '';
       let scanEnhancedDataUrl = '';
-      let scanKeptCharts = []; // { dataUrl, caption }
+      let scanKeptCharts = [];
       let isCroppingChart = false;
       let cropStartPt = null;
 
@@ -1677,7 +1764,7 @@
         updateReaderAndStats(loc.note);
       }
 
-      // ---------------- SMART CHART / GRAPH DETECTOR & TEXT ORGANIZER ----------------
+      // ---------------- SMART CHART DETECTOR & ORGANIZER ----------------
       function enhanceDocumentImage(dataUrl) {
         return new Promise((resolve, reject) => {
           const img = new Image();
@@ -1717,7 +1804,6 @@
         const origH = img.naturalHeight || img.height;
         if (!origW || !origH) return { charts: [], chartBoxes: [] };
 
-        // Analyze on a 320px-wide canvas
         const aW = 320;
         const aH = Math.max(120, Math.round((aW * origH) / origW));
         const aCanvas = document.createElement('canvas');
@@ -1734,7 +1820,6 @@
         const colorGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
         const inkGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
 
-        // 1. Mark normal prose text lines so we separate paragraphs from charts/graphs
         const scaleX = aW / origW;
         const scaleY = aH / origH;
         const ocrLines = ocrData?.lines || [];
@@ -1752,7 +1837,6 @@
           }
         });
 
-        // 2. Measure color & non-white graphic density per cell
         for (let gy = 0; gy < rows; gy++) {
           for (let gx = 0; gx < cols; gx++) {
             let total = 0, colored = 0, inked = 0;
@@ -1774,7 +1858,6 @@
           }
         }
 
-        // 3. Identify chart candidate cells (colored regions OR non-prose line/bar drawings)
         const cand = Array.from({ length: rows }, (_, gy) =>
           Array.from({ length: cols }, (_, gx) => {
             const isColorGraphic = colorGrid[gy][gx] > 0.045;
@@ -1783,7 +1866,6 @@
           })
         );
 
-        // 4. Connected components with 1-cell gap bridging
         const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
         const chartBoxes = [];
 
@@ -1821,16 +1903,13 @@
             const avgColor = colorSum / cellCount;
             const nonProseRatio = nonProseCount / cellCount;
 
-            // Qualifies as a real graph/chart/diagram if large enough & visually distinct
             if (spanW >= 3 && spanH >= 3 && cellCount >= 8 && (avgColor > 0.025 || nonProseRatio > 0.65)) {
-              // Pad slightly to preserve axis labels & chart titles
               const padX = Math.round(origW * 0.03);
               const padY = Math.round(origH * 0.03);
               const bx0 = Math.max(0, Math.round((minX * cellSize) / scaleX) - padX);
               const by0 = Math.max(0, Math.round((minY * cellSize) / scaleY) - padY);
               const bx1 = Math.min(origW, Math.round(((maxX + 1) * cellSize) / scaleX) + padX);
               const by1 = Math.min(origH, Math.round(((maxY + 1) * cellSize) / scaleY) + padY);
-              // Ignore if it accidentally covers almost 100% of the entire page unless it's mostly colorful graphic
               const areaRatio = ((bx1 - bx0) * (by1 - by0)) / (origW * origH);
               if (areaRatio < 0.88 || avgColor > 0.08) {
                 chartBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
@@ -1839,7 +1918,6 @@
           }
         }
 
-        // Crop each detected chart cleanly in full color
         const charts = [];
         for (let i = 0; i < chartBoxes.length; i++) {
           const b = chartBoxes[i];
@@ -1859,7 +1937,6 @@
       function organizeLinesToMarkdown(lineObjs) {
         if (!lineObjs.length) return '';
 
-        // Estimate median line height for heading detection
         const heights = lineObjs.map(l => l.h || 0).filter(h => h > 0).sort((a, b) => a - b);
         const medianH = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
 
@@ -1882,7 +1959,6 @@
             .replace(/\s+/g, ' ')
             .trim();
 
-          // Drop stray 1-char OCR artifacts
           if (!line || (/^[^A-Za-z0-9]$/.test(line))) {
             flushParagraph();
             listCounter = 0;
@@ -1890,7 +1966,6 @@
             continue;
           }
 
-          // Checkboxes
           const cbMatch = line.match(/^(\[\s?\]|\[[xX]\]|☐|☑)\s+(.*)$/);
           if (cbMatch) {
             flushParagraph();
@@ -1901,7 +1976,6 @@
             continue;
           }
 
-          // List items (bullet, dash, or numbered) -> organize into clean vertical numbers going down!
           const listMatch = line.match(/^([•·‣◦\-\*]|\d+[\.\)])\s+(.+)$/);
           if (listMatch) {
             flushParagraph();
@@ -1911,20 +1985,16 @@
             continue;
           }
 
-          // Key: Value metadata (e.g. Date: ..., Total: ..., Author: ...)
           const kvMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\/&\-]{1,26}):\s+(.+)$/);
           if (kvMatch && !/^https?$/i.test(kvMatch[1])) {
             flushParagraph();
             listCounter = 0;
-            if (!inKeyValues && out.length && !out[out.length - 1].startsWith('#')) {
-              out.push('');
-            }
+            if (!inKeyValues && out.length && !out[out.length - 1].startsWith('#')) out.push('');
             inKeyValues = true;
             out.push(`**${kvMatch[1].trim()}:** ${kvMatch[2].trim()}`);
             continue;
           }
 
-          // Headings (larger font, ALL CAPS short line, or standalone short first line)
           const h = lineObjs[i].h || 0;
           const isAllCaps = line.length >= 4 && line.length <= 60 && /[A-Z]/.test(line) && line === line.toUpperCase() && !/\d{3,}/.test(line);
           const isLargerFont = medianH > 0 && h > medianH * 1.28 && line.length <= 70;
@@ -1944,19 +2014,14 @@
             continue;
           }
 
-          // Normal prose line -> merge wrapped lines into clean paragraphs
           listCounter = 0;
           inKeyValues = false;
           if (paragraphBuf.length) {
             const prev = paragraphBuf[paragraphBuf.length - 1];
-            if (/[.!?]$/.test(prev) && /^[A-Z]/.test(line) && prev.length < 48) {
-              flushParagraph();
-            }
+            if (/[.!?]$/.test(prev) && /^[A-Z]/.test(line) && prev.length < 48) flushParagraph();
           }
           paragraphBuf.push(line);
-          if (/[.!?]$/.test(line) && line.length < 46) {
-            flushParagraph();
-          }
+          if (/[.!?]$/.test(line) && line.length < 46) flushParagraph();
         }
 
         flushParagraph();
@@ -1977,7 +2042,6 @@
           if (!txt) return false;
           if ((line.confidence || 0) < 30 && txt.length < 4) return false;
 
-          // If line sits inside a detected chart box and is mostly axis ticks/numbers/short noise, skip it (the chart image keeps it!)
           if (chartBoxes.length && line.bbox) {
             const cx = (line.bbox.x0 + line.bbox.x1) / 2;
             const cy = (line.bbox.y0 + line.bbox.y1) / 2;
@@ -2097,7 +2161,6 @@
           } else if (organized) {
             statusEl.textContent = 'Document text organized! Use "✂️ Crop Chart" if you want to keep any diagram.';
           } else {
-            // Fallback: keep full scan image if no text found (e.g. pure chart page)
             scanKeptCharts = [{ dataUrl: scanOriginalDataUrl, caption: 'Scanned Chart / Document' }];
             renderScanChartsStrip();
             statusEl.textContent = 'Kept the visual chart/document image (no text found).';
@@ -2109,7 +2172,7 @@
         }
       }
 
-      // ---------------- SPREADSHEET ENGINE ----------------
+      // ---------------- SPREADSHEET & MONEY BUDGET ENGINE ----------------
       function colIndexToLetter(idx) {
         let s = '';
         let n = idx;
@@ -2126,6 +2189,18 @@
         let col = 0;
         for (let i = 0; i < m[1].length; i++) col = col * 26 + (m[1].charCodeAt(i) - 64);
         return { col: col - 1, row: parseInt(m[2], 10) - 1 };
+      }
+
+      function parseMoney(val) {
+        const cleaned = String(val ?? '').replace(/[^0-9.\-]/g, '');
+        const n = parseFloat(cleaned);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function formatMoney(num, currency = '$') {
+        const sign = num < 0 ? '-' : '';
+        const abs = Math.abs(num);
+        return `${sign}${currency}${abs.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
 
       function safeMathEval(expr) {
@@ -2189,7 +2264,7 @@
                 const c1 = Math.min(a.col, b.col), c2 = Math.max(a.col, b.col);
                 for (let rr = r1; rr <= r2; rr++) {
                   for (let cc = c1; cc <= c2; cc++) {
-                    const v = parseFloat(evalSheetCell(rows, rr, cc, new Set(visited)));
+                    const v = parseFloat(String(evalSheetCell(rows, rr, cc, new Set(visited))).replace(/[^0-9.\-]/g, ''));
                     if (!isNaN(v)) nums.push(v);
                   }
                 }
@@ -2197,7 +2272,7 @@
             } else {
               const cell = parseCellRef(p);
               if (cell) {
-                const v = parseFloat(evalSheetCell(rows, cell.row, cell.col, new Set(visited)));
+                const v = parseFloat(String(evalSheetCell(rows, cell.row, cell.col, new Set(visited))).replace(/[^0-9.\-]/g, ''));
                 if (!isNaN(v)) nums.push(v);
               } else {
                 const v = parseFloat(p);
@@ -2225,12 +2300,94 @@
         const expanded = formula.replace(/\b([A-Za-z]+\d+)\b/g, (tok) => {
           const cell = parseCellRef(tok);
           if (!cell) return '0';
-          const v = parseFloat(evalSheetCell(rows, cell.row, cell.col, new Set(visited)));
+          const v = parseFloat(String(evalSheetCell(rows, cell.row, cell.col, new Set(visited))).replace(/[^0-9.\-]/g, ''));
           return isNaN(v) ? '0' : String(v);
         });
         const result = safeMathEval(expanded);
         if (isNaN(result) || !isFinite(result)) return '#ERR';
         return Number.isInteger(result) ? String(result) : result.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function computeBudgetSummary(sheet) {
+        const rows = sheet?.rows || [];
+        if (rows.length < 2) {
+          return { incomePlanned: 0, incomeActual: 0, expensePlanned: 0, expenseActual: 0, remaining: 0, pct: 0 };
+        }
+        const headers = rows[0].map(h => String(h || '').toLowerCase());
+        let colType = headers.findIndex(h => h.includes('type'));
+        let colPlanned = headers.findIndex(h => /plan|budget/.test(h));
+        let colActual = headers.findIndex(h => /actual|spent|amount/.test(h));
+
+        if (colType === -1) colType = 1;
+        if (colPlanned === -1) colPlanned = Math.min(2, rows[0].length - 1);
+        if (colActual === -1) colActual = Math.min(3, rows[0].length - 1);
+
+        let incomePlanned = 0, incomeActual = 0, expensePlanned = 0, expenseActual = 0;
+
+        for (let r = 1; r < rows.length; r++) {
+          const cat = String(rows[r][0] || '').trim().toLowerCase();
+          if (cat === 'total' || cat === 'grand total') continue;
+          const typeVal = String(rows[r][colType] || '').trim().toLowerCase();
+          const planned = parseMoney(evalSheetCell(rows, r, colPlanned));
+          const actual = parseMoney(evalSheetCell(rows, r, colActual));
+          if (typeVal.includes('income')) {
+            incomePlanned += planned;
+            incomeActual += actual;
+          } else {
+            expensePlanned += planned;
+            expenseActual += actual;
+          }
+        }
+
+        const baseIncome = incomeActual > 0 ? incomeActual : incomePlanned;
+        const remaining = baseIncome - expenseActual;
+        const pct = baseIncome > 0
+          ? Math.round((expenseActual / baseIncome) * 100)
+          : (expensePlanned > 0 ? Math.round((expenseActual / expensePlanned) * 100) : 0);
+
+        return { incomePlanned, incomeActual, expensePlanned, expenseActual, remaining, pct };
+      }
+
+      function updateBudgetSummaryUI(sheet) {
+        const bar = document.getElementById('budgetSummaryBar');
+        const btnToggle = document.getElementById('btnToggleBudgetMode');
+        const btnInc = document.getElementById('btnBudgetAddIncome');
+        const btnExp = document.getElementById('btnBudgetAddExpense');
+        const curSel = document.getElementById('budgetCurrencySelect');
+        const isBudget = Boolean(sheet?.isBudget);
+
+        bar.classList.toggle('active', isBudget);
+        btnToggle.classList.toggle('btn-primary', isBudget);
+        btnInc.style.display = isBudget ? 'inline-flex' : 'none';
+        btnExp.style.display = isBudget ? 'inline-flex' : 'none';
+        curSel.style.display = isBudget ? 'inline-flex' : 'none';
+
+        if (!isBudget) return;
+
+        const cur = sheet.currency || '$';
+        curSel.value = cur;
+        const s = computeBudgetSummary(sheet);
+        const incomeShown = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
+
+        document.getElementById('budgetValIncome').textContent = formatMoney(incomeShown, cur);
+        document.getElementById('budgetValPlanned').textContent = formatMoney(s.expensePlanned, cur);
+        document.getElementById('budgetValSpent').textContent = formatMoney(s.expenseActual, cur);
+
+        const remEl = document.getElementById('budgetValRemaining');
+        remEl.textContent = formatMoney(s.remaining, cur);
+        remEl.classList.toggle('pos', s.remaining >= 0);
+        remEl.classList.toggle('neg', s.remaining < 0);
+
+        const fill = document.getElementById('budgetProgressFill');
+        fill.style.width = `${Math.max(0, Math.min(100, s.pct))}%`;
+        fill.style.background = s.remaining < 0 || s.pct >= 100
+          ? 'var(--danger)'
+          : (s.pct >= 75 ? 'var(--warn)' : 'var(--success)');
+
+        document.getElementById('budgetProgressLabel').textContent =
+          incomeShown > 0
+            ? `${s.pct}% of income spent`
+            : `${s.pct}% of planned budget spent`;
       }
 
       // ---------------- MARKDOWN RENDERER ----------------
@@ -2418,7 +2575,7 @@
           return;
         }
         if (document.getElementById('scanModalBackdrop').classList.contains('open')) {
-          document.getElementById('scanModalBackdrop').classList.remove('open');
+          closeScanModal();
           return;
         }
         if (document.getElementById('shareModalBackdrop').classList.contains('open')) {
@@ -2647,7 +2804,7 @@
         const filterText = document.getElementById('bookSearchInput').value.trim().toLowerCase();
 
         const navRow = (n, subLabel = '') => {
-          const icon = n.type === 'sheet' ? '📊 ' : '';
+          const icon = n.type === 'sheet' ? (n.sheet?.isBudget ? '💰 ' : '📊 ') : '';
           return `
             <div class="note-nav-item ${n.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(n.id)}">
               <div style="min-width:0; flex:1;">
@@ -2729,6 +2886,7 @@
         const table = document.getElementById('sheetTable');
         const rows = note.sheet?.rows || [['', '', ''], ['', '', '']];
         const colCount = Math.max(1, ...rows.map(r => r.length));
+        const isBudget = Boolean(note.sheet?.isBudget);
 
         let headHtml = `<tr><th class="corner-cell"></th>`;
         for (let c = 0; c < colCount; c++) headHtml += `<th>${colIndexToLetter(c)}</th>`;
@@ -2736,7 +2894,9 @@
 
         let bodyHtml = '';
         for (let r = 0; r < rows.length; r++) {
-          bodyHtml += `<tr class="${r === 0 ? 'sheet-row-header' : ''}"><th class="row-num">${r + 1}</th>`;
+          const isIncomeRow = isBudget && r > 0 && String(rows[r][1] || '').toLowerCase().includes('income');
+          const rowClass = r === 0 ? 'sheet-row-header' : (isIncomeRow ? 'sheet-row-income' : '');
+          bodyHtml += `<tr class="${rowClass}"><th class="row-num">${r + 1}</th>`;
           for (let c = 0; c < colCount; c++) {
             const raw = rows[r][c] ?? '';
             const display = raw.startsWith('=') ? evalSheetCell(rows, r, c) : raw;
@@ -2745,7 +2905,8 @@
           bodyHtml += `</tr>`;
         }
         table.innerHTML = headHtml + bodyHtml;
-        document.getElementById('noteWordStats').textContent = `${rows.length} rows × ${colCount} columns`;
+        updateBudgetSummaryUI(note.sheet);
+        document.getElementById('noteWordStats').textContent = `${rows.length} rows × ${colCount} columns${isBudget ? ' • Money Budget' : ''}`;
       }
 
       function renderNoteEditor(book) {
@@ -2968,36 +3129,51 @@
         }
         targetCh.collapsed = false;
         const now = Date.now();
-        const newItem = type === 'sheet'
-          ? {
-              id: uid('sheet'),
-              type: 'sheet',
-              title: 'Untitled Spreadsheet',
-              sheet: {
-                rows: [
-                  ['Column 1', 'Column 2', 'Column 3', 'Column 4'],
-                  ['', '', '', ''],
-                  ['', '', '', ''],
-                  ['', '', '', ''],
-                  ['', '', '', '']
-                ]
-              },
-              bookmarked: false,
-              tags: [],
-              createdAt: now,
-              updatedAt: now
-            }
-          : {
-              id: uid('note'),
-              type: 'note',
-              title: 'Untitled Page',
-              content: '',
-              photos: [],
-              bookmarked: false,
-              tags: [],
-              createdAt: now,
-              updatedAt: now
-            };
+        let newItem;
+        if (type === 'budget') {
+          newItem = {
+            id: uid('budget'),
+            type: 'sheet',
+            title: 'Money Budget',
+            sheet: createBudgetTemplateSheet(),
+            bookmarked: false,
+            tags: ['budget'],
+            createdAt: now,
+            updatedAt: now
+          };
+        } else if (type === 'sheet') {
+          newItem = {
+            id: uid('sheet'),
+            type: 'sheet',
+            title: 'Untitled Spreadsheet',
+            sheet: {
+              isBudget: false,
+              rows: [
+                ['Column 1', 'Column 2', 'Column 3', 'Column 4'],
+                ['', '', '', ''],
+                ['', '', '', ''],
+                ['', '', '', ''],
+                ['', '', '', '']
+              ]
+            },
+            bookmarked: false,
+            tags: [],
+            createdAt: now,
+            updatedAt: now
+          };
+        } else {
+          newItem = {
+            id: uid('note'),
+            type: 'note',
+            title: 'Untitled Page',
+            content: '',
+            photos: [],
+            bookmarked: false,
+            tags: [],
+            createdAt: now,
+            updatedAt: now
+          };
+        }
         targetCh.notes.push(newItem);
         currentNoteId = newItem.id;
         currentSideTab = 'contents';
@@ -3007,19 +3183,41 @@
         renderBookWorkspace();
       }
 
+      // ---------------- EXPORT & SHARE ----------------
       function sheetToMarkdown(sheet) {
         const rows = sheet?.rows || [];
         if (!rows.length) return '';
+        let prefix = '';
+        if (sheet.isBudget) {
+          const cur = sheet.currency || '$';
+          const s = computeBudgetSummary(sheet);
+          const inc = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
+          prefix = `**Income:** ${formatMoney(inc, cur)} | **Planned:** ${formatMoney(s.expensePlanned, cur)} | **Spent:** ${formatMoney(s.expenseActual, cur)} | **Remaining:** ${formatMoney(s.remaining, cur)}\n\n`;
+        }
         const cols = Math.max(1, ...rows.map(r => r.length));
         const evalRow = (rIdx) => Array.from({ length: cols }, (_, c) => (evalSheetCell(rows, rIdx, c) || '').replace(/\|/g, '\\|'));
         let md = `| ${evalRow(0).join(' | ')} |\n| ${Array(cols).fill('---').join(' | ')} |\n`;
         for (let r = 1; r < rows.length; r++) md += `| ${evalRow(r).join(' | ')} |\n`;
-        return md;
+        return prefix + md;
       }
 
       function sheetToHtmlTable(sheet) {
         const rows = sheet?.rows || [];
         if (!rows.length) return '';
+        let summaryHtml = '';
+        if (sheet.isBudget) {
+          const cur = sheet.currency || '$';
+          const s = computeBudgetSummary(sheet);
+          const inc = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
+          summaryHtml = `
+            <div style="background:#f3ede2; border:1px solid #dfd7c8; border-radius:8px; padding:10px 14px; margin:10px 0; font-family:sans-serif; font-size:0.86rem;">
+              <strong>Money Budget Summary:</strong>
+              Income: <strong>${escapeHtml(formatMoney(inc, cur))}</strong> •
+              Planned: <strong>${escapeHtml(formatMoney(s.expensePlanned, cur))}</strong> •
+              Spent: <strong>${escapeHtml(formatMoney(s.expenseActual, cur))}</strong> •
+              Remaining: <strong style="color:${s.remaining < 0 ? '#b83b3b' : '#246b3b'};">${escapeHtml(formatMoney(s.remaining, cur))}</strong>
+            </div>`;
+        }
         const cols = Math.max(1, ...rows.map(r => r.length));
         let html = `<table style="border-collapse:collapse; width:100%; margin:12px 0; font-family:sans-serif; font-size:0.9rem;">`;
         rows.forEach((row, r) => {
@@ -3032,7 +3230,7 @@
           }
           html += `</tr>`;
         });
-        return html + `</table>`;
+        return summaryHtml + html + `</table>`;
       }
 
       function buildBookMarkdown(book) {
@@ -3065,6 +3263,12 @@
           ch.notes.forEach(n => {
             out += `• ${n.title || 'Untitled'}\n`;
             if (n.type === 'sheet') {
+              if (n.sheet?.isBudget) {
+                const cur = n.sheet.currency || '$';
+                const s = computeBudgetSummary(n.sheet);
+                const inc = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
+                out += `  [Budget] Income: ${formatMoney(inc, cur)} | Spent: ${formatMoney(s.expenseActual, cur)} | Remaining: ${formatMoney(s.remaining, cur)}\n`;
+              }
               const rows = n.sheet?.rows || [];
               rows.forEach((row, r) => { out += `  ${row.map((_, c) => evalSheetCell(rows, r, c)).join(' | ')}\n`; });
               out += `\n`;
@@ -3087,9 +3291,10 @@
             const body = n.type === 'sheet'
               ? sheetToHtmlTable(n.sheet)
               : renderMarkdown(n.content || '', n.photos || []);
+            const prefixIcon = n.type === 'sheet' ? (n.sheet?.isBudget ? '💰 ' : '📊 ') : '';
             return `
               <article style="margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid #e5dfd3;">
-                <h3 style="margin:0 0 8px; font-size:1.3rem;">${n.type === 'sheet' ? '📊 ' : ''}${escapeHtml(n.title || 'Untitled')}</h3>
+                <h3 style="margin:0 0 8px; font-size:1.3rem;">${prefixIcon}${escapeHtml(n.title || 'Untitled')}</h3>
                 ${n.tags?.length ? `<div style="font-size:0.8rem; color:#776e62; margin-bottom:12px;">${n.tags.map(t => '#' + escapeHtml(t)).join(' ')}</div>` : ''}
                 <div>${body}</div>
               </article>`;
@@ -3169,6 +3374,11 @@
         document.getElementById('scanStatusText').textContent = '';
         document.getElementById('scanExtractedText').value = '';
         document.getElementById('scanModalBackdrop').classList.add('open');
+      }
+
+      function closeScanModal() {
+        setCropMode(false);
+        document.getElementById('scanModalBackdrop').classList.remove('open');
       }
 
       function downloadFile(filename, content, mime) {
@@ -3280,10 +3490,11 @@
                 ? `${note.title} ${(note.sheet?.rows || []).flat().join(' ')}`
                 : `${note.title} ${note.content || ''}`;
               if (`${hay} ${(note.tags || []).join(' ')}`.toLowerCase().includes(q)) {
+                const icon = note.type === 'sheet' ? (note.sheet?.isBudget ? '💰' : '📊') : '📄';
                 results.push({
                   bookId: book.id,
                   noteId: note.id,
-                  title: `${note.type === 'sheet' ? '📊' : '📄'} ${note.title || 'Untitled'}`,
+                  title: `${icon} ${note.title || 'Untitled'}`,
                   meta: `${book.title} → ${ch.title}`
                 });
               }
@@ -3426,9 +3637,12 @@
       document.getElementById('btnAddChapter').addEventListener('click', addChapter);
       document.getElementById('btnAddNote').addEventListener('click', () => addItemToChapter(null, 'note'));
       document.getElementById('btnAddSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnAddBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
       document.getElementById('btnEmptyNewNote').addEventListener('click', () => addItemToChapter(null, 'note'));
       document.getElementById('btnEmptyNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnEmptyNewBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
       document.getElementById('btnQuickNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnQuickNewBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
       document.getElementById('btnOpenScanModal').addEventListener('click', openScanModal);
       document.getElementById('btnEditBook').addEventListener('click', () => openBookModal(currentBookId));
       document.getElementById('btnShareCurrentBook').addEventListener('click', () => openShareModal(currentBookId));
@@ -3465,10 +3679,6 @@
       });
 
       // Scan Modal & Manual Chart Cropper
-      const closeScanModal = () => {
-        setCropMode(false);
-        document.getElementById('scanModalBackdrop').classList.remove('open');
-      };
       document.getElementById('btnCloseScanModal').addEventListener('click', closeScanModal);
       document.getElementById('btnCancelScanModal').addEventListener('click', closeScanModal);
 
@@ -3551,7 +3761,7 @@
         scanCropBox.style.width = `${width}px`;
         scanCropBox.style.height = `${height}px`;
       });
-      scanStage.addEventListener('pointerup', async e => {
+      scanStage.addEventListener('pointerup', async () => {
         if (!isCroppingChart || !cropStartPt) return;
         const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
         const left = parseFloat(scanCropBox.style.left) || 0;
@@ -3686,7 +3896,7 @@
           id: uid('sheet'),
           type: 'sheet',
           title: 'Imported Spreadsheet',
-          sheet: { rows: normalized },
+          sheet: { isBudget: false, rows: normalized },
           bookmarked: false,
           tags: ['imported'],
           createdAt: now,
@@ -3783,6 +3993,7 @@
         updateReaderAndStats(loc.note);
       });
 
+      // Spreadsheet & Money Budget Events
       const sheetTable = document.getElementById('sheetTable');
       sheetTable.addEventListener('focusin', e => {
         if (!e.target.classList.contains('sheet-cell-input')) return;
@@ -3795,9 +4006,22 @@
         if (!e.target.classList.contains('sheet-cell-input')) return;
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
-        loc.note.sheet.rows[Number(e.target.dataset.r)][Number(e.target.dataset.c)] = e.target.value;
+        const r = Number(e.target.dataset.r);
+        const c = Number(e.target.dataset.c);
+        loc.note.sheet.rows[r][c] = e.target.value;
         loc.note.updatedAt = Date.now();
         saveState();
+
+        // Live-update formula cells & budget summary cards while typing
+        const rows = loc.note.sheet.rows;
+        sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
+          if (document.activeElement === inp) return;
+          const rr = Number(inp.dataset.r);
+          const cc = Number(inp.dataset.c);
+          const raw = rows[rr]?.[cc] ?? '';
+          if (raw.startsWith('=')) inp.value = evalSheetCell(rows, rr, cc);
+        });
+        if (loc.note.sheet.isBudget) updateBudgetSummaryUI(loc.note.sheet);
       });
 
       sheetTable.addEventListener('focusout', e => {
@@ -3812,11 +4036,66 @@
           const raw = rows[rr]?.[cc] ?? '';
           inp.value = raw.startsWith('=') ? evalSheetCell(rows, rr, cc) : raw;
         });
+        if (loc.note.sheet.isBudget) updateBudgetSummaryUI(loc.note.sheet);
       });
+
+      document.getElementById('btnToggleBudgetMode').addEventListener('click', () => {
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const sheet = loc.note.sheet;
+
+        if (!sheet.isBudget) {
+          const isBlank = sheet.rows.slice(1).every(r => r.every(cell => !String(cell || '').trim()));
+          if (isBlank) {
+            loc.note.sheet = createBudgetTemplateSheet();
+            if (loc.note.title === 'Untitled Spreadsheet') loc.note.title = 'Money Budget';
+          } else {
+            sheet.isBudget = true;
+            if (!sheet.currency) sheet.currency = '$';
+            if (confirm('Load starter Money Budget columns (Income, Planned, Actual) into this sheet?')) {
+              loc.note.sheet = createBudgetTemplateSheet();
+            }
+          }
+        } else {
+          sheet.isBudget = false;
+        }
+        saveState();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('budgetCurrencySelect').addEventListener('change', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        loc.note.sheet.currency = e.target.value;
+        saveState();
+        updateBudgetSummaryUI(loc.note.sheet);
+      });
+
+      function addBudgetRow(kind) {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const rows = loc.note.sheet.rows;
+        const cols = Math.max(5, rows[0]?.length || 5);
+        const rowNum = rows.length + 1;
+        const diffFormula = kind === 'Income' ? `=D${rowNum}-C${rowNum}` : `=C${rowNum}-D${rowNum}`;
+        const newRow = [kind === 'Income' ? 'New Income' : 'New Expense', kind, '0', '0', diffFormula];
+        while (newRow.length < cols) newRow.push('');
+        rows.push(newRow);
+        saveState();
+        renderSpreadsheet(loc.note);
+      }
+
+      document.getElementById('btnBudgetAddIncome').addEventListener('click', () => addBudgetRow('Income'));
+      document.getElementById('btnBudgetAddExpense').addEventListener('click', () => addBudgetRow('Expense'));
 
       document.getElementById('btnSheetAddRow').addEventListener('click', () => {
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
+        if (loc.note.sheet.isBudget) {
+          addBudgetRow('Expense');
+          return;
+        }
         loc.note.sheet.rows.push(Array(loc.note.sheet.rows[0]?.length || 4).fill(''));
         saveState();
         renderSpreadsheet(loc.note);
@@ -4074,7 +4353,7 @@
         if (!book) return;
         const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'notebook';
         downloadFile(`${slug}.html`, buildBookStandaloneHtml(book), 'text/html');
-        document.getElementById('shareFeedback').textContent = 'Downloaded HTML file (with photos & tables)!';
+        document.getElementById('shareFeedback').textContent = 'Downloaded HTML file (with photos & budgets)!';
       });
 
       document.getElementById('btnDownloadMdBook').addEventListener('click', () => {
