@@ -215,6 +215,7 @@
 
     .app-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; min-height: 0; }
 
+    /* ================= LIBRARY BOOKCASE VIEW ================= */
     .library-view {
       flex: 1;
       overflow-y: auto;
@@ -731,7 +732,7 @@
 
     .modal {
       background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 500px; max-height: 92dvh; overflow-y: auto; box-shadow: var(--shadow-md);
+      width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; box-shadow: var(--shadow-md);
     }
 
     .modal-header {
@@ -739,7 +740,7 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .modal-header h3 { margin: 0; font-family: var(--font-serif); font-size: 1.18rem; }
-    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
@@ -767,12 +768,58 @@
 
     .camera-video { width: 100%; max-height: 55dvh; border-radius: 10px; background: #000; object-fit: cover; }
 
-    .scan-preview-wrap { display: none; flex-direction: column; gap: 10px; }
+    /* Document Scan Preview & Chart Cropping */
+    .scan-preview-wrap { display: none; flex-direction: column; gap: 8px; }
     .scan-preview-wrap.active { display: flex; }
-    .scan-preview-img {
-      max-height: 200px; width: 100%; object-fit: contain;
-      border-radius: 8px; border: 1px solid var(--border); background: var(--bg-app);
+
+    .scan-image-stage {
+      position: relative;
+      display: inline-block;
+      margin: 0 auto;
+      max-width: 100%;
+      user-select: none;
     }
+    .scan-image-stage.cropping {
+      cursor: crosshair;
+      touch-action: none;
+      outline: 2px dashed var(--accent);
+      border-radius: 8px;
+    }
+    .scan-preview-img {
+      display: block;
+      max-height: 220px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+    }
+    .scan-crop-box {
+      position: absolute;
+      border: 2px solid #eab308;
+      background: rgba(234, 179, 8, 0.22);
+      pointer-events: none;
+      display: none;
+      border-radius: 3px;
+    }
+
+    .scan-charts-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .scan-charts-wrap.has-charts { display: flex; }
+    .scan-charts-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
     .scan-progress-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; display: none; }
     .scan-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
 
@@ -790,26 +837,14 @@
     }
 
     .app-toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(24px + var(--safe-bottom));
+      position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom));
       transform: translateX(-50%) translateY(16px);
-      background: rgba(34, 28, 24, 0.92);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      box-shadow: var(--shadow-md);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 300;
-      white-space: nowrap;
+      background: rgba(34, 28, 24, 0.92); color: #fff;
+      padding: 9px 16px; border-radius: 999px; font-size: 0.84rem;
+      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; z-index: 300; white-space: nowrap;
     }
-    .app-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 768px) {
       input, textarea, select { font-size: 16px !important; }
@@ -939,7 +974,7 @@
         <div id="noteEmptyState" class="note-empty-state">
           <div style="font-size:2.6rem;">📖</div>
           <h2 style="margin:0; font-family:var(--font-serif);">Open a page or start a new one</h2>
-          <p style="margin:0; max-width:340px;">Take photos, scan paper documents into text, build spreadsheets, and share notebooks.</p>
+          <p style="margin:0; max-width:340px;">Take photos, scan documents & charts into organized notes, build spreadsheets, and share notebooks.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button id="btnEmptyOpenToc" class="btn btn-mobile-toc">📑 Contents</button>
             <button id="btnEmptyNewNote" class="btn btn-primary">+ New Page</button>
@@ -976,7 +1011,7 @@
           <div class="format-bar" id="formatBar">
             <button class="fmt-btn" data-fmt="camera" title="Take a Picture Now">📷 Take Photo</button>
             <button class="fmt-btn" data-fmt="photo" title="Choose Picture from Gallery">🖼️ Gallery</button>
-            <button class="fmt-btn" data-fmt="scan" title="Scan Document & Extract Text">📄 Scan Doc</button>
+            <button class="fmt-btn" data-fmt="scan" title="Scan Document & Extract Organized Text + Charts">📄 Scan Doc</button>
             <span class="fmt-sep"></span>
             <button class="fmt-btn" data-fmt="ol" title="Numbered List (Going Down)">1. List</button>
             <button class="fmt-btn" data-fmt="task" title="Checklist">☑ Task</button>
@@ -1026,6 +1061,7 @@
     </section>
   </main>
 
+  <!-- BOOK COVER & DETAILS MODAL -->
   <div id="bookModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -1077,15 +1113,16 @@
     </div>
   </div>
 
+  <!-- SMART DOCUMENT SCANNER & CHART KEEPER MODAL -->
   <div id="scanModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3>Scan Document & Import Info</h3>
+        <h3>Scan Document & Keep Charts</h3>
         <button id="btnCloseScanModal" class="tiny-btn">✕</button>
       </div>
       <div class="modal-body">
         <div class="info-banner">
-          Snap or pick a photo of any paper document, receipt, or page to extract its text automatically—or import a <strong>.txt / .md / .csv</strong> file.
+          Scans automatically <strong>organize headings, lists & key details</strong> and <strong>keep any graphs or charts</strong> in color!
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1097,11 +1134,27 @@
         </div>
 
         <div id="scanPreviewWrap" class="scan-preview-wrap">
-          <img id="scanPreviewImg" class="scan-preview-img" src="" alt="Scanned document" />
-          <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
-            <input type="checkbox" id="chkEnhanceScan" checked />
-            Enhance Document (High-Contrast Black & White Scan)
-          </label>
+          <div id="scanImageStage" class="scan-image-stage">
+            <img id="scanPreviewImg" class="scan-preview-img" src="" alt="Scanned document" />
+            <div id="scanCropBox" class="scan-crop-box"></div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer;">
+              <input type="checkbox" id="chkEnhanceScan" checked />
+              Enhance Text Scan
+            </label>
+            <div style="display:flex; gap:6px;">
+              <button id="btnToggleCropChart" type="button" class="btn btn-sm">✂️ Crop Chart / Graph</button>
+              <button id="btnKeepFullScan" type="button" class="btn btn-sm">🖼️ Keep Full Image</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="scanChartsWrap" class="scan-charts-wrap">
+          <div style="font-size:0.78rem; font-weight:600; color:var(--text-muted);">
+            📊 Kept Graphs / Charts (automatically saved with your note):
+          </div>
+          <div id="scanChartsStrip" class="scan-charts-strip"></div>
         </div>
 
         <div id="scanProgressBar" class="scan-progress-bar">
@@ -1110,13 +1163,15 @@
         <div id="scanStatusText" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
 
         <div class="field">
-          <label>Extracted / Imported Information (editable before importing)</label>
-          <textarea id="scanExtractedText" rows="7" placeholder="Scanned text or file contents will appear here..."></textarea>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <label>Organized Information (editable)</label>
+            <button id="btnOrganizeScanText" type="button" class="btn btn-sm" style="padding:3px 8px; font-size:0.75rem;">✨ Re-Organize</button>
+          </div>
+          <textarea id="scanExtractedText" rows="7" placeholder="Organized text from your scanned document or file will appear here..."></textarea>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="btnImportIntoCurrent" class="btn btn-primary btn-sm" style="flex:1;">+ Insert into Page</button>
-          <button id="btnImportWithPhoto" class="btn btn-sm" style="flex:1;">🖼️ + Insert Text & Scan</button>
           <button id="btnImportNewPage" class="btn btn-sm" style="flex:1;">📄 New Page</button>
           <button id="btnImportAsSheet" class="btn btn-sm" style="flex:1;">📊 Import as Sheet</button>
         </div>
@@ -1127,6 +1182,7 @@
     </div>
   </div>
 
+  <!-- LIVE CAMERA CAPTURE MODAL -->
   <div id="cameraModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -1147,6 +1203,7 @@
     </div>
   </div>
 
+  <!-- SHARE VIA EMAIL MODAL -->
   <div id="shareModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -1197,6 +1254,7 @@
     </div>
   </div>
 
+  <!-- IMAGE LIGHTBOX -->
   <div id="lightbox" class="lightbox">
     <button id="btnCloseLightbox" class="lightbox-close">✕</button>
     <img id="lightboxImg" src="" alt="" />
@@ -1277,7 +1335,7 @@
                       id: 'n_first_principles',
                       type: 'note',
                       title: 'First Principles & Visual Notes',
-                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **📷 Take Photo** to snap a picture, **🖼️ Gallery** to pick photos, or **📄 Scan Doc** to scan paper documents directly into text!`,
+                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **📷 Take Photo** to snap a picture, **🖼️ Gallery** to pick photos, or **📄 Scan Doc** to scan documents and automatically organize notes while keeping charts & graphs!`,
                       photos: [],
                       bookmarked: true,
                       tags: ['thinking', 'guide'],
@@ -1374,6 +1432,9 @@
       let cameraResolve = null;
       let scanOriginalDataUrl = '';
       let scanEnhancedDataUrl = '';
+      let scanKeptCharts = []; // { dataUrl, caption }
+      let isCroppingChart = false;
+      let cropStartPt = null;
 
       function showToast(msg) {
         const el = document.getElementById('appToast');
@@ -1476,6 +1537,15 @@
             resolve(canvas.toDataURL(outType, quality));
           };
           img.src = dataUrl;
+        });
+      }
+
+      function loadImageEl(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Image load error'));
+          img.src = src;
         });
       }
 
@@ -1607,6 +1677,7 @@
         updateReaderAndStats(loc.note);
       }
 
+      // ---------------- SMART CHART / GRAPH DETECTOR & TEXT ORGANIZER ----------------
       function enhanceDocumentImage(dataUrl) {
         return new Promise((resolve, reject) => {
           const img = new Image();
@@ -1640,6 +1711,325 @@
         });
       }
 
+      async function detectChartsInDocument(originalUrl, ocrData) {
+        const img = await loadImageEl(originalUrl);
+        const origW = img.naturalWidth || img.width;
+        const origH = img.naturalHeight || img.height;
+        if (!origW || !origH) return { charts: [], chartBoxes: [] };
+
+        // Analyze on a 320px-wide canvas
+        const aW = 320;
+        const aH = Math.max(120, Math.round((aW * origH) / origW));
+        const aCanvas = document.createElement('canvas');
+        aCanvas.width = aW;
+        aCanvas.height = aH;
+        const aCtx = aCanvas.getContext('2d');
+        aCtx.drawImage(img, 0, 0, aW, aH);
+        const pixels = aCtx.getImageData(0, 0, aW, aH).data;
+
+        const cellSize = 16;
+        const cols = Math.ceil(aW / cellSize);
+        const rows = Math.ceil(aH / cellSize);
+        const proseGrid = Array.from({ length: rows }, () => Array(cols).fill(false));
+        const colorGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
+        const inkGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
+
+        // 1. Mark normal prose text lines so we separate paragraphs from charts/graphs
+        const scaleX = aW / origW;
+        const scaleY = aH / origH;
+        const ocrLines = ocrData?.lines || [];
+        ocrLines.forEach(line => {
+          const txt = (line.text || '').trim();
+          const words = txt.split(/\s+/).filter(w => /[A-Za-z]{2,}/.test(w));
+          if ((line.confidence || 0) >= 52 && words.length >= 2 && line.bbox) {
+            const x0 = Math.max(0, Math.floor((line.bbox.x0 * scaleX) / cellSize));
+            const x1 = Math.min(cols - 1, Math.floor((line.bbox.x1 * scaleX) / cellSize));
+            const y0 = Math.max(0, Math.floor((line.bbox.y0 * scaleY) / cellSize));
+            const y1 = Math.min(rows - 1, Math.floor((line.bbox.y1 * scaleY) / cellSize));
+            for (let gy = y0; gy <= y1; gy++) {
+              for (let gx = x0; gx <= x1; gx++) proseGrid[gy][gx] = true;
+            }
+          }
+        });
+
+        // 2. Measure color & non-white graphic density per cell
+        for (let gy = 0; gy < rows; gy++) {
+          for (let gx = 0; gx < cols; gx++) {
+            let total = 0, colored = 0, inked = 0;
+            const pyStart = gy * cellSize, pyEnd = Math.min(aH, (gy + 1) * cellSize);
+            const pxStart = gx * cellSize, pxEnd = Math.min(aW, (gx + 1) * cellSize);
+            for (let py = pyStart; py < pyEnd; py++) {
+              for (let px = pxStart; px < pxEnd; px++) {
+                const idx = (py * aW + px) * 4;
+                const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
+                const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (maxC - minC > 26 && lum < 235) colored++;
+                if (lum < 210) inked++;
+                total++;
+              }
+            }
+            colorGrid[gy][gx] = total ? colored / total : 0;
+            inkGrid[gy][gx] = total ? inked / total : 0;
+          }
+        }
+
+        // 3. Identify chart candidate cells (colored regions OR non-prose line/bar drawings)
+        const cand = Array.from({ length: rows }, (_, gy) =>
+          Array.from({ length: cols }, (_, gx) => {
+            const isColorGraphic = colorGrid[gy][gx] > 0.045;
+            const isNonProseGraphic = !proseGrid[gy][gx] && inkGrid[gy][gx] > 0.055 && inkGrid[gy][gx] < 0.88;
+            return isColorGraphic || isNonProseGraphic;
+          })
+        );
+
+        // 4. Connected components with 1-cell gap bridging
+        const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+        const chartBoxes = [];
+
+        for (let sy = 0; sy < rows; sy++) {
+          for (let sx = 0; sx < cols; sx++) {
+            if (!cand[sy][sx] || visited[sy][sx]) continue;
+            const queue = [[sx, sy]];
+            visited[sy][sx] = true;
+            let minX = sx, maxX = sx, minY = sy, maxY = sy;
+            let cellCount = 0, colorSum = 0, nonProseCount = 0;
+
+            while (queue.length) {
+              const [cx, cy] = queue.shift();
+              cellCount++;
+              colorSum += colorGrid[cy][cx];
+              if (!proseGrid[cy][cx]) nonProseCount++;
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = cx + dx, ny = cy + dy;
+                  if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx] && cand[ny][nx]) {
+                    visited[ny][nx] = true;
+                    queue.push([nx, ny]);
+                  }
+                }
+              }
+            }
+
+            const spanW = maxX - minX + 1;
+            const spanH = maxY - minY + 1;
+            const avgColor = colorSum / cellCount;
+            const nonProseRatio = nonProseCount / cellCount;
+
+            // Qualifies as a real graph/chart/diagram if large enough & visually distinct
+            if (spanW >= 3 && spanH >= 3 && cellCount >= 8 && (avgColor > 0.025 || nonProseRatio > 0.65)) {
+              // Pad slightly to preserve axis labels & chart titles
+              const padX = Math.round(origW * 0.03);
+              const padY = Math.round(origH * 0.03);
+              const bx0 = Math.max(0, Math.round((minX * cellSize) / scaleX) - padX);
+              const by0 = Math.max(0, Math.round((minY * cellSize) / scaleY) - padY);
+              const bx1 = Math.min(origW, Math.round(((maxX + 1) * cellSize) / scaleX) + padX);
+              const by1 = Math.min(origH, Math.round(((maxY + 1) * cellSize) / scaleY) + padY);
+              // Ignore if it accidentally covers almost 100% of the entire page unless it's mostly colorful graphic
+              const areaRatio = ((bx1 - bx0) * (by1 - by0)) / (origW * origH);
+              if (areaRatio < 0.88 || avgColor > 0.08) {
+                chartBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
+              }
+            }
+          }
+        }
+
+        // Crop each detected chart cleanly in full color
+        const charts = [];
+        for (let i = 0; i < chartBoxes.length; i++) {
+          const b = chartBoxes[i];
+          const cw = b.x1 - b.x0;
+          const ch = b.y1 - b.y0;
+          const cCanvas = document.createElement('canvas');
+          cCanvas.width = cw;
+          cCanvas.height = ch;
+          cCanvas.getContext('2d').drawImage(img, b.x0, b.y0, cw, ch, 0, 0, cw, ch);
+          const url = await compressDataUrl(cCanvas.toDataURL('image/jpeg', 0.9), 1100, 0.86);
+          charts.push({ dataUrl: url, caption: `Chart / Graph ${i + 1}` });
+        }
+
+        return { charts, chartBoxes };
+      }
+
+      function organizeLinesToMarkdown(lineObjs) {
+        if (!lineObjs.length) return '';
+
+        // Estimate median line height for heading detection
+        const heights = lineObjs.map(l => l.h || 0).filter(h => h > 0).sort((a, b) => a - b);
+        const medianH = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
+
+        const out = [];
+        let paragraphBuf = [];
+        let listCounter = 0;
+        let inKeyValues = false;
+        let titleUsed = false;
+
+        const flushParagraph = () => {
+          if (paragraphBuf.length) {
+            out.push(paragraphBuf.join(' '));
+            paragraphBuf = [];
+          }
+        };
+
+        for (let i = 0; i < lineObjs.length; i++) {
+          let line = (lineObjs[i].text || '')
+            .replace(/[|~]{2,}/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          // Drop stray 1-char OCR artifacts
+          if (!line || (/^[^A-Za-z0-9]$/.test(line))) {
+            flushParagraph();
+            listCounter = 0;
+            inKeyValues = false;
+            continue;
+          }
+
+          // Checkboxes
+          const cbMatch = line.match(/^(\[\s?\]|\[[xX]\]|☐|☑)\s+(.*)$/);
+          if (cbMatch) {
+            flushParagraph();
+            listCounter = 0;
+            inKeyValues = false;
+            const checked = /x|☑/i.test(cbMatch[1]);
+            out.push(`- [${checked ? 'x' : ' '}] ${cbMatch[2].trim()}`);
+            continue;
+          }
+
+          // List items (bullet, dash, or numbered) -> organize into clean vertical numbers going down!
+          const listMatch = line.match(/^([•·‣◦\-\*]|\d+[\.\)])\s+(.+)$/);
+          if (listMatch) {
+            flushParagraph();
+            inKeyValues = false;
+            listCounter++;
+            out.push(`${listCounter}. ${listMatch[2].trim()}`);
+            continue;
+          }
+
+          // Key: Value metadata (e.g. Date: ..., Total: ..., Author: ...)
+          const kvMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\/&\-]{1,26}):\s+(.+)$/);
+          if (kvMatch && !/^https?$/i.test(kvMatch[1])) {
+            flushParagraph();
+            listCounter = 0;
+            if (!inKeyValues && out.length && !out[out.length - 1].startsWith('#')) {
+              out.push('');
+            }
+            inKeyValues = true;
+            out.push(`**${kvMatch[1].trim()}:** ${kvMatch[2].trim()}`);
+            continue;
+          }
+
+          // Headings (larger font, ALL CAPS short line, or standalone short first line)
+          const h = lineObjs[i].h || 0;
+          const isAllCaps = line.length >= 4 && line.length <= 60 && /[A-Z]/.test(line) && line === line.toUpperCase() && !/\d{3,}/.test(line);
+          const isLargerFont = medianH > 0 && h > medianH * 1.28 && line.length <= 70;
+          const isFirstShortLine = !titleUsed && i === 0 && line.length <= 58 && !/[.!?]$/.test(line);
+
+          if (isLargerFont || isAllCaps || isFirstShortLine || /^#{1,3}\s+/.test(line)) {
+            flushParagraph();
+            listCounter = 0;
+            inKeyValues = false;
+            const cleanTitle = line.replace(/^#{1,3}\s+/, '');
+            if (!titleUsed) {
+              out.push(`# ${cleanTitle}`);
+              titleUsed = true;
+            } else {
+              out.push(`\n## ${cleanTitle}`);
+            }
+            continue;
+          }
+
+          // Normal prose line -> merge wrapped lines into clean paragraphs
+          listCounter = 0;
+          inKeyValues = false;
+          if (paragraphBuf.length) {
+            const prev = paragraphBuf[paragraphBuf.length - 1];
+            if (/[.!?]$/.test(prev) && /^[A-Z]/.test(line) && prev.length < 48) {
+              flushParagraph();
+            }
+          }
+          paragraphBuf.push(line);
+          if (/[.!?]$/.test(line) && line.length < 46) {
+            flushParagraph();
+          }
+        }
+
+        flushParagraph();
+        return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      function organizePlainText(rawText) {
+        const lines = (rawText || '').split(/\r?\n/).map(t => ({ text: t, h: 0 }));
+        return organizeLinesToMarkdown(lines);
+      }
+
+      function organizeTesseractResult(ocrData, chartBoxes = []) {
+        const ocrLines = ocrData?.lines || [];
+        if (!ocrLines.length) return organizePlainText(ocrData?.text || '');
+
+        const filtered = ocrLines.filter(line => {
+          const txt = (line.text || '').trim();
+          if (!txt) return false;
+          if ((line.confidence || 0) < 30 && txt.length < 4) return false;
+
+          // If line sits inside a detected chart box and is mostly axis ticks/numbers/short noise, skip it (the chart image keeps it!)
+          if (chartBoxes.length && line.bbox) {
+            const cx = (line.bbox.x0 + line.bbox.x1) / 2;
+            const cy = (line.bbox.y0 + line.bbox.y1) / 2;
+            const insideChart = chartBoxes.some(b => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1);
+            if (insideChart) {
+              const realWords = txt.split(/\s+/).filter(w => /^[A-Za-z]{3,}$/.test(w));
+              if (realWords.length < 3) return false;
+            }
+          }
+          return true;
+        });
+
+        const lineObjs = filtered.map(l => ({
+          text: l.text || '',
+          h: l.bbox ? Math.max(0, l.bbox.y1 - l.bbox.y0) : 0
+        }));
+        return organizeLinesToMarkdown(lineObjs);
+      }
+
+      function renderScanChartsStrip() {
+        const wrap = document.getElementById('scanChartsWrap');
+        const strip = document.getElementById('scanChartsStrip');
+        if (!scanKeptCharts.length) {
+          wrap.classList.remove('has-charts');
+          strip.innerHTML = '';
+          return;
+        }
+        strip.innerHTML = scanKeptCharts.map((ch, idx) => `
+          <div class="photo-card-mini" style="width:110px; height:84px;">
+            <img src="${escapeHtml(ch.dataUrl)}" alt="${escapeHtml(ch.caption)}" data-zoom-img="true" />
+            <button class="photo-card-del" data-remove-scan-chart="${idx}" title="Remove chart">✕</button>
+          </div>
+        `).join('');
+        wrap.classList.add('has-charts');
+      }
+
+      function setCropMode(active) {
+        isCroppingChart = active;
+        const stage = document.getElementById('scanImageStage');
+        const btn = document.getElementById('btnToggleCropChart');
+        const previewImg = document.getElementById('scanPreviewImg');
+        stage.classList.toggle('cropping', active);
+        btn.classList.toggle('btn-primary', active);
+        btn.textContent = active ? 'Drag on Image...' : '✂️ Crop Chart / Graph';
+        document.getElementById('scanCropBox').style.display = 'none';
+        if (scanOriginalDataUrl) {
+          previewImg.src = (active || !document.getElementById('chkEnhanceScan').checked)
+            ? scanOriginalDataUrl
+            : scanEnhancedDataUrl;
+        }
+      }
+
       function loadTesseract() {
         if (window.Tesseract) return Promise.resolve(window.Tesseract);
         return new Promise((resolve, reject) => {
@@ -1660,6 +2050,10 @@
         const previewImg = document.getElementById('scanPreviewImg');
         const enhanceChecked = document.getElementById('chkEnhanceScan').checked;
 
+        setCropMode(false);
+        scanKeptCharts = [];
+        renderScanChartsStrip();
+
         statusEl.textContent = 'Enhancing document scan...';
         pBar.style.display = 'block';
         pFill.style.width = '10%';
@@ -1677,27 +2071,45 @@
           const res = await Tesseract.recognize(activeScanUrl, 'eng', {
             logger: m => {
               if (m.status === 'recognizing text') {
-                const pct = Math.max(15, Math.round((m.progress || 0) * 100));
+                const pct = Math.max(15, Math.round((m.progress || 0) * 85));
                 pFill.style.width = `${pct}%`;
-                statusEl.textContent = `Scanning document text... ${pct}%`;
+                statusEl.textContent = `Reading & organizing text... ${pct}%`;
               } else if (m.status) {
                 statusEl.textContent = `${m.status}...`;
               }
             }
           });
 
-          const text = (res?.data?.text || '').trim();
-          const outBox = document.getElementById('scanExtractedText');
-          outBox.value = text;
+          statusEl.textContent = 'Detecting graphs & charts...';
+          pFill.style.width = '92%';
+          const { charts, chartBoxes } = await detectChartsInDocument(scanOriginalDataUrl, res?.data);
+          scanKeptCharts = charts;
+          renderScanChartsStrip();
+
+          const organized = organizeTesseractResult(res?.data, chartBoxes);
+          document.getElementById('scanExtractedText').value = organized;
           pFill.style.width = '100%';
-          statusEl.textContent = text
-            ? 'Document scanned! Review text below and choose how to import it.'
-            : 'No readable text detected, but you can still import the scanned picture.';
+
+          if (charts.length && organized) {
+            statusEl.textContent = `Organized text + kept ${charts.length} detected graph/chart!`;
+          } else if (charts.length) {
+            statusEl.textContent = `Kept ${charts.length} graph/chart from the document!`;
+          } else if (organized) {
+            statusEl.textContent = 'Document text organized! Use "✂️ Crop Chart" if you want to keep any diagram.';
+          } else {
+            // Fallback: keep full scan image if no text found (e.g. pure chart page)
+            scanKeptCharts = [{ dataUrl: scanOriginalDataUrl, caption: 'Scanned Chart / Document' }];
+            renderScanChartsStrip();
+            statusEl.textContent = 'Kept the visual chart/document image (no text found).';
+          }
         } catch (err) {
-          statusEl.textContent = err?.message || 'OCR failed (you can still insert the scanned image).';
+          scanKeptCharts = [{ dataUrl: scanOriginalDataUrl || rawDataUrl, caption: 'Scanned Document' }];
+          renderScanChartsStrip();
+          statusEl.textContent = err?.message || 'OCR unavailable offline — kept full scan image!';
         }
       }
 
+      // ---------------- SPREADSHEET ENGINE ----------------
       function colIndexToLetter(idx) {
         let s = '';
         let n = idx;
@@ -1821,6 +2233,7 @@
         return Number.isInteger(result) ? String(result) : result.toFixed(2).replace(/\.?0+$/, '');
       }
 
+      // ---------------- MARKDOWN RENDERER ----------------
       function resolveImageSrc(rawSrc) {
         if (rawSrc.startsWith('img://')) return state.images[rawSrc.slice(6)] || '';
         if (/^(https?:\/\/|data:image\/)/i.test(rawSrc)) return rawSrc;
@@ -2746,6 +3159,9 @@
       function openScanModal() {
         scanOriginalDataUrl = '';
         scanEnhancedDataUrl = '';
+        scanKeptCharts = [];
+        setCropMode(false);
+        renderScanChartsStrip();
         document.getElementById('scanPreviewWrap').classList.remove('active');
         document.getElementById('scanPreviewImg').src = '';
         document.getElementById('scanProgressBar').style.display = 'none';
@@ -2885,6 +3301,7 @@
         dropdown.classList.add('open');
       }
 
+      // ---------------- EVENTS ----------------
       document.getElementById('brandHome').addEventListener('click', showLibraryView);
       document.getElementById('btnBackToLibrary').addEventListener('click', showLibraryView);
       document.getElementById('btnNewBookTop').addEventListener('click', () => openBookModal(null));
@@ -3016,6 +3433,7 @@
       document.getElementById('btnEditBook').addEventListener('click', () => openBookModal(currentBookId));
       document.getElementById('btnShareCurrentBook').addEventListener('click', () => openShareModal(currentBookId));
 
+      // Live Camera
       document.getElementById('btnSnapCamera').addEventListener('click', () => {
         const video = document.getElementById('cameraVideo');
         if (!video.videoWidth) return;
@@ -3046,7 +3464,11 @@
         if (res) res(fileDataUrl);
       });
 
-      const closeScanModal = () => document.getElementById('scanModalBackdrop').classList.remove('open');
+      // Scan Modal & Manual Chart Cropper
+      const closeScanModal = () => {
+        setCropMode(false);
+        document.getElementById('scanModalBackdrop').classList.remove('open');
+      };
       document.getElementById('btnCloseScanModal').addEventListener('click', closeScanModal);
       document.getElementById('btnCancelScanModal').addEventListener('click', closeScanModal);
 
@@ -3064,9 +3486,105 @@
         try { processScannedDocument(await readFileAsDataUrl(file)); } catch {}
       });
       document.getElementById('chkEnhanceScan').addEventListener('change', e => {
-        if (!scanOriginalDataUrl) return;
+        if (!scanOriginalDataUrl || isCroppingChart) return;
         document.getElementById('scanPreviewImg').src = e.target.checked ? scanEnhancedDataUrl : scanOriginalDataUrl;
       });
+      document.getElementById('btnToggleCropChart').addEventListener('click', () => {
+        if (!scanOriginalDataUrl) return;
+        setCropMode(!isCroppingChart);
+      });
+      document.getElementById('btnKeepFullScan').addEventListener('click', () => {
+        if (!scanOriginalDataUrl) return;
+        scanKeptCharts.push({ dataUrl: scanOriginalDataUrl, caption: 'Scanned Document / Chart' });
+        renderScanChartsStrip();
+        document.getElementById('scanStatusText').textContent = 'Added full document image to kept charts!';
+      });
+      document.getElementById('btnOrganizeScanText').addEventListener('click', () => {
+        const box = document.getElementById('scanExtractedText');
+        if (!box.value.trim()) return;
+        box.value = organizePlainText(box.value);
+        document.getElementById('scanStatusText').textContent = 'Text organized cleanly!';
+      });
+
+      document.getElementById('scanChartsStrip').addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove-scan-chart]');
+        if (rm) {
+          scanKeptCharts.splice(Number(rm.dataset.removeScanChart), 1);
+          renderScanChartsStrip();
+          return;
+        }
+        if (e.target.matches('img[data-zoom-img]')) {
+          document.getElementById('lightboxImg').src = e.target.src;
+          document.getElementById('lightboxCaption').textContent = e.target.alt || '';
+          document.getElementById('lightbox').classList.add('open');
+        }
+      });
+
+      const scanStage = document.getElementById('scanImageStage');
+      const scanCropBox = document.getElementById('scanCropBox');
+      scanStage.addEventListener('pointerdown', e => {
+        if (!isCroppingChart || !scanOriginalDataUrl) return;
+        e.preventDefault();
+        try { scanStage.setPointerCapture(e.pointerId); } catch {}
+        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
+        cropStartPt = {
+          x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)),
+          y: Math.max(0, Math.min(rect.height, e.clientY - rect.top))
+        };
+        scanCropBox.style.left = `${cropStartPt.x}px`;
+        scanCropBox.style.top = `${cropStartPt.y}px`;
+        scanCropBox.style.width = '0px';
+        scanCropBox.style.height = '0px';
+        scanCropBox.style.display = 'block';
+      });
+      scanStage.addEventListener('pointermove', e => {
+        if (!isCroppingChart || !cropStartPt) return;
+        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
+        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        const left = Math.min(cropStartPt.x, curX);
+        const top = Math.min(cropStartPt.y, curY);
+        const width = Math.abs(curX - cropStartPt.x);
+        const height = Math.abs(curY - cropStartPt.y);
+        scanCropBox.style.left = `${left}px`;
+        scanCropBox.style.top = `${top}px`;
+        scanCropBox.style.width = `${width}px`;
+        scanCropBox.style.height = `${height}px`;
+      });
+      scanStage.addEventListener('pointerup', async e => {
+        if (!isCroppingChart || !cropStartPt) return;
+        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
+        const left = parseFloat(scanCropBox.style.left) || 0;
+        const top = parseFloat(scanCropBox.style.top) || 0;
+        const width = parseFloat(scanCropBox.style.width) || 0;
+        const height = parseFloat(scanCropBox.style.height) || 0;
+        cropStartPt = null;
+        scanCropBox.style.display = 'none';
+
+        if (width < 18 || height < 18) {
+          setCropMode(false);
+          return;
+        }
+        try {
+          const img = await loadImageEl(scanOriginalDataUrl);
+          const scaleX = img.naturalWidth / rect.width;
+          const scaleY = img.naturalHeight / rect.height;
+          const sx = Math.round(left * scaleX);
+          const sy = Math.round(top * scaleY);
+          const sw = Math.max(10, Math.round(width * scaleX));
+          const sh = Math.max(10, Math.round(height * scaleY));
+          const c = document.createElement('canvas');
+          c.width = sw;
+          c.height = sh;
+          c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          const croppedUrl = await compressDataUrl(c.toDataURL('image/jpeg', 0.9), 1100, 0.86);
+          scanKeptCharts.push({ dataUrl: croppedUrl, caption: `Chart / Graph ${scanKeptCharts.length + 1}` });
+          renderScanChartsStrip();
+          document.getElementById('scanStatusText').textContent = 'Cropped chart kept! Ready to insert into your note.';
+        } catch {}
+        setCropMode(false);
+      });
+
       document.getElementById('btnImportDocFile').addEventListener('click', () => {
         document.getElementById('docFileInput').click();
       });
@@ -3076,46 +3594,35 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          document.getElementById('scanExtractedText').value = String(reader.result || '');
-          document.getElementById('scanStatusText').textContent = `Loaded "${file.name}" — choose how to import it below.`;
+          const raw = String(reader.result || '');
+          const isCsv = /\.(csv|tsv)$/i.test(file.name);
+          document.getElementById('scanExtractedText').value = isCsv ? raw : organizePlainText(raw);
+          document.getElementById('scanStatusText').textContent = isCsv
+            ? `Loaded "${file.name}" — tap "📊 Import as Sheet" below!`
+            : `Loaded & organized "${file.name}"!`;
         };
         reader.readAsText(file);
       });
 
-      function getActiveScanImageUrl() {
-        if (!scanOriginalDataUrl) return '';
-        return document.getElementById('chkEnhanceScan').checked ? scanEnhancedDataUrl : scanOriginalDataUrl;
+      function attachKeptChartsToNote(note) {
+        if (!scanKeptCharts.length) return;
+        note.photos = note.photos || [];
+        scanKeptCharts.forEach(ch => {
+          const imgId = uid('chart');
+          state.images[imgId] = ch.dataUrl;
+          note.photos.push({ id: imgId, caption: ch.caption || 'Chart / Graph' });
+        });
       }
 
       document.getElementById('btnImportIntoCurrent').addEventListener('click', () => {
         const text = document.getElementById('scanExtractedText').value.trim();
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!text) return alert('Nothing to import yet.');
+        if (!text && !scanKeptCharts.length) return alert('Nothing to import yet.');
         if (!loc || loc.note.type === 'sheet') {
-          return alert('Switch to a text page or click "New Page" / "Import as Sheet".');
-        }
-        loc.note.content = (loc.note.content ? loc.note.content + '\n\n' : '') + text;
-        loc.note.updatedAt = Date.now();
-        saveState();
-        closeScanModal();
-        renderBookWorkspace();
-      });
-
-      document.getElementById('btnImportWithPhoto').addEventListener('click', async () => {
-        const text = document.getElementById('scanExtractedText').value.trim();
-        const scanUrl = getActiveScanImageUrl();
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!text && !scanUrl) return alert('Nothing to import yet.');
-        if (!loc || loc.note.type === 'sheet') {
-          return alert('Open a text page first, or use "New Page".');
+          return alert('Open a text page first, or click "📄 New Page" / "📊 Import as Sheet".');
         }
         if (text) loc.note.content = (loc.note.content ? loc.note.content + '\n\n' : '') + text;
-        if (scanUrl) {
-          const imgId = uid('scan');
-          state.images[imgId] = scanUrl;
-          loc.note.photos = loc.note.photos || [];
-          loc.note.photos.push({ id: imgId, caption: 'Scanned Document' });
-        }
+        attachKeptChartsToNote(loc.note);
         loc.note.updatedAt = Date.now();
         saveState();
         closeScanModal();
@@ -3124,8 +3631,7 @@
 
       document.getElementById('btnImportNewPage').addEventListener('click', () => {
         const text = document.getElementById('scanExtractedText').value.trim();
-        const scanUrl = getActiveScanImageUrl();
-        if (!text && !scanUrl) return alert('Nothing to import yet.');
+        if (!text && !scanKeptCharts.length) return alert('Nothing to import yet.');
         const book = getBook(currentBookId);
         if (!book) return;
         if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
@@ -3133,24 +3639,20 @@
         const targetCh = loc ? loc.chapter : book.chapters[0];
         targetCh.collapsed = false;
         const now = Date.now();
-        const firstLine = (text.split('\n').find(l => l.trim()) || 'Scanned Document').slice(0, 48);
-        const photos = [];
-        if (scanUrl) {
-          const imgId = uid('scan');
-          state.images[imgId] = scanUrl;
-          photos.push({ id: imgId, caption: 'Scanned Document' });
-        }
+        const rawFirst = (text.split('\n').find(l => l.trim()) || 'Scanned Document').replace(/^#+\s*/, '');
+        const title = rawFirst.slice(0, 52);
         const newNote = {
           id: uid('note'),
           type: 'note',
-          title: firstLine,
+          title,
           content: text,
-          photos,
+          photos: [],
           bookmarked: false,
-          tags: ['scanned'],
+          tags: scanKeptCharts.length ? ['scanned', 'chart'] : ['scanned'],
           createdAt: now,
           updatedAt: now
         };
+        attachKeptChartsToNote(newNote);
         targetCh.notes.push(newNote);
         currentNoteId = newNote.id;
         saveState();
@@ -3646,4 +4148,3 @@
   </script>
 </body>
 </html>
-```
