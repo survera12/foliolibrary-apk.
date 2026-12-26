@@ -33,10 +33,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Allow mailto queries in AndroidManifest
+      - name: Add Camera & Email permissions to AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's|<application|<queries><intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent></queries><application|' "$MANIFEST"
+          sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA"/><queries><intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent></queries><application|' "$MANIFEST"
 
       - name: Build Debug APK
         run: |
