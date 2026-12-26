@@ -1,3 +1,27 @@
+Here are all four updates built right into **`www/index.html`**:
+
+1. **Edit Book Covers + Cover Pictures:** Every book cover on the shelf now has a **`✎`** edit button (plus **`⚙️`** inside the book). Inside **Edit Book Details**, you can pick or take a **Cover Picture** (or remove it anytime). Titles remain crisp with a subtle dark gradient over the photo.
+2. **Spreadsheet Option:** You can now add interactive **Spreadsheets** (`+ Sheet` in the sidebar, empty state, or top toolbar) with `A, B, C` columns, `1, 2, 3` rows, `+ Row / - Row / + Col / - Col`, CSV export, and live formulas like `=SUM(B2:B4)`, `=AVG(A1:A5)`, or `=B2*C2`. Spreadsheets also export neatly inside emailed HTML/Markdown notebooks.
+3. **Numbered Lists Going Down:** Replaced the bullet list button with **`1. List`**. Tapping it numbers items vertically (`1.`, `2.`, `3.` going down), and pressing **Enter** on a numbered line automatically continues the next number going down.
+4. **Visual Pictures Without Image Code:** Removed the image URL / markdown-text insertion when adding a picture. Tapping **`🖼️ Photo`** (or pasting/dropping a photo) immediately shows your actual picture in a visual photo gallery on the page—no `![Photo](img://...)` code appears in your writing box.
+
+---
+
+### How to Update on Your Chromebook
+You only need to update **`www/index.html`** in your GitHub repository:
+
+1. Open your **`foliolibrary-apk`** repo on GitHub in Chrome.
+2. Click **`www`** → **`index.html`**.
+3. Click the **pencil icon (Edit this file)**.
+4. Click inside the code box, press **`Ctrl + A`** (select all), then press **`Backspace`** to clear the old code.
+5. Copy the full code below, press **`Ctrl + V`** to paste it, and click **Commit changes...** → **Commit changes**.
+6. GitHub **Actions** will automatically build your updated **`app-debug.apk`**!
+
+---
+
+### Updated `www/index.html`
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +32,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FolioLibrary" />
   <link rel="manifest" href="manifest.json" />
-  <title>FolioLibrary — Books, Notes & Photos</title>
+  <title>FolioLibrary — Books, Notes, Spreadsheets & Photos</title>
   <style>
     :root {
       --bg-app: #f6f3ed;
@@ -189,6 +213,7 @@
 
     .app-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
 
+    /* ================= LIBRARY & BOOK COVERS ================= */
     .library-view {
       flex: 1;
       overflow-y: auto;
@@ -268,7 +293,7 @@
       border-radius: 4px 10px 10px 4px;
       position: relative;
       color: #fff;
-      padding: 16px 14px 12px 22px;
+      padding: 16px 12px 12px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -279,12 +304,29 @@
       user-select: none;
     }
 
+    .book-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .book-card-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.22) 48%, rgba(0,0,0,0.68) 100%);
+      z-index: 0;
+    }
+
     .book-card::before {
       content: "";
       position: absolute;
       left: 0; top: 0; bottom: 0; width: 12px;
-      background: linear-gradient(to right, rgba(255,255,255,0.22), rgba(0,0,0,0.24));
-      border-right: 1px solid rgba(0,0,0,0.18);
+      background: linear-gradient(to right, rgba(255,255,255,0.22), rgba(0,0,0,0.28));
+      border-right: 1px solid rgba(0,0,0,0.22);
+      z-index: 2;
     }
 
     .book-card:hover {
@@ -292,28 +334,42 @@
       box-shadow: -3px 0 0 rgba(0,0,0,0.16) inset, 8px 14px 22px rgba(0,0,0,0.28);
     }
 
-    .book-card-share {
+    .book-card-actions {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 28px;
-      height: 28px;
+      top: 7px;
+      right: 7px;
+      display: flex;
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .book-card-action {
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: rgba(0,0,0,0.28);
+      background: rgba(0,0,0,0.36);
       color: #fff;
       display: grid;
       place-items: center;
-      font-size: 0.78rem;
-      z-index: 2;
+      font-size: 0.75rem;
+      backdrop-filter: blur(2px);
       transition: background 0.15s, transform 0.15s;
     }
-    .book-card-share:hover { background: rgba(0,0,0,0.52); transform: scale(1.08); }
+    .book-card-action:hover { background: rgba(0,0,0,0.62); transform: scale(1.08); }
 
-    .book-card-top { display: flex; flex-direction: column; gap: 5px; padding-right: 22px; }
-    .book-card-badge { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 600; }
+    .book-card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 18px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+    }
+    .book-card-badge { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; font-weight: 600; }
     .book-card-title {
       font-family: var(--font-serif);
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       line-height: 1.24;
       font-weight: 700;
       display: -webkit-box;
@@ -322,8 +378,8 @@
       overflow: hidden;
     }
     .book-card-sub {
-      font-size: 0.74rem;
-      opacity: 0.85;
+      font-size: 0.73rem;
+      opacity: 0.88;
       line-height: 1.3;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -332,12 +388,15 @@
     }
 
     .book-card-footer {
-      border-top: 1px solid rgba(255,255,255,0.22);
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(255,255,255,0.28);
       padding-top: 7px;
       font-size: 0.72rem;
-      opacity: 0.92;
+      opacity: 0.95;
       display: flex;
       justify-content: space-between;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
     }
 
     .add-book-ghost {
@@ -355,6 +414,36 @@
     }
     .add-book-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
+    /* Cover preview in Book Modal */
+    .cover-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cover-preview-thumb {
+      width: 68px;
+      height: 94px;
+      border-radius: 4px 8px 8px 4px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.7rem;
+      text-align: center;
+    }
+    .cover-preview-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ================= BOOK WORKSPACE ================= */
     .book-view { flex: 1; display: none; overflow: hidden; position: relative; }
     .book-view.active { display: flex; }
 
@@ -387,7 +476,8 @@
     }
 
     .book-mini-banner { display: flex; align-items: center; gap: 10px; }
-    .book-color-dot { width: 14px; height: 36px; border-radius: 3px; flex-shrink: 0; }
+    .book-color-dot { width: 16px; height: 38px; border-radius: 3px; flex-shrink: 0; overflow: hidden; }
+    .book-color-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .book-mini-info { min-width: 0; flex: 1; }
     .book-mini-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .book-mini-meta { font-size: 0.76rem; color: var(--text-muted); }
@@ -461,7 +551,7 @@
     .note-nav-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .note-star-mini { color: var(--star); font-size: 0.8rem; }
 
-    .sidebar-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .sidebar-footer { padding: 10px 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
 
     .note-workspace {
       flex: 1;
@@ -548,6 +638,52 @@
     .fmt-btn:hover { background: var(--bg-hover); color: var(--text-main); }
     .fmt-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
 
+    /* Visual Photo Strip (Zero markdown clutter in write mode!) */
+    .note-photos-strip {
+      display: none;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-app);
+      gap: 10px;
+      overflow-x: auto;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .note-photos-strip.has-photos { display: flex; }
+
+    .photo-card-mini {
+      position: relative;
+      width: 96px;
+      height: 76px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      background: var(--bg-surface);
+    }
+    .photo-card-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+      display: block;
+    }
+    .photo-card-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      font-size: 0.72rem;
+      display: grid;
+      place-items: center;
+    }
+    .photo-card-del:hover { background: var(--danger); }
+
     .editor-area { flex: 1; display: flex; overflow: hidden; }
     .editor-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
     .editor-pane.hidden { display: none; }
@@ -583,7 +719,14 @@
     .reader-content code { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 2px 5px; border-radius: 4px; }
     .reader-content pre { background: var(--code-bg); padding: 14px; border-radius: 8px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; }
     .reader-content pre code { background: none; padding: 0; }
-    .reader-content ul, .reader-content ol { padding-left: 24px; }
+    .reader-content ul, .reader-content ol {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 26px;
+      margin: 0.8em 0;
+    }
+    .reader-content ol { list-style-type: decimal; }
     .reader-content hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
     .reader-content a { color: var(--accent); }
 
@@ -601,6 +744,95 @@
 
     .task-item { list-style: none; margin-left: -20px; display: flex; align-items: baseline; gap: 8px; }
     .task-item input[type="checkbox"] { accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
+
+    /* ================= SPREADSHEET WORKSPACE ================= */
+    .sheet-container {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sheet-container.active { display: flex; }
+
+    .sheet-toolbar {
+      padding: 8px 18px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .sheet-hint {
+      margin-left: auto;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .sheet-grid-wrap {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 20px 60px;
+    }
+
+    .sheet-table {
+      border-collapse: collapse;
+      min-width: 100%;
+      background: var(--bg-surface);
+      font-size: 0.9rem;
+    }
+    .sheet-table th, .sheet-table td {
+      border: 1px solid var(--border);
+      padding: 0;
+      min-width: 110px;
+      height: 36px;
+    }
+    .sheet-table th {
+      background: var(--bg-sidebar);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .sheet-table th.row-num {
+      min-width: 42px;
+      width: 42px;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+    .sheet-table th.corner-cell {
+      min-width: 42px;
+      width: 42px;
+      left: 0;
+      z-index: 4;
+    }
+    .sheet-cell-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      padding: 6px 9px;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+    .sheet-cell-input:focus {
+      background: var(--bg-input);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .sheet-row-header .sheet-cell-input {
+      font-weight: 700;
+      background: rgba(139, 69, 19, 0.05);
+    }
 
     .note-statusbar {
       height: 32px;
@@ -744,8 +976,11 @@
       .note-title-bar { padding: 12px 16px 6px; }
       .note-title-input { font-size: 1.45rem !important; }
       .note-textarea { padding: 14px 16px 60px; }
+      .note-photos-strip { padding: 8px 14px; }
       .reader-pane { padding: 16px 18px 70px; border-left: none; }
-      .format-bar { padding: 6px 12px; }
+      .format-bar, .sheet-toolbar { padding: 6px 12px; }
+      .sheet-grid-wrap { padding: 10px 10px 50px; }
+      .sheet-table th, .sheet-table td { min-width: 92px; }
     }
   </style>
 </head>
@@ -762,7 +997,7 @@
 
     <div class="global-search-wrap">
       <span class="search-icon">🔍</span>
-      <input type="text" id="globalSearchInput" class="search-input" placeholder="Search books & notes..." autocomplete="off" />
+      <input type="text" id="globalSearchInput" class="search-input" placeholder="Search books, sheets & notes..." autocomplete="off" />
       <div id="globalSearchResults" class="search-dropdown"></div>
     </div>
 
@@ -800,9 +1035,9 @@
             <div id="bookColorDot" class="book-color-dot"></div>
             <div class="book-mini-info">
               <div id="bookTitleSidebar" class="book-mini-title">Book Title</div>
-              <div id="bookMetaSidebar" class="book-mini-meta">Shelf • 0 notes</div>
+              <div id="bookMetaSidebar" class="book-mini-meta">Shelf • 0 items</div>
             </div>
-            <button id="btnEditBook" class="tiny-btn" title="Edit Book">⚙️</button>
+            <button id="btnEditBook" class="tiny-btn" title="Edit Book Cover & Details">✎</button>
           </div>
 
           <div class="sidebar-tabs">
@@ -812,7 +1047,7 @@
         </div>
 
         <div class="book-search-box">
-          <input type="text" id="bookSearchInput" class="book-search-input" placeholder="Filter pages..." />
+          <input type="text" id="bookSearchInput" class="book-search-input" placeholder="Filter pages & sheets..." />
         </div>
 
         <div id="tocList" class="toc-list"></div>
@@ -820,6 +1055,7 @@
         <div class="sidebar-footer">
           <button id="btnAddChapter" class="btn btn-sm" style="flex:1;">+ Chapter</button>
           <button id="btnAddNote" class="btn btn-primary btn-sm" style="flex:1;">+ Page</button>
+          <button id="btnAddSheet" class="btn btn-sm" style="flex:1;">📊 + Sheet</button>
         </div>
       </aside>
 
@@ -827,10 +1063,11 @@
         <div id="noteEmptyState" class="note-empty-state">
           <div style="font-size:2.6rem;">📖</div>
           <h2 style="margin:0; font-family:var(--font-serif);">Open a page or start a new one</h2>
-          <p style="margin:0; max-width:340px;">Organize notes into chapters, attach pictures, and share your notebook anytime.</p>
+          <p style="margin:0; max-width:340px;">Organize notes, spreadsheets, and photos into chapters, and share your notebook anytime.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button id="btnEmptyOpenToc" class="btn btn-mobile-toc">📑 Contents</button>
-            <button id="btnEmptyNewNote" class="btn btn-primary">+ Create New Page</button>
+            <button id="btnEmptyNewNote" class="btn btn-primary">+ New Page</button>
+            <button id="btnEmptyNewSheet" class="btn">📊 + Spreadsheet</button>
           </div>
         </div>
 
@@ -840,46 +1077,67 @@
               <button id="btnMobileToc" class="btn btn-sm btn-mobile-toc">📑 Contents</button>
               <select id="noteChapterSelect" class="chapter-select" title="Move to chapter"></select>
               <button id="btnToggleBookmark" class="btn btn-sm" title="Bookmark">☆</button>
+              <button id="btnQuickNewSheet" class="btn btn-sm" title="Add Spreadsheet to Book">📊 + Sheet</button>
               <button id="btnShareCurrentBook" class="btn btn-sm" title="Share Notebook via Email">✉️ Share</button>
             </div>
 
             <div class="note-meta-controls">
-              <div class="mode-switch">
+              <div id="noteModeSwitch" class="mode-switch">
                 <button class="mode-btn" data-mode="write">Write</button>
                 <button class="mode-btn active" data-mode="split">Split</button>
                 <button class="mode-btn" data-mode="read">Read</button>
               </div>
-              <button id="btnDeleteNote" class="btn btn-sm btn-danger" title="Delete Page">🗑️</button>
+              <button id="btnDeleteNote" class="btn btn-sm btn-danger" title="Delete">🗑️</button>
             </div>
           </div>
 
           <div class="note-title-bar">
-            <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Untitled Page..." />
+            <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Untitled..." />
             <div class="tags-row" id="tagsRow"></div>
           </div>
 
+          <!-- Text Note Toolbar (Numbered List + Visual Photo Picker) -->
           <div class="format-bar" id="formatBar">
             <button class="fmt-btn" data-fmt="photo" title="Add Picture">🖼️ Photo</button>
-            <button class="fmt-btn" data-fmt="photoUrl" title="Insert Image URL">🔗 Img URL</button>
+            <span class="fmt-sep"></span>
+            <button class="fmt-btn" data-fmt="ol" title="Numbered List (Going Down)">1. List</button>
+            <button class="fmt-btn" data-fmt="task" title="Checklist">☑ Task</button>
             <span class="fmt-sep"></span>
             <button class="fmt-btn" data-fmt="h1">H1</button>
             <button class="fmt-btn" data-fmt="h2">H2</button>
             <button class="fmt-btn" data-fmt="bold"><b>B</b></button>
             <button class="fmt-btn" data-fmt="italic"><i>I</i></button>
-            <button class="fmt-btn" data-fmt="ul">• List</button>
-            <button class="fmt-btn" data-fmt="task">☑ Task</button>
             <button class="fmt-btn" data-fmt="quote">❝ Quote</button>
             <button class="fmt-btn" data-fmt="code">&lt;/&gt;</button>
           </div>
 
           <input type="file" id="imageUploadInput" accept="image/*" multiple style="display:none;" />
 
-          <div class="editor-area">
+          <!-- Visual Photos Attached to Current Note (No raw markdown clutter!) -->
+          <div id="notePhotosStrip" class="note-photos-strip"></div>
+
+          <!-- Text Note Editor & Reader -->
+          <div id="noteEditorArea" class="editor-area">
             <div id="editorPane" class="editor-pane">
-              <textarea id="noteTextarea" class="note-textarea" placeholder="Write in Markdown, or tap 🖼️ Photo / paste / drop images here..."></textarea>
+              <textarea id="noteTextarea" class="note-textarea" placeholder="Write your notes here... Tap 1. List for numbered items or 🖼️ Photo to attach pictures."></textarea>
             </div>
             <div id="readerPane" class="reader-pane">
               <div id="readerContent" class="reader-content"></div>
+            </div>
+          </div>
+
+          <!-- Spreadsheet Editor -->
+          <div id="sheetContainer" class="sheet-container">
+            <div class="sheet-toolbar">
+              <button id="btnSheetAddRow" class="btn btn-sm">+ Row</button>
+              <button id="btnSheetDelRow" class="btn btn-sm">− Row</button>
+              <button id="btnSheetAddCol" class="btn btn-sm">+ Col</button>
+              <button id="btnSheetDelCol" class="btn btn-sm">− Col</button>
+              <button id="btnSheetExportCsv" class="btn btn-sm">⬇ CSV</button>
+              <span class="sheet-hint">Tip: Formulas like =SUM(B2:B4) or =B2*C2 work!</span>
+            </div>
+            <div class="sheet-grid-wrap">
+              <table id="sheetTable" class="sheet-table"></table>
             </div>
           </div>
 
@@ -892,6 +1150,7 @@
     </section>
   </main>
 
+  <!-- BOOK COVER & DETAILS MODAL -->
   <div id="bookModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -905,15 +1164,28 @@
         </div>
         <div class="field">
           <label>Subtitle / Description</label>
-          <input type="text" id="inputBookSubtitle" placeholder="e.g. Notes & photos from trips" />
+          <input type="text" id="inputBookSubtitle" placeholder="e.g. Notes, budgets & photos" />
         </div>
         <div class="field">
           <label>Library Shelf (Category)</label>
-          <input type="text" id="inputBookShelf" list="shelfSuggestions" placeholder="e.g. Knowledge, Personal, Travel" />
+          <input type="text" id="inputBookShelf" list="shelfSuggestions" placeholder="e.g. Knowledge, Personal, Budget" />
           <datalist id="shelfSuggestions"></datalist>
         </div>
+
         <div class="field">
-          <label>Cover Color</label>
+          <label>Book Cover Picture</label>
+          <div class="cover-editor-row">
+            <div id="bookCoverPreview" class="cover-preview-thumb">Cover</div>
+            <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
+              <button id="btnPickBookCover" type="button" class="btn btn-sm">🖼️ Choose Cover Picture</button>
+              <button id="btnRemoveBookCover" type="button" class="btn btn-sm btn-danger" style="display:none;">✕ Remove Cover Picture</button>
+              <input type="file" id="inputBookCoverFile" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Cover Color (Used when no picture is set)</label>
           <div id="colorSwatches" class="color-swatches"></div>
         </div>
       </div>
@@ -927,6 +1199,7 @@
     </div>
   </div>
 
+  <!-- SHARE VIA EMAIL MODAL -->
   <div id="shareModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -949,7 +1222,7 @@
         <div class="field">
           <label>Include Format</label>
           <select id="shareFormatSelect">
-            <option value="html">HTML Notebook File (Includes All Pictures!)</option>
+            <option value="html">HTML Notebook File (Includes Pictures & Tables!)</option>
             <option value="markdown">Markdown (.md) Text</option>
             <option value="plain">Plain Readable Text</option>
           </select>
@@ -977,6 +1250,7 @@
     </div>
   </div>
 
+  <!-- IMAGE LIGHTBOX -->
   <div id="lightbox" class="lightbox">
     <button id="btnCloseLightbox" class="lightbox-close">✕</button>
     <img id="lightboxImg" src="" alt="" />
@@ -1001,9 +1275,7 @@
           const req = indexedDB.open(DB_NAME, 1);
           req.onupgradeneeded = () => {
             const db = req.result;
-            if (!db.objectStoreNames.contains(DB_STORE)) {
-              db.createObjectStore(DB_STORE);
-            }
+            if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
@@ -1043,6 +1315,7 @@
               subtitle: 'Frameworks for clear decisions',
               shelf: 'Knowledge',
               color: '#2c4a6b',
+              coverImage: '',
               createdAt: now - 86400000 * 3,
               updatedAt: now - 3600000,
               chapters: [
@@ -1053,8 +1326,10 @@
                   notes: [
                     {
                       id: 'n_first_principles',
+                      type: 'note',
                       title: 'First Principles & Visual Notes',
-                      content: `# First Principles Reasoning\n\nBreak a problem down to its **fundamental truths** and reason up from there.\n\n> "Boil things down to their fundamental truths and reason up from there."\n\n## Adding Pictures\nTap **🖼️ Photo** in the toolbar above (or paste/drop an image) to attach photos, whiteboard sketches, or screenshots right into your notebook!\n\n- [x] Tap ✉️ on any book to share via email\n- [ ] Try adding a photo to this page`,
+                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **🖼️ Photo** above to attach photos directly—they show right on the page without any code!`,
+                      photos: [],
                       bookmarked: true,
                       tags: ['thinking', 'guide'],
                       createdAt: now - 86400000 * 2,
@@ -1065,25 +1340,34 @@
               ]
             },
             {
-              id: 'b_journal',
-              title: 'Photo & Travel Journal',
-              subtitle: 'Snapshots, places & memories',
+              id: 'b_budget',
+              title: 'Planner & Budget',
+              subtitle: 'Spreadsheets, trips & expenses',
               shelf: 'Personal',
-              color: '#7c3626',
+              color: '#2e5e4e',
+              coverImage: '',
               createdAt: now - 86400000,
               updatedAt: now - 900000,
               chapters: [
                 {
-                  id: 'c_entries',
-                  title: 'Trips & Sketches',
+                  id: 'c_sheets',
+                  title: 'Spreadsheets',
                   collapsed: false,
                   notes: [
                     {
-                      id: 'n_welcome_trip',
-                      title: 'Weekend Notes',
-                      content: `# Weekend Notes\n\nAdd photos from your phone camera or gallery using **🖼️ Photo**.\n\nWhen you share this notebook via **✉️ Share**, you can send an HTML file containing all your pages and pictures!`,
-                      bookmarked: false,
-                      tags: ['travel'],
+                      id: 'n_sample_sheet',
+                      type: 'sheet',
+                      title: 'Sample Expense Sheet',
+                      sheet: {
+                        rows: [
+                          ['Item', 'Qty', 'Cost', 'Total'],
+                          ['Notebook', '2', '12', '=B2*C2'],
+                          ['Pens', '4', '3', '=B3*C3'],
+                          ['Total', '', '', '=SUM(D2:D3)']
+                        ]
+                      },
+                      bookmarked: true,
+                      tags: ['budget'],
                       createdAt: now - 900000,
                       updatedAt: now - 900000
                     }
@@ -1103,6 +1387,7 @@
       let editingBookId = null;
       let sharingBookId = null;
       let selectedModalColor = COVER_COLORS[0];
+      let selectedModalCoverImage = '';
       let saveTimer = null;
 
       function uid(prefix = 'id') {
@@ -1174,7 +1459,8 @@
       }
       function isMobile() { return window.innerWidth <= 768; }
 
-      function compressImageFile(file, maxDim = 1280, quality = 0.82) {
+      // ---------------- IMAGE COMPRESSION ----------------
+      function compressImageFile(file, maxDim = 1200, quality = 0.82) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('Could not read image'));
@@ -1206,57 +1492,180 @@
         });
       }
 
+      // Attach photos visually to the current note (no raw markdown text inserted!)
       async function handleImageFiles(fileList) {
-        if (!currentBookId || !currentNoteId) return;
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc || loc.note.type === 'sheet') return;
+
         const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
         if (!files.length) return;
 
         const statusEl = document.getElementById('noteSavedStatus');
-        if (statusEl) statusEl.textContent = 'Processing image...';
+        if (statusEl) statusEl.textContent = 'Adding picture...';
 
-        const snippets = [];
+        loc.note.photos = loc.note.photos || [];
         for (const file of files) {
           try {
             const dataUrl = await compressImageFile(file);
             const imgId = uid('img');
             state.images[imgId] = dataUrl;
             const caption = (file.name || 'Photo').replace(/\.[^.]+$/, '');
-            snippets.push(`\n![${caption}](img://${imgId})\n`);
+            loc.note.photos.push({ id: imgId, caption });
           } catch (err) {
             alert(`Could not add "${file.name}": ${err.message}`);
           }
         }
 
-        if (snippets.length) {
-          insertAtCursor(snippets.join(''));
-          saveState();
+        loc.note.updatedAt = Date.now();
+        saveState();
+        renderPhotosStrip(loc.note);
+        updateReaderAndStats(loc.note);
+      }
+
+      // ---------------- SAFE SPREADSHEET FORMULA ENGINE ----------------
+      function colIndexToLetter(idx) {
+        let s = '';
+        let n = idx;
+        while (n >= 0) {
+          s = String.fromCharCode((n % 26) + 65) + s;
+          n = Math.floor(n / 26) - 1;
         }
+        return s;
       }
 
-      function insertAtCursor(text) {
-        const ta = document.getElementById('noteTextarea');
-        const start = ta.selectionStart ?? ta.value.length;
-        const end = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
-        const pos = start + text.length;
-        ta.focus();
-        ta.setSelectionRange(pos, pos);
-        ta.dispatchEvent(new Event('input'));
+      function parseCellRef(refStr) {
+        const m = refStr.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
+        if (!m) return null;
+        let col = 0;
+        for (let i = 0; i < m[1].length; i++) {
+          col = col * 26 + (m[1].charCodeAt(i) - 64);
+        }
+        return { col: col - 1, row: parseInt(m[2], 10) - 1 };
       }
 
+      function safeMathEval(expr) {
+        let pos = 0;
+        const clean = expr.replace(/\s+/g, '');
+        if (!/^[0-9+\-*/().eE]+$/.test(clean)) return NaN;
+
+        function parseExpr() {
+          let val = parseTerm();
+          while (pos < clean.length && (clean[pos] === '+' || clean[pos] === '-')) {
+            const op = clean[pos++];
+            const right = parseTerm();
+            val = op === '+' ? val + right : val - right;
+          }
+          return val;
+        }
+        function parseTerm() {
+          let val = parseFactor();
+          while (pos < clean.length && (clean[pos] === '*' || clean[pos] === '/')) {
+            const op = clean[pos++];
+            const right = parseFactor();
+            val = op === '*' ? val * right : (right === 0 ? NaN : val / right);
+          }
+          return val;
+        }
+        function parseFactor() {
+          if (clean[pos] === '+') { pos++; return parseFactor(); }
+          if (clean[pos] === '-') { pos++; return -parseFactor(); }
+          if (clean[pos] === '(') {
+            pos++;
+            const val = parseExpr();
+            if (clean[pos] === ')') pos++;
+            return val;
+          }
+          const start = pos;
+          while (pos < clean.length && /[0-9.]/.test(clean[pos])) pos++;
+          return start === pos ? NaN : parseFloat(clean.slice(start, pos));
+        }
+
+        const out = parseExpr();
+        return pos === clean.length ? out : NaN;
+      }
+
+      function evalSheetCell(rows, r, c, visited = new Set()) {
+        const raw = (rows[r]?.[c] ?? '').toString();
+        if (!raw.startsWith('=')) return raw;
+
+        const key = `${r},${c}`;
+        if (visited.has(key)) return '#REF!';
+        visited.add(key);
+
+        const formula = raw.slice(1).trim();
+        const getRangeNums = (argStr) => {
+          const nums = [];
+          argStr.split(',').forEach(part => {
+            const p = part.trim();
+            if (p.includes(':')) {
+              const [a, b] = p.split(':').map(parseCellRef);
+              if (a && b) {
+                const r1 = Math.min(a.row, b.row), r2 = Math.max(a.row, b.row);
+                const c1 = Math.min(a.col, b.col), c2 = Math.max(a.col, b.col);
+                for (let rr = r1; rr <= r2; rr++) {
+                  for (let cc = c1; cc <= c2; cc++) {
+                    const v = parseFloat(evalSheetCell(rows, rr, cc, new Set(visited)));
+                    if (!isNaN(v)) nums.push(v);
+                  }
+                }
+              }
+            } else {
+              const cell = parseCellRef(p);
+              if (cell) {
+                const v = parseFloat(evalSheetCell(rows, cell.row, cell.col, new Set(visited)));
+                if (!isNaN(v)) nums.push(v);
+              } else {
+                const v = parseFloat(p);
+                if (!isNaN(v)) nums.push(v);
+              }
+            }
+          });
+          return nums;
+        };
+
+        const fnMatch = formula.match(/^(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\(([^)]+)\)$/i);
+        if (fnMatch) {
+          const fn = fnMatch[1].toUpperCase();
+          const nums = getRangeNums(fnMatch[2]);
+          if (fn === 'COUNT') return String(nums.length);
+          if (!nums.length) return '0';
+          let res = 0;
+          if (fn === 'SUM') res = nums.reduce((a, b) => a + b, 0);
+          else if (fn === 'AVG' || fn === 'AVERAGE') res = nums.reduce((a, b) => a + b, 0) / nums.length;
+          else if (fn === 'MIN') res = Math.min(...nums);
+          else if (fn === 'MAX') res = Math.max(...nums);
+          return Number.isInteger(res) ? String(res) : res.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        // Replace cell references inside arithmetic expression
+        const expanded = formula.replace(/\b([A-Za-z]+\d+)\b/g, (tok) => {
+          const cell = parseCellRef(tok);
+          if (!cell) return '0';
+          const v = parseFloat(evalSheetCell(rows, cell.row, cell.col, new Set(visited)));
+          return isNaN(v) ? '0' : String(v);
+        });
+        const result = safeMathEval(expanded);
+        if (isNaN(result) || !isFinite(result)) return '#ERR';
+        return Number.isInteger(result) ? String(result) : result.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      // ---------------- MARKDOWN & VISUAL PHOTOS RENDERER ----------------
       function resolveImageSrc(rawSrc) {
         if (rawSrc.startsWith('img://')) return state.images[rawSrc.slice(6)] || '';
         if (/^(https?:\/\/|data:image\/)/i.test(rawSrc)) return rawSrc;
         return '';
       }
 
-      function renderMarkdown(md) {
-        if (!md || !md.trim()) {
+      function renderMarkdown(md, photos = []) {
+        const hasText = Boolean(md && md.trim());
+        const hasPhotos = Array.isArray(photos) && photos.length > 0;
+        if (!hasText && !hasPhotos) {
           return `<p style="color:var(--text-faint); font-style:italic;">Nothing written on this page yet...</p>`;
         }
 
         const codeBlocks = [];
-        let text = md.replace(/```([\s\S]*?)```/g, (_, code) => {
+        let text = (md || '').replace(/```([\s\S]*?)```/g, (_, code) => {
           const idx = codeBlocks.length;
           codeBlocks.push(`<pre><code>${escapeHtml(code.replace(/^\n/, ''))}</code></pre>`);
           return `@@CODEBLOCK_${idx}@@`;
@@ -1283,7 +1692,7 @@
                 `<figure class="note-figure"><img src="${escapeHtml(resolved)}" alt="${safeAlt}" data-zoom-img="true" />${alt ? `<figcaption>${safeAlt}</figcaption>` : ''}</figure>`
               );
             } else {
-              imgTokens.push(`<span style="color:var(--text-faint); font-size:0.85em;">[Missing image: ${escapeHtml(alt || src)}]</span>`);
+              imgTokens.push('');
             }
             return `@@IMGTOKEN_${idx}@@`;
           });
@@ -1299,65 +1708,79 @@
           return s;
         };
 
-        lines.forEach((line, lineIndex) => {
-          const trimmed = line.trim();
+        if (hasText) {
+          lines.forEach((line, lineIndex) => {
+            const trimmed = line.trim();
 
-          if (/^@@CODEBLOCK_(\d+)@@$/.test(trimmed)) {
+            if (/^@@CODEBLOCK_(\d+)@@$/.test(trimmed)) {
+              closeLists();
+              html.push(codeBlocks[Number(trimmed.match(/^@@CODEBLOCK_(\d+)@@$/)[1])]);
+              return;
+            }
+
+            if (!trimmed) { closeLists(); return; }
+            if (/^(\-{3,}|\*{3,})$/.test(trimmed)) { closeLists(); html.push('<hr />'); return; }
+            if (/^!\[([^\]]*)\]\(([^)\s]+)\)$/.test(trimmed)) { closeLists(); html.push(inlineFormat(trimmed)); return; }
+
+            const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
+            if (hMatch) {
+              closeLists();
+              html.push(`<h${hMatch[1].length}>${inlineFormat(hMatch[2])}</h${hMatch[1].length}>`);
+              return;
+            }
+
+            if (/^>\s?/.test(trimmed)) {
+              closeLists();
+              html.push(`<blockquote>${inlineFormat(trimmed.replace(/^>\s?/, ''))}</blockquote>`);
+              return;
+            }
+
+            const taskMatch = line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/);
+            if (taskMatch) {
+              if (inOl) { html.push('</ol>'); inOl = false; }
+              if (!inUl) { html.push('<ul>'); inUl = true; }
+              const checked = taskMatch[1].toLowerCase() === 'x';
+              html.push(`<li class="task-item"><input type="checkbox" data-task-line="${lineIndex}" ${checked ? 'checked' : ''} /><span>${inlineFormat(taskMatch[2])}</span></li>`);
+              return;
+            }
+
+            const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
+            if (ulMatch) {
+              if (inOl) { html.push('</ol>'); inOl = false; }
+              if (!inUl) { html.push('<ul>'); inUl = true; }
+              html.push(`<li>${inlineFormat(ulMatch[1])}</li>`);
+              return;
+            }
+
+            const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+            if (olMatch) {
+              if (inUl) { html.push('</ul>'); inUl = false; }
+              if (!inOl) { html.push('<ol>'); inOl = true; }
+              html.push(`<li>${inlineFormat(olMatch[1])}</li>`);
+              return;
+            }
+
             closeLists();
-            html.push(codeBlocks[Number(trimmed.match(/^@@CODEBLOCK_(\d+)@@$/)[1])]);
-            return;
-          }
-
-          if (!trimmed) { closeLists(); return; }
-          if (/^(\-{3,}|\*{3,})$/.test(trimmed)) { closeLists(); html.push('<hr />'); return; }
-          if (/^!\[([^\]]*)\]\(([^)\s]+)\)$/.test(trimmed)) { closeLists(); html.push(inlineFormat(trimmed)); return; }
-
-          const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
-          if (hMatch) {
-            closeLists();
-            html.push(`<h${hMatch[1].length}>${inlineFormat(hMatch[2])}</h${hMatch[1].length}>`);
-            return;
-          }
-
-          if (/^>\s?/.test(trimmed)) {
-            closeLists();
-            html.push(`<blockquote>${inlineFormat(trimmed.replace(/^>\s?/, ''))}</blockquote>`);
-            return;
-          }
-
-          const taskMatch = line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/);
-          if (taskMatch) {
-            if (inOl) { html.push('</ol>'); inOl = false; }
-            if (!inUl) { html.push('<ul>'); inUl = true; }
-            const checked = taskMatch[1].toLowerCase() === 'x';
-            html.push(`<li class="task-item"><input type="checkbox" data-task-line="${lineIndex}" ${checked ? 'checked' : ''} /><span>${inlineFormat(taskMatch[2])}</span></li>`);
-            return;
-          }
-
-          const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
-          if (ulMatch) {
-            if (inOl) { html.push('</ol>'); inOl = false; }
-            if (!inUl) { html.push('<ul>'); inUl = true; }
-            html.push(`<li>${inlineFormat(ulMatch[1])}</li>`);
-            return;
-          }
-
-          const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
-          if (olMatch) {
-            if (inUl) { html.push('</ul>'); inUl = false; }
-            if (!inOl) { html.push('<ol>'); inOl = true; }
-            html.push(`<li>${inlineFormat(olMatch[1])}</li>`);
-            return;
-          }
-
+            html.push(`<p>${inlineFormat(line)}</p>`);
+          });
           closeLists();
-          html.push(`<p>${inlineFormat(line)}</p>`);
-        });
+        }
 
-        closeLists();
+        // Render visual photo attachments cleanly at the end
+        if (hasPhotos) {
+          photos.forEach(p => {
+            const src = state.images[p.id];
+            if (src) {
+              const cap = escapeHtml(p.caption || '');
+              html.push(`<figure class="note-figure"><img src="${escapeHtml(src)}" alt="${cap}" data-zoom-img="true" />${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`);
+            }
+          });
+        }
+
         return html.join('\n');
       }
 
+      // ---------------- THEME & DRAWER ----------------
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme || 'light');
         document.getElementById('btnToggleTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
@@ -1401,6 +1824,7 @@
         renderBookWorkspace();
       }
 
+      // ---------------- RENDER LIBRARY ----------------
       function renderLibrary() {
         const shelves = getAllShelves();
         const totalBooks = state.books.length;
@@ -1438,9 +1862,14 @@
           const books = state.books.filter(b => (b.shelf || 'General') === shelfName);
           const booksHtml = books.map(book => {
             const pages = countBookNotes(book);
+            const coverSrc = book.coverImage && state.images[book.coverImage];
             return `
               <div class="book-card" data-open-book="${escapeHtml(book.id)}" style="background:${escapeHtml(book.color || '#2c4a6b')};">
-                <button class="book-card-share" data-share-book="${escapeHtml(book.id)}" title="Share Notebook via Email">✉️</button>
+                ${coverSrc ? `<img class="book-card-bg" src="${escapeHtml(coverSrc)}" alt="" /><div class="book-card-scrim"></div>` : ''}
+                <div class="book-card-actions">
+                  <button class="book-card-action" data-edit-book="${escapeHtml(book.id)}" title="Edit Book Cover & Details">✎</button>
+                  <button class="book-card-action" data-share-book="${escapeHtml(book.id)}" title="Share Notebook via Email">✉️</button>
+                </div>
                 <div class="book-card-top">
                   <div class="book-card-badge">${escapeHtml(book.shelf || 'General')}</div>
                   <div class="book-card-title">${escapeHtml(book.title)}</div>
@@ -1470,14 +1899,24 @@
         }).join('');
       }
 
+      // ---------------- RENDER BOOK WORKSPACE ----------------
       function renderBookWorkspace() {
         const book = getBook(currentBookId);
         if (!book) return showLibraryView();
 
-        document.getElementById('bookColorDot').style.background = book.color || '#2c4a6b';
+        const dot = document.getElementById('bookColorDot');
+        const coverSrc = book.coverImage && state.images[book.coverImage];
+        if (coverSrc) {
+          dot.style.background = 'transparent';
+          dot.innerHTML = `<img src="${escapeHtml(coverSrc)}" alt="" />`;
+        } else {
+          dot.innerHTML = '';
+          dot.style.background = book.color || '#2c4a6b';
+        }
+
         document.getElementById('bookTitleSidebar').textContent = book.title;
         document.getElementById('bookMetaSidebar').textContent =
-          `${book.shelf || 'General'} • ${book.chapters.length} ch • ${countBookNotes(book)} pages`;
+          `${book.shelf || 'General'} • ${book.chapters.length} ch • ${countBookNotes(book)} items`;
 
         document.querySelectorAll('.sidebar-tab').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.sideTab === currentSideTab);
@@ -1491,24 +1930,27 @@
         const tocEl = document.getElementById('tocList');
         const filterText = document.getElementById('bookSearchInput').value.trim().toLowerCase();
 
+        const navRow = (n, subLabel = '') => {
+          const icon = n.type === 'sheet' ? '📊 ' : '';
+          return `
+            <div class="note-nav-item ${n.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(n.id)}">
+              <div style="min-width:0; flex:1;">
+                <div class="note-nav-title">${icon}${escapeHtml(n.title || 'Untitled')}</div>
+                ${subLabel ? `<div style="font-size:0.72rem; color:var(--text-faint);">${escapeHtml(subLabel)}</div>` : ''}
+              </div>
+              ${n.bookmarked ? '<span class="note-star-mini">★</span>' : ''}
+            </div>`;
+        };
+
         if (currentSideTab === 'bookmarks') {
           const bookmarked = [];
           book.chapters.forEach(ch => ch.notes.forEach(n => { if (n.bookmarked) bookmarked.push({ chTitle: ch.title, note: n }); }));
           const filtered = bookmarked.filter(item =>
-            !filterText || item.note.title.toLowerCase().includes(filterText) || item.note.content.toLowerCase().includes(filterText)
+            !filterText || item.note.title.toLowerCase().includes(filterText) || (item.note.content || '').toLowerCase().includes(filterText)
           );
-          if (!filtered.length) {
-            tocEl.innerHTML = `<div style="padding:20px 12px; text-align:center; font-size:0.84rem; color:var(--text-muted);">No bookmarked pages yet.</div>`;
-            return;
-          }
-          tocEl.innerHTML = filtered.map(item => `
-            <div class="note-nav-item ${item.note.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(item.note.id)}">
-              <div style="min-width:0; flex:1;">
-                <div class="note-nav-title">${escapeHtml(item.note.title || 'Untitled Page')}</div>
-                <div style="font-size:0.72rem; color:var(--text-faint);">${escapeHtml(item.chTitle)}</div>
-              </div>
-              <span class="note-star-mini">★</span>
-            </div>`).join('');
+          tocEl.innerHTML = filtered.length
+            ? filtered.map(item => navRow(item.note, item.chTitle)).join('')
+            : `<div style="padding:20px 12px; text-align:center; font-size:0.84rem; color:var(--text-muted);">No bookmarked items yet.</div>`;
           return;
         }
 
@@ -1518,17 +1960,14 @@
         }
 
         tocEl.innerHTML = book.chapters.map(ch => {
-          const notes = ch.notes.filter(n =>
-            !filterText || n.title.toLowerCase().includes(filterText) || n.content.toLowerCase().includes(filterText) ||
-            (n.tags || []).some(t => t.toLowerCase().includes(filterText))
-          );
+          const notes = ch.notes.filter(n => {
+            if (!filterText) return true;
+            const sheetHay = n.type === 'sheet' ? (n.sheet?.rows || []).flat().join(' ') : (n.content || '');
+            return `${n.title} ${sheetHay} ${(n.tags || []).join(' ')}`.toLowerCase().includes(filterText);
+          });
           if (filterText && !notes.length) return '';
 
-          const notesHtml = notes.map(n => `
-            <div class="note-nav-item ${n.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(n.id)}">
-              <span class="note-nav-title">${escapeHtml(n.title || 'Untitled Page')}</span>
-              ${n.bookmarked ? '<span class="note-star-mini">★</span>' : ''}
-            </div>`).join('');
+          const notesHtml = notes.map(n => navRow(n)).join('');
 
           return `
             <div class="chapter-group">
@@ -1548,6 +1987,51 @@
               </div>
             </div>`;
         }).join('');
+      }
+
+      function renderPhotosStrip(note) {
+        const strip = document.getElementById('notePhotosStrip');
+        const photos = note.photos || [];
+        if (!photos.length || note.type === 'sheet' || currentMode === 'read') {
+          strip.classList.remove('has-photos');
+          strip.innerHTML = '';
+          return;
+        }
+        strip.innerHTML = photos.map((p, idx) => {
+          const src = state.images[p.id];
+          if (!src) return '';
+          return `
+            <div class="photo-card-mini">
+              <img src="${escapeHtml(src)}" alt="${escapeHtml(p.caption || 'Photo')}" data-zoom-img="true" />
+              <button class="photo-card-del" data-remove-photo="${idx}" title="Remove photo">✕</button>
+            </div>`;
+        }).join('');
+        strip.classList.toggle('has-photos', strip.innerHTML.trim().length > 0);
+      }
+
+      function renderSpreadsheet(note) {
+        const table = document.getElementById('sheetTable');
+        const rows = note.sheet?.rows || [['', '', ''], ['', '', '']];
+        const colCount = Math.max(1, ...rows.map(r => r.length));
+
+        let headHtml = `<tr><th class="corner-cell"></th>`;
+        for (let c = 0; c < colCount; c++) {
+          headHtml += `<th>${colIndexToLetter(c)}</th>`;
+        }
+        headHtml += `</tr>`;
+
+        let bodyHtml = '';
+        for (let r = 0; r < rows.length; r++) {
+          bodyHtml += `<tr class="${r === 0 ? 'sheet-row-header' : ''}"><th class="row-num">${r + 1}</th>`;
+          for (let c = 0; c < colCount; c++) {
+            const raw = rows[r][c] ?? '';
+            const display = raw.startsWith('=') ? evalSheetCell(rows, r, c) : raw;
+            bodyHtml += `<td><input class="sheet-cell-input" data-r="${r}" data-c="${c}" value="${escapeHtml(display)}" /></td>`;
+          }
+          bodyHtml += `</tr>`;
+        }
+        table.innerHTML = headHtml + bodyHtml;
+        document.getElementById('noteWordStats').textContent = `${rows.length} rows × ${colCount} columns`;
       }
 
       function renderNoteEditor(book) {
@@ -1574,11 +2058,23 @@
         bmBtn.style.color = note.bookmarked ? 'var(--star)' : '';
 
         document.getElementById('noteTitleInput').value = note.title || '';
-        document.getElementById('noteTextarea').value = note.content || '';
-
         renderTags(note);
-        updateReaderAndStats(note.content || '');
-        applyEditorMode();
+
+        const isSheet = note.type === 'sheet';
+        document.getElementById('noteModeSwitch').style.display = isSheet ? 'none' : 'flex';
+        document.getElementById('formatBar').style.display = isSheet ? 'none' : 'flex';
+        document.getElementById('noteEditorArea').style.display = isSheet ? 'none' : 'flex';
+        document.getElementById('sheetContainer').classList.toggle('active', isSheet);
+
+        if (isSheet) {
+          document.getElementById('notePhotosStrip').classList.remove('has-photos');
+          renderSpreadsheet(note);
+        } else {
+          document.getElementById('noteTextarea').value = note.content || '';
+          renderPhotosStrip(note);
+          updateReaderAndStats(note);
+          applyEditorMode();
+        }
       }
 
       function renderTags(note) {
@@ -1589,15 +2085,20 @@
         `).join('') + `<input type="text" id="newTagInput" class="tag-input" placeholder="+ add tag" />`;
       }
 
-      function updateReaderAndStats(content) {
-        document.getElementById('readerContent').innerHTML = renderMarkdown(content);
+      function updateReaderAndStats(note) {
+        const content = note.content || '';
+        const photos = note.photos || [];
+        document.getElementById('readerContent').innerHTML = renderMarkdown(content, photos);
         const words = content.trim() ? content.trim().split(/\s+/).length : 0;
-        const imgCount = (content.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+        const imgCount = photos.length + (content.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
         document.getElementById('noteWordStats').textContent =
           `${words} words${imgCount ? ` • ${imgCount} photo${imgCount > 1 ? 's' : ''}` : ''}`;
       }
 
       function applyEditorMode() {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc?.note.type === 'sheet') return;
+
         const editorPane = document.getElementById('editorPane');
         const readerPane = document.getElementById('readerPane');
         const formatBar = document.getElementById('formatBar');
@@ -1624,6 +2125,22 @@
           readerPane.classList.remove('full');
           formatBar.style.display = 'flex';
         }
+        if (loc) renderPhotosStrip(loc.note);
+      }
+
+      // ---------------- BOOK COVER MODAL ----------------
+      function renderCoverPreview() {
+        const preview = document.getElementById('bookCoverPreview');
+        const rmBtn = document.getElementById('btnRemoveBookCover');
+        const src = selectedModalCoverImage && state.images[selectedModalCoverImage];
+        preview.style.background = selectedModalColor;
+        if (src) {
+          preview.innerHTML = `<img src="${escapeHtml(src)}" alt="" />`;
+          rmBtn.style.display = 'inline-flex';
+        } else {
+          preview.innerHTML = `<span>No Photo</span>`;
+          rmBtn.style.display = 'none';
+        }
       }
 
       function openBookModal(bookId = null, defaultShelf = '') {
@@ -1636,11 +2153,12 @@
 
         if (bookId) {
           const book = getBook(bookId);
-          document.getElementById('bookModalTitle').textContent = 'Edit Book Details';
+          document.getElementById('bookModalTitle').textContent = 'Edit Book Cover & Details';
           document.getElementById('inputBookTitle').value = book.title;
           document.getElementById('inputBookSubtitle').value = book.subtitle || '';
           document.getElementById('inputBookShelf').value = book.shelf || 'General';
           selectedModalColor = book.color || COVER_COLORS[0];
+          selectedModalCoverImage = book.coverImage || '';
           delBtn.style.display = 'inline-flex';
         } else {
           document.getElementById('bookModalTitle').textContent = 'Create New Book';
@@ -1648,12 +2166,14 @@
           document.getElementById('inputBookSubtitle').value = '';
           document.getElementById('inputBookShelf').value = defaultShelf || (state.activeShelfFilter !== 'ALL' ? state.activeShelfFilter : 'Knowledge');
           selectedModalColor = COVER_COLORS[Math.floor(Math.random() * COVER_COLORS.length)];
+          selectedModalCoverImage = '';
           delBtn.style.display = 'none';
         }
 
         document.getElementById('colorSwatches').innerHTML = COVER_COLORS.map(c =>
           `<div class="swatch ${c === selectedModalColor ? 'selected' : ''}" data-swatch="${c}" style="background:${c};"></div>`
         ).join('');
+        renderCoverPreview();
         modal.classList.add('open');
       }
 
@@ -1671,6 +2191,7 @@
             book.subtitle = subtitle;
             book.shelf = shelf;
             book.color = selectedModalColor;
+            book.coverImage = selectedModalCoverImage || '';
             book.updatedAt = now;
           }
           saveState();
@@ -1684,6 +2205,7 @@
             subtitle,
             shelf,
             color: selectedModalColor,
+            coverImage: selectedModalCoverImage || '',
             createdAt: now,
             updatedAt: now,
             chapters: [{
@@ -1692,8 +2214,10 @@
               collapsed: false,
               notes: [{
                 id: uid('note'),
+                type: 'note',
                 title: 'Introduction',
-                content: `# ${title}\n\nStart writing or add photos...`,
+                content: `# ${title}\n\n1. First thought\n2. Second thought`,
+                photos: [],
                 bookmarked: false,
                 tags: [],
                 createdAt: now,
@@ -1718,7 +2242,7 @@
         renderBookWorkspace();
       }
 
-      function addNoteToChapter(chapterId = null) {
+      function addItemToChapter(chapterId = null, type = 'note') {
         const book = getBook(currentBookId);
         if (!book) return;
         if (!book.chapters.length) {
@@ -1731,22 +2255,74 @@
         }
         targetCh.collapsed = false;
         const now = Date.now();
-        const newNote = {
-          id: uid('note'),
-          title: 'Untitled Page',
-          content: '',
-          bookmarked: false,
-          tags: [],
-          createdAt: now,
-          updatedAt: now
-        };
-        targetCh.notes.push(newNote);
-        currentNoteId = newNote.id;
+        const newItem = type === 'sheet'
+          ? {
+              id: uid('sheet'),
+              type: 'sheet',
+              title: 'Untitled Spreadsheet',
+              sheet: {
+                rows: [
+                  ['Column 1', 'Column 2', 'Column 3', 'Column 4'],
+                  ['', '', '', ''],
+                  ['', '', '', ''],
+                  ['', '', '', ''],
+                  ['', '', '', '']
+                ]
+              },
+              bookmarked: false,
+              tags: [],
+              createdAt: now,
+              updatedAt: now
+            }
+          : {
+              id: uid('note'),
+              type: 'note',
+              title: 'Untitled Page',
+              content: '',
+              photos: [],
+              bookmarked: false,
+              tags: [],
+              createdAt: now,
+              updatedAt: now
+            };
+        targetCh.notes.push(newItem);
+        currentNoteId = newItem.id;
         currentSideTab = 'contents';
-        if (isMobile()) currentMode = 'write';
+        if (isMobile() && type === 'note') currentMode = 'write';
         saveState();
         setMobileDrawer(false);
         renderBookWorkspace();
+      }
+
+      // ---------------- EXPORT & SHARE ----------------
+      function sheetToMarkdown(sheet) {
+        const rows = sheet?.rows || [];
+        if (!rows.length) return '';
+        const cols = Math.max(1, ...rows.map(r => r.length));
+        const evalRow = (rIdx) => Array.from({ length: cols }, (_, c) => (evalSheetCell(rows, rIdx, c) || '').replace(/\|/g, '\\|'));
+        let md = `| ${evalRow(0).join(' | ')} |\n| ${Array(cols).fill('---').join(' | ')} |\n`;
+        for (let r = 1; r < rows.length; r++) {
+          md += `| ${evalRow(r).join(' | ')} |\n`;
+        }
+        return md;
+      }
+
+      function sheetToHtmlTable(sheet) {
+        const rows = sheet?.rows || [];
+        if (!rows.length) return '';
+        const cols = Math.max(1, ...rows.map(r => r.length));
+        let html = `<table style="border-collapse:collapse; width:100%; margin:12px 0; font-family:sans-serif; font-size:0.9rem;">`;
+        rows.forEach((row, r) => {
+          html += `<tr>`;
+          for (let c = 0; c < cols; c++) {
+            const val = escapeHtml(evalSheetCell(rows, r, c));
+            const tag = r === 0 ? 'th' : 'td';
+            const bg = r === 0 ? 'background:#efeae0; font-weight:bold;' : '';
+            html += `<${tag} style="border:1px solid #dfd7c8; padding:7px 10px; text-align:left; ${bg}">${val}</${tag}>`;
+          }
+          html += `</tr>`;
+        });
+        return html + `</table>`;
       }
 
       function buildBookMarkdown(book) {
@@ -1756,9 +2332,15 @@
         book.chapters.forEach(ch => {
           md += `## ${ch.title}\n\n`;
           ch.notes.forEach(n => {
-            md += `### ${n.title || 'Untitled Page'}\n`;
+            md += `### ${n.title || 'Untitled'}\n`;
             if (n.tags?.length) md += `Tags: ${n.tags.map(t => '#' + t).join(' ')}\n`;
-            md += `\n${n.content}\n\n---\n\n`;
+            if (n.type === 'sheet') {
+              md += `\n${sheetToMarkdown(n.sheet)}\n---\n\n`;
+            } else {
+              md += `\n${n.content || ''}\n`;
+              (n.photos || []).forEach(p => { md += `\n![${p.caption || 'Photo'}](img://${p.id})\n`; });
+              md += `\n---\n\n`;
+            }
           });
         });
         return md;
@@ -1771,11 +2353,19 @@
         book.chapters.forEach(ch => {
           out += `[Chapter: ${ch.title}]\n\n`;
           ch.notes.forEach(n => {
-            out += `• ${n.title || 'Untitled Page'}\n`;
-            const clean = (n.content || '')
-              .replace(/!\[([^\]]*)\]\([^)]+\)/g, '[Photo: $1]')
-              .replace(/[#*`>]/g, '');
-            out += `${clean.trim()}\n\n`;
+            out += `• ${n.title || 'Untitled'}\n`;
+            if (n.type === 'sheet') {
+              const rows = n.sheet?.rows || [];
+              rows.forEach((row, r) => {
+                out += `  ${row.map((_, c) => evalSheetCell(rows, r, c)).join(' | ')}\n`;
+              });
+              out += `\n`;
+            } else {
+              const clean = (n.content || '').replace(/!\[([^\]]*)\]\([^)]+\)/g, '[Photo: $1]').replace(/[#*`>]/g, '');
+              out += `${clean.trim()}\n`;
+              if (n.photos?.length) out += `[${n.photos.length} attached photo(s)]\n`;
+              out += `\n`;
+            }
           });
           out += `${'-'.repeat(30)}\n\n`;
         });
@@ -1783,20 +2373,24 @@
       }
 
       function buildBookStandaloneHtml(book) {
+        const coverSrc = book.coverImage && state.images[book.coverImage];
         const chaptersHtml = book.chapters.map(ch => {
-          const notesHtml = ch.notes.map(n => `
-            <article style="margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid #e5dfd3;">
-              <h3 style="margin:0 0 8px; font-size:1.3rem;">${escapeHtml(n.title || 'Untitled Page')}</h3>
-              ${n.tags?.length ? `<div style="font-size:0.8rem; color:#776e62; margin-bottom:12px;">${n.tags.map(t => '#' + escapeHtml(t)).join(' ')}</div>` : ''}
-              <div>${renderMarkdown(n.content || '')}</div>
-            </article>
-          `).join('');
+          const notesHtml = ch.notes.map(n => {
+            const body = n.type === 'sheet'
+              ? sheetToHtmlTable(n.sheet)
+              : renderMarkdown(n.content || '', n.photos || []);
+            return `
+              <article style="margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid #e5dfd3;">
+                <h3 style="margin:0 0 8px; font-size:1.3rem;">${n.type === 'sheet' ? '📊 ' : ''}${escapeHtml(n.title || 'Untitled')}</h3>
+                ${n.tags?.length ? `<div style="font-size:0.8rem; color:#776e62; margin-bottom:12px;">${n.tags.map(t => '#' + escapeHtml(t)).join(' ')}</div>` : ''}
+                <div>${body}</div>
+              </article>`;
+          }).join('');
           return `
             <section style="margin-bottom:40px;">
               <h2 style="color:${escapeHtml(book.color || '#2c4a6b')}; border-bottom:2px solid #dfd7c8; padding-bottom:6px;">${escapeHtml(ch.title)}</h2>
-              ${notesHtml || '<p style="color:#888;">No pages in this chapter.</p>'}
-            </section>
-          `;
+              ${notesHtml || '<p style="color:#888;">No items in this chapter.</p>'}
+            </section>`;
         }).join('');
 
         return `<!DOCTYPE html>
@@ -1807,7 +2401,7 @@
 <title>${escapeHtml(book.title)}</title>
 <style>
   body { font-family: Georgia, serif; background:#faf7f2; color:#2a241e; max-width:760px; margin:0 auto; padding:32px 20px; line-height:1.7; }
-  header { border-left:6px solid ${escapeHtml(book.color || '#2c4a6b')}; padding-left:16px; margin-bottom:34px; }
+  header { border-left:6px solid ${escapeHtml(book.color || '#2c4a6b')}; padding-left:16px; margin-bottom:34px; display:flex; gap:16px; align-items:center; }
   h1 { margin:0; font-size:2rem; }
   figure { margin:18px 0; text-align:center; }
   img { max-width:100%; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
@@ -1819,9 +2413,12 @@
 </head>
 <body>
   <header>
-    <div style="font-family:sans-serif; font-size:0.78rem; text-transform:uppercase; color:#6f6558;">${escapeHtml(book.shelf || 'General')}</div>
-    <h1>${escapeHtml(book.title)}</h1>
-    ${book.subtitle ? `<p style="margin:6px 0 0; color:#6f6558;">${escapeHtml(book.subtitle)}</p>` : ''}
+    ${coverSrc ? `<img src="${escapeHtml(coverSrc)}" style="width:74px; height:102px; object-fit:cover; border-radius:4px 8px 8px 4px; margin:0;" />` : ''}
+    <div>
+      <div style="font-family:sans-serif; font-size:0.78rem; text-transform:uppercase; color:#6f6558;">${escapeHtml(book.shelf || 'General')}</div>
+      <h1>${escapeHtml(book.title)}</h1>
+      ${book.subtitle ? `<p style="margin:6px 0 0; color:#6f6558;">${escapeHtml(book.subtitle)}</p>` : ''}
+    </div>
   </header>
   ${chaptersHtml}
 </body>
@@ -1835,12 +2432,14 @@
 
         const pages = countBookNotes(book);
         let photoCount = 0;
+        let sheetCount = 0;
         book.chapters.forEach(c => c.notes.forEach(n => {
-          photoCount += (n.content.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+          if (n.type === 'sheet') sheetCount++;
+          photoCount += (n.photos?.length || 0) + ((n.content || '').match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
         }));
 
         document.getElementById('shareBookSummary').innerHTML =
-          `<strong>${escapeHtml(book.title)}</strong><br/>${book.chapters.length} chapter(s) • ${pages} page(s) • ${photoCount} photo(s)`;
+          `<strong>${escapeHtml(book.title)}</strong><br/>${book.chapters.length} chapter(s) • ${pages} item(s)${sheetCount ? ` (${sheetCount} sheet)` : ''} • ${photoCount} photo(s)`;
         document.getElementById('shareEmailSubject').value = `Notebook: ${book.title}`;
         document.getElementById('shareFeedback').textContent = '';
 
@@ -1859,20 +2458,66 @@
         URL.revokeObjectURL(url);
       }
 
+      // ---------------- FORMAT TOOLBAR (NUMBERED LIST GOING DOWN) ----------------
       function applyFormat(fmt) {
-        if (fmt === 'photo') { document.getElementById('imageUploadInput').click(); return; }
-        if (fmt === 'photoUrl') {
-          const url = prompt('Paste image web URL (https://...):');
-          if (!url || !/^https?:\/\//i.test(url.trim())) return;
-          const caption = prompt('Caption (optional):', 'Picture') || 'Picture';
-          insertAtCursor(`\n![${caption}](${url.trim()})\n`);
+        if (fmt === 'photo') {
+          document.getElementById('imageUploadInput').click();
           return;
         }
 
         const ta = document.getElementById('noteTextarea');
         const start = ta.selectionStart;
         const end = ta.selectionEnd;
-        const sel = ta.value.slice(start, end);
+        const val = ta.value;
+        const sel = val.slice(start, end);
+
+        if (fmt === 'ol') {
+          // If lines are selected, number all selected lines vertically going down
+          if (sel && sel.includes('\n')) {
+            const lines = sel.split('\n');
+            let num = 1;
+            const numbered = lines.map(l => {
+              const clean = l.replace(/^\s*(\d+\.|[-*])\s+/, '');
+              return clean.trim() ? `${num++}. ${clean}` : '';
+            }).join('\n');
+            ta.value = val.slice(0, start) + numbered + val.slice(end);
+            ta.focus();
+            ta.setSelectionRange(start, start + numbered.length);
+            ta.dispatchEvent(new Event('input'));
+            return;
+          }
+
+          // Check current line to continue numbering going down
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          const lineEndIdx = val.indexOf('\n', start);
+          const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+          const currentLine = val.slice(lineStart, lineEnd);
+          const m = currentLine.match(/^(\d+)\.\s*(.*)$/);
+
+          if (m) {
+            // Current line is already numbered: add the next number on a new line going down!
+            const nextNum = parseInt(m[1], 10) + 1;
+            const ins = `\n${nextNum}. `;
+            ta.value = val.slice(0, lineEnd) + ins + val.slice(lineEnd);
+            const pos = lineEnd + ins.length;
+            ta.focus();
+            ta.setSelectionRange(pos, pos);
+          } else if (currentLine.trim() && !sel) {
+            // Prefix current line with 1.
+            ta.value = val.slice(0, lineStart) + '1. ' + val.slice(lineStart);
+            ta.focus();
+            ta.setSelectionRange(start + 3, start + 3);
+          } else {
+            const ins = `1. ${sel || ''}`;
+            ta.value = val.slice(0, start) + ins + val.slice(end);
+            const pos = start + ins.length;
+            ta.focus();
+            ta.setSelectionRange(pos, pos);
+          }
+          ta.dispatchEvent(new Event('input'));
+          return;
+        }
+
         let insert = '';
         let offset = 0;
 
@@ -1882,17 +2527,17 @@
           case 'code': insert = `\`${sel || 'code'}\``; offset = sel ? insert.length : 1; break;
           case 'h1': insert = `# ${sel || 'Heading 1'}`; offset = insert.length; break;
           case 'h2': insert = `## ${sel || 'Heading 2'}`; offset = insert.length; break;
-          case 'ul': insert = `- ${sel || 'List item'}`; offset = insert.length; break;
           case 'task': insert = `- [ ] ${sel || 'Task'}`; offset = insert.length; break;
           case 'quote': insert = `> ${sel || 'Quote'}`; offset = insert.length; break;
         }
 
-        ta.value = ta.value.slice(0, start) + insert + ta.value.slice(end);
+        ta.value = val.slice(0, start) + insert + val.slice(end);
         ta.focus();
         ta.setSelectionRange(start + offset, start + offset);
         ta.dispatchEvent(new Event('input'));
       }
 
+      // ---------------- GLOBAL SEARCH ----------------
       function handleGlobalSearch(query) {
         const dropdown = document.getElementById('globalSearchResults');
         const q = query.trim().toLowerCase();
@@ -1905,8 +2550,16 @@
           }
           book.chapters.forEach(ch => {
             ch.notes.forEach(note => {
-              if (`${note.title} ${note.content} ${(note.tags || []).join(' ')}`.toLowerCase().includes(q)) {
-                results.push({ bookId: book.id, noteId: note.id, title: `📄 ${note.title || 'Untitled'}`, meta: `${book.title} → ${ch.title}` });
+              const hay = note.type === 'sheet'
+                ? `${note.title} ${(note.sheet?.rows || []).flat().join(' ')}`
+                : `${note.title} ${note.content || ''}`;
+              if (`${hay} ${(note.tags || []).join(' ')}`.toLowerCase().includes(q)) {
+                results.push({
+                  bookId: book.id,
+                  noteId: note.id,
+                  title: `${note.type === 'sheet' ? '📊' : '📄'} ${note.title || 'Untitled'}`,
+                  meta: `${book.title} → ${ch.title}`
+                });
               }
             });
           });
@@ -1922,6 +2575,7 @@
         dropdown.classList.add('open');
       }
 
+      // ---------------- EVENTS ----------------
       document.getElementById('brandHome').addEventListener('click', showLibraryView);
       document.getElementById('btnBackToLibrary').addEventListener('click', showLibraryView);
       document.getElementById('btnNewBookTop').addEventListener('click', () => openBookModal(null));
@@ -1959,6 +2613,8 @@
       });
 
       document.getElementById('shelvesContainer').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-edit-book]');
+        if (editBtn) { e.stopPropagation(); openBookModal(editBtn.dataset.editBook); return; }
         const shareBtn = e.target.closest('[data-share-book]');
         if (shareBtn) { e.stopPropagation(); openShareModal(shareBtn.dataset.shareBook); return; }
         const bookCard = e.target.closest('[data-open-book]');
@@ -1986,7 +2642,7 @@
         if (!book) return;
 
         const addBtn = e.target.closest('[data-add-note-ch]');
-        if (addBtn) { e.stopPropagation(); addNoteToChapter(addBtn.dataset.addNoteCh); return; }
+        if (addBtn) { e.stopPropagation(); addItemToChapter(addBtn.dataset.addNoteCh, 'note'); return; }
 
         const renameBtn = e.target.closest('[data-rename-ch]');
         if (renameBtn) {
@@ -2001,7 +2657,7 @@
         if (delChBtn) {
           e.stopPropagation();
           const ch = book.chapters.find(c => c.id === delChBtn.dataset.deleteCh);
-          if (ch && confirm(`Delete chapter "${ch.title}" and its ${ch.notes.length} page(s)?`)) {
+          if (ch && confirm(`Delete chapter "${ch.title}" and its ${ch.notes.length} item(s)?`)) {
             book.chapters = book.chapters.filter(c => c.id !== ch.id);
             if (!findNoteLocation(book, currentNoteId)) currentNoteId = book.chapters[0]?.notes[0]?.id || null;
             saveState();
@@ -2026,14 +2682,37 @@
       });
 
       document.getElementById('btnAddChapter').addEventListener('click', addChapter);
-      document.getElementById('btnAddNote').addEventListener('click', () => addNoteToChapter(null));
-      document.getElementById('btnEmptyNewNote').addEventListener('click', () => addNoteToChapter(null));
+      document.getElementById('btnAddNote').addEventListener('click', () => addItemToChapter(null, 'note'));
+      document.getElementById('btnAddSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnEmptyNewNote').addEventListener('click', () => addItemToChapter(null, 'note'));
+      document.getElementById('btnEmptyNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnQuickNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
       document.getElementById('btnEditBook').addEventListener('click', () => openBookModal(currentBookId));
       document.getElementById('btnShareCurrentBook').addEventListener('click', () => openShareModal(currentBookId));
 
+      // Photos upload / paste / drop / remove
       document.getElementById('imageUploadInput').addEventListener('change', e => {
         if (e.target.files?.length) handleImageFiles(e.target.files);
         e.target.value = '';
+      });
+
+      document.getElementById('notePhotosStrip').addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove-photo]');
+        if (rm) {
+          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+          if (!loc) return;
+          loc.note.photos.splice(Number(rm.dataset.removePhoto), 1);
+          loc.note.updatedAt = Date.now();
+          saveState();
+          renderPhotosStrip(loc.note);
+          updateReaderAndStats(loc.note);
+          return;
+        }
+        if (e.target.matches('img[data-zoom-img]')) {
+          document.getElementById('lightboxImg').src = e.target.src;
+          document.getElementById('lightboxCaption').textContent = e.target.alt || '';
+          document.getElementById('lightbox').classList.add('open');
+        }
       });
 
       const noteTextarea = document.getElementById('noteTextarea');
@@ -2054,6 +2733,31 @@
         if (e.dataTransfer?.files?.length) { e.preventDefault(); handleImageFiles(e.dataTransfer.files); }
       });
 
+      // Auto-continue numbered lists going down when pressing Enter!
+      noteTextarea.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const pos = noteTextarea.selectionStart;
+          const val = noteTextarea.value;
+          const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+          const lineBeforeCursor = val.slice(lineStart, pos);
+          const m = lineBeforeCursor.match(/^(\d+)\.\s(.*)$/);
+          if (m) {
+            e.preventDefault();
+            if (!m[2].trim()) {
+              // Empty numbered item -> exit list cleanly
+              noteTextarea.value = val.slice(0, lineStart) + val.slice(pos);
+              noteTextarea.setSelectionRange(lineStart, lineStart);
+            } else {
+              const nextNum = parseInt(m[1], 10) + 1;
+              const ins = `\n${nextNum}. `;
+              noteTextarea.value = val.slice(0, pos) + ins + val.slice(noteTextarea.selectionEnd);
+              noteTextarea.setSelectionRange(pos + ins.length, pos + ins.length);
+            }
+            noteTextarea.dispatchEvent(new Event('input'));
+          }
+        }
+      });
+
       document.getElementById('noteTitleInput').addEventListener('input', e => {
         const book = getBook(currentBookId);
         const loc = findNoteLocation(book, currentNoteId);
@@ -2065,13 +2769,94 @@
       });
 
       noteTextarea.addEventListener('input', e => {
-        const book = getBook(currentBookId);
-        const loc = findNoteLocation(book, currentNoteId);
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc) return;
         loc.note.content = e.target.value;
         loc.note.updatedAt = Date.now();
         saveState();
-        updateReaderAndStats(loc.note.content);
+        updateReaderAndStats(loc.note);
+      });
+
+      // Spreadsheet Events
+      const sheetTable = document.getElementById('sheetTable');
+      sheetTable.addEventListener('focusin', e => {
+        if (!e.target.classList.contains('sheet-cell-input')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const r = Number(e.target.dataset.r);
+        const c = Number(e.target.dataset.c);
+        e.target.value = loc.note.sheet.rows[r]?.[c] ?? '';
+      });
+
+      sheetTable.addEventListener('input', e => {
+        if (!e.target.classList.contains('sheet-cell-input')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const r = Number(e.target.dataset.r);
+        const c = Number(e.target.dataset.c);
+        loc.note.sheet.rows[r][c] = e.target.value;
+        loc.note.updatedAt = Date.now();
+        saveState();
+      });
+
+      sheetTable.addEventListener('focusout', e => {
+        if (!e.target.classList.contains('sheet-cell-input')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        // Re-evaluate formulas across grid when leaving a cell
+        const rows = loc.note.sheet.rows;
+        sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
+          if (document.activeElement === inp) return;
+          const rr = Number(inp.dataset.r);
+          const cc = Number(inp.dataset.c);
+          const raw = rows[rr]?.[cc] ?? '';
+          inp.value = raw.startsWith('=') ? evalSheetCell(rows, rr, cc) : raw;
+        });
+      });
+
+      document.getElementById('btnSheetAddRow').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const cols = loc.note.sheet.rows[0]?.length || 4;
+        loc.note.sheet.rows.push(Array(cols).fill(''));
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+
+      document.getElementById('btnSheetDelRow').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet' || loc.note.sheet.rows.length <= 1) return;
+        loc.note.sheet.rows.pop();
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+
+      document.getElementById('btnSheetAddCol').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        loc.note.sheet.rows.forEach(r => r.push(''));
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+
+      document.getElementById('btnSheetDelCol').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet' || (loc.note.sheet.rows[0]?.length || 1) <= 1) return;
+        loc.note.sheet.rows.forEach(r => r.pop());
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+
+      document.getElementById('btnSheetExportCsv').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const rows = loc.note.sheet.rows;
+        const csv = rows.map((row, r) => row.map((_, c) => {
+          const val = evalSheetCell(rows, r, c);
+          return `"${String(val).replace(/"/g, '""')}"`;
+        }).join(',')).join('\n');
+        const slug = (loc.note.title || 'spreadsheet').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        downloadFile(`${slug}.csv`, csv, 'text/csv');
       });
 
       document.getElementById('readerContent').addEventListener('click', e => {
@@ -2123,7 +2908,7 @@
       document.getElementById('btnDeleteNote').addEventListener('click', () => {
         const book = getBook(currentBookId);
         const loc = findNoteLocation(book, currentNoteId);
-        if (!loc || !confirm(`Delete "${loc.note.title || 'Untitled Page'}"?`)) return;
+        if (!loc || !confirm(`Delete "${loc.note.title || 'Untitled'}"?`)) return;
         loc.chapter.notes = loc.chapter.notes.filter(n => n.id !== loc.note.id);
         currentNoteId = book.chapters.flatMap(c => c.notes)[0]?.id || null;
         saveState();
@@ -2165,11 +2950,35 @@
         }
       });
 
+      // Book Cover Photo Pick & Color Swatches
+      document.getElementById('btnPickBookCover').addEventListener('click', () => {
+        document.getElementById('inputBookCoverFile').click();
+      });
+      document.getElementById('inputBookCoverFile').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file, 900, 0.82);
+          const imgId = uid('cover');
+          state.images[imgId] = dataUrl;
+          selectedModalCoverImage = imgId;
+          renderCoverPreview();
+        } catch (err) {
+          alert('Could not load cover picture.');
+        }
+        e.target.value = '';
+      });
+      document.getElementById('btnRemoveBookCover').addEventListener('click', () => {
+        selectedModalCoverImage = '';
+        renderCoverPreview();
+      });
+
       document.getElementById('colorSwatches').addEventListener('click', e => {
         const sw = e.target.closest('[data-swatch]');
         if (!sw) return;
         selectedModalColor = sw.dataset.swatch;
         document.querySelectorAll('.swatch').forEach(el => el.classList.toggle('selected', el.dataset.swatch === selectedModalColor));
+        renderCoverPreview();
       });
       document.getElementById('btnCloseBookModal').addEventListener('click', () => document.getElementById('bookModalBackdrop').classList.remove('open'));
       document.getElementById('btnCancelBookModal').addEventListener('click', () => document.getElementById('bookModalBackdrop').classList.remove('open'));
@@ -2183,6 +2992,7 @@
         showLibraryView();
       });
 
+      // Share Modal
       const closeShareModal = () => document.getElementById('shareModalBackdrop').classList.remove('open');
       document.getElementById('btnCloseShareModal').addEventListener('click', closeShareModal);
       document.getElementById('btnDoneShareModal').addEventListener('click', closeShareModal);
@@ -2196,19 +3006,9 @@
         const fb = document.getElementById('shareFeedback');
 
         let filename, content, mime;
-        if (fmt === 'html') {
-          filename = `${slug}.html`;
-          content = buildBookStandaloneHtml(book);
-          mime = 'text/html';
-        } else if (fmt === 'markdown') {
-          filename = `${slug}.md`;
-          content = buildBookMarkdown(book);
-          mime = 'text/markdown';
-        } else {
-          filename = `${slug}.txt`;
-          content = buildBookPlainText(book);
-          mime = 'text/plain';
-        }
+        if (fmt === 'html') { filename = `${slug}.html`; content = buildBookStandaloneHtml(book); mime = 'text/html'; }
+        else if (fmt === 'markdown') { filename = `${slug}.md`; content = buildBookMarkdown(book); mime = 'text/markdown'; }
+        else { filename = `${slug}.txt`; content = buildBookPlainText(book); mime = 'text/plain'; }
 
         try {
           const cap = window.Capacitor;
@@ -2271,7 +3071,7 @@
         if (!book) return;
         const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'notebook';
         downloadFile(`${slug}.html`, buildBookStandaloneHtml(book), 'text/html');
-        document.getElementById('shareFeedback').textContent = 'Downloaded HTML file (with photos)!';
+        document.getElementById('shareFeedback').textContent = 'Downloaded HTML file (with photos & tables)!';
       });
 
       document.getElementById('btnDownloadMdBook').addEventListener('click', () => {
@@ -2336,3 +3136,4 @@
   </script>
 </body>
 </html>
+```
