@@ -1,26 +1,90 @@
-Here are all four updates built right into **`www/index.html`**:
-
-1. **Edit Book Covers + Cover Pictures:** Every book cover on the shelf now has a **`✎`** edit button (plus **`⚙️`** inside the book). Inside **Edit Book Details**, you can pick or take a **Cover Picture** (or remove it anytime). Titles remain crisp with a subtle dark gradient over the photo.
-2. **Spreadsheet Option:** You can now add interactive **Spreadsheets** (`+ Sheet` in the sidebar, empty state, or top toolbar) with `A, B, C` columns, `1, 2, 3` rows, `+ Row / - Row / + Col / - Col`, CSV export, and live formulas like `=SUM(B2:B4)`, `=AVG(A1:A5)`, or `=B2*C2`. Spreadsheets also export neatly inside emailed HTML/Markdown notebooks.
-3. **Numbered Lists Going Down:** Replaced the bullet list button with **`1. List`**. Tapping it numbers items vertically (`1.`, `2.`, `3.` going down), and pressing **Enter** on a numbered line automatically continues the next number going down.
-4. **Visual Pictures Without Image Code:** Removed the image URL / markdown-text insertion when adding a picture. Tapping **`🖼️ Photo`** (or pasting/dropping a photo) immediately shows your actual picture in a visual photo gallery on the page—no `![Photo](img://...)` code appears in your writing box.
+Here is all of the updated code for the **3 files** you need to update on GitHub (I also added a **Restore** button directly on the mobile Library screen so you can restore backups easily on your phone!).
 
 ---
 
-### How to Update on Your Chromebook
-You only need to update **`www/index.html`** in your GitHub repository:
-
-1. Open your **`foliolibrary-apk`** repo on GitHub in Chrome.
-2. Click **`www`** → **`index.html`**.
-3. Click the **pencil icon (Edit this file)**.
-4. Click inside the code box, press **`Ctrl + A`** (select all), then press **`Backspace`** to clear the old code.
-5. Copy the full code below, press **`Ctrl + V`** to paste it, and click **Commit changes...** → **Commit changes**.
-6. GitHub **Actions** will automatically build your updated **`app-debug.apk`**!
+### 1. `package.json`
+```json
+{
+  "name": "foliolibrary",
+  "version": "1.0.0",
+  "description": "Organize notes and photos into books like a library",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/camera": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
+```
 
 ---
 
-### Updated `www/index.html`
+### 2. `.github/workflows/build-apk.yml`
+```yaml
+name: Build Android APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install dependencies & Add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Add Camera & Email permissions to AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA"/><queries><intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent></queries><application|' "$MANIFEST"
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: FolioLibrary-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+---
+
+### 3. `www/index.html`
 ```html
 <!DOCTYPE html>
 <html lang="en">
@@ -32,7 +96,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FolioLibrary" />
   <link rel="manifest" href="manifest.json" />
-  <title>FolioLibrary — Books, Notes, Spreadsheets & Photos</title>
+  <title>FolioLibrary — Books, Notes, Scanner & Spreadsheets</title>
   <style>
     :root {
       --bg-app: #f6f3ed;
@@ -414,12 +478,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
     }
     .add-book-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Cover preview in Book Modal */
-    .cover-editor-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .cover-editor-row { display: flex; align-items: center; gap: 14px; }
     .cover-preview-thumb {
       width: 68px;
       height: 94px;
@@ -435,13 +494,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
       font-size: 0.7rem;
       text-align: center;
     }
-    .cover-preview-thumb img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .cover-preview-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
     /* ================= BOOK WORKSPACE ================= */
     .book-view { flex: 1; display: none; overflow: hidden; position: relative; }
@@ -638,7 +691,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
     .fmt-btn:hover { background: var(--bg-hover); color: var(--text-main); }
     .fmt-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
 
-    /* Visual Photo Strip (Zero markdown clutter in write mode!) */
     .note-photos-strip {
       display: none;
       padding: 10px 24px;
@@ -662,13 +714,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
       box-shadow: var(--shadow-sm);
       background: var(--bg-surface);
     }
-    .photo-card-mini img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: zoom-in;
-      display: block;
-    }
+    .photo-card-mini img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
     .photo-card-del {
       position: absolute;
       top: 4px;
@@ -719,13 +765,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
     .reader-content code { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 2px 5px; border-radius: 4px; }
     .reader-content pre { background: var(--code-bg); padding: 14px; border-radius: 8px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; }
     .reader-content pre code { background: none; padding: 0; }
-    .reader-content ul, .reader-content ol {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-left: 26px;
-      margin: 0.8em 0;
-    }
+    .reader-content ul, .reader-content ol { display: flex; flex-direction: column; gap: 4px; padding-left: 26px; margin: 0.8em 0; }
     .reader-content ol { list-style-type: decimal; }
     .reader-content hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
     .reader-content a { color: var(--accent); }
@@ -745,15 +785,9 @@ You only need to update **`www/index.html`** in your GitHub repository:
     .task-item { list-style: none; margin-left: -20px; display: flex; align-items: baseline; gap: 8px; }
     .task-item input[type="checkbox"] { accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
 
-    /* ================= SPREADSHEET WORKSPACE ================= */
-    .sheet-container {
-      flex: 1;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    /* ================= SPREADSHEET ================= */
+    .sheet-container { flex: 1; display: none; flex-direction: column; overflow: hidden; }
     .sheet-container.active { display: flex; }
-
     .sheet-toolbar {
       padding: 8px 18px;
       border-top: 1px solid var(--border);
@@ -765,74 +799,22 @@ You only need to update **`www/index.html`** in your GitHub repository:
       overflow-x: auto;
       flex-shrink: 0;
     }
-    .sheet-hint {
-      margin-left: auto;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .sheet-grid-wrap {
-      flex: 1;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 20px 60px;
-    }
-
-    .sheet-table {
-      border-collapse: collapse;
-      min-width: 100%;
-      background: var(--bg-surface);
-      font-size: 0.9rem;
-    }
-    .sheet-table th, .sheet-table td {
-      border: 1px solid var(--border);
-      padding: 0;
-      min-width: 110px;
-      height: 36px;
-    }
+    .sheet-hint { margin-left: auto; font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
+    .sheet-grid-wrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px 20px 60px; }
+    .sheet-table { border-collapse: collapse; min-width: 100%; background: var(--bg-surface); font-size: 0.9rem; }
+    .sheet-table th, .sheet-table td { border: 1px solid var(--border); padding: 0; min-width: 110px; height: 36px; }
     .sheet-table th {
-      background: var(--bg-sidebar);
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-align: center;
-      user-select: none;
-      position: sticky;
-      top: 0;
-      z-index: 2;
+      background: var(--bg-sidebar); color: var(--text-muted); font-size: 0.76rem; font-weight: 700;
+      text-align: center; user-select: none; position: sticky; top: 0; z-index: 2;
     }
-    .sheet-table th.row-num {
-      min-width: 42px;
-      width: 42px;
-      position: sticky;
-      left: 0;
-      z-index: 3;
-    }
-    .sheet-table th.corner-cell {
-      min-width: 42px;
-      width: 42px;
-      left: 0;
-      z-index: 4;
-    }
+    .sheet-table th.row-num { min-width: 42px; width: 42px; position: sticky; left: 0; z-index: 3; }
+    .sheet-table th.corner-cell { min-width: 42px; width: 42px; left: 0; z-index: 4; }
     .sheet-cell-input {
-      width: 100%;
-      height: 100%;
-      border: none;
-      outline: none;
-      padding: 6px 9px;
-      background: transparent;
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
+      width: 100%; height: 100%; border: none; outline: none; padding: 6px 9px;
+      background: transparent; font-family: var(--font-sans); font-size: 0.88rem;
     }
-    .sheet-cell-input:focus {
-      background: var(--bg-input);
-      box-shadow: inset 0 0 0 2px var(--accent);
-    }
-    .sheet-row-header .sheet-cell-input {
-      font-weight: 700;
-      background: rgba(139, 69, 19, 0.05);
-    }
+    .sheet-cell-input:focus { background: var(--bg-input); box-shadow: inset 0 0 0 2px var(--accent); }
+    .sheet-row-header .sheet-cell-input { font-weight: 700; background: rgba(139, 69, 19, 0.05); }
 
     .note-statusbar {
       height: 32px;
@@ -847,10 +829,11 @@ You only need to update **`www/index.html`** in your GitHub repository:
       flex-shrink: 0;
     }
 
+    /* ================= MODALS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.52);
       display: none;
       align-items: center;
       justify-content: center;
@@ -864,8 +847,8 @@ You only need to update **`www/index.html`** in your GitHub repository:
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 470px;
-      max-height: 90dvh;
+      max-width: 500px;
+      max-height: 92dvh;
       overflow-y: auto;
       box-shadow: var(--shadow-md);
     }
@@ -916,6 +899,27 @@ You only need to update **`www/index.html`** in your GitHub repository:
       border-radius: 8px;
       line-height: 1.45;
     }
+
+    .camera-video {
+      width: 100%;
+      max-height: 55dvh;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .scan-preview-wrap { display: none; flex-direction: column; gap: 10px; }
+    .scan-preview-wrap.active { display: flex; }
+    .scan-preview-img {
+      max-height: 200px;
+      width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+    }
+    .scan-progress-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; display: none; }
+    .scan-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
 
     .lightbox {
       position: fixed;
@@ -1017,8 +1021,9 @@ You only need to update **`www/index.html`** in your GitHub repository:
           <h1>Your Personal Library</h1>
           <p id="libraryStats">Loading shelves...</p>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button id="btnMobileBackup" class="btn btn-sm" style="display:none;">Backup</button>
+        <div id="mobileBackupControls" style="display:none; gap:8px;">
+          <button id="btnMobileBackup" class="btn btn-sm">Backup</button>
+          <button id="btnMobileRestore" class="btn btn-sm">Restore</button>
         </div>
       </div>
 
@@ -1063,7 +1068,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
         <div id="noteEmptyState" class="note-empty-state">
           <div style="font-size:2.6rem;">📖</div>
           <h2 style="margin:0; font-family:var(--font-serif);">Open a page or start a new one</h2>
-          <p style="margin:0; max-width:340px;">Organize notes, spreadsheets, and photos into chapters, and share your notebook anytime.</p>
+          <p style="margin:0; max-width:340px;">Take photos, scan paper documents into text, build spreadsheets, and share notebooks.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button id="btnEmptyOpenToc" class="btn btn-mobile-toc">📑 Contents</button>
             <button id="btnEmptyNewNote" class="btn btn-primary">+ New Page</button>
@@ -1077,6 +1082,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
               <button id="btnMobileToc" class="btn btn-sm btn-mobile-toc">📑 Contents</button>
               <select id="noteChapterSelect" class="chapter-select" title="Move to chapter"></select>
               <button id="btnToggleBookmark" class="btn btn-sm" title="Bookmark">☆</button>
+              <button id="btnOpenScanModal" class="btn btn-sm" title="Scan Document or Import File">📄 Scan / Import</button>
               <button id="btnQuickNewSheet" class="btn btn-sm" title="Add Spreadsheet to Book">📊 + Sheet</button>
               <button id="btnShareCurrentBook" class="btn btn-sm" title="Share Notebook via Email">✉️ Share</button>
             </div>
@@ -1096,9 +1102,10 @@ You only need to update **`www/index.html`** in your GitHub repository:
             <div class="tags-row" id="tagsRow"></div>
           </div>
 
-          <!-- Text Note Toolbar (Numbered List + Visual Photo Picker) -->
           <div class="format-bar" id="formatBar">
-            <button class="fmt-btn" data-fmt="photo" title="Add Picture">🖼️ Photo</button>
+            <button class="fmt-btn" data-fmt="camera" title="Take a Picture Now">📷 Take Photo</button>
+            <button class="fmt-btn" data-fmt="photo" title="Choose Picture from Gallery">🖼️ Gallery</button>
+            <button class="fmt-btn" data-fmt="scan" title="Scan Document & Extract Text">📄 Scan Doc</button>
             <span class="fmt-sep"></span>
             <button class="fmt-btn" data-fmt="ol" title="Numbered List (Going Down)">1. List</button>
             <button class="fmt-btn" data-fmt="task" title="Checklist">☑ Task</button>
@@ -1112,21 +1119,19 @@ You only need to update **`www/index.html`** in your GitHub repository:
           </div>
 
           <input type="file" id="imageUploadInput" accept="image/*" multiple style="display:none;" />
+          <input type="file" id="cameraCaptureFallbackInput" accept="image/*" capture="environment" style="display:none;" />
 
-          <!-- Visual Photos Attached to Current Note (No raw markdown clutter!) -->
           <div id="notePhotosStrip" class="note-photos-strip"></div>
 
-          <!-- Text Note Editor & Reader -->
           <div id="noteEditorArea" class="editor-area">
             <div id="editorPane" class="editor-pane">
-              <textarea id="noteTextarea" class="note-textarea" placeholder="Write your notes here... Tap 1. List for numbered items or 🖼️ Photo to attach pictures."></textarea>
+              <textarea id="noteTextarea" class="note-textarea" placeholder="Write your notes here... Tap 📷 Take Photo, 🖼️ Gallery, 📄 Scan Doc, or 1. List."></textarea>
             </div>
             <div id="readerPane" class="reader-pane">
               <div id="readerContent" class="reader-content"></div>
             </div>
           </div>
 
-          <!-- Spreadsheet Editor -->
           <div id="sheetContainer" class="sheet-container">
             <div class="sheet-toolbar">
               <button id="btnSheetAddRow" class="btn btn-sm">+ Row</button>
@@ -1177,7 +1182,10 @@ You only need to update **`www/index.html`** in your GitHub repository:
           <div class="cover-editor-row">
             <div id="bookCoverPreview" class="cover-preview-thumb">Cover</div>
             <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
-              <button id="btnPickBookCover" type="button" class="btn btn-sm">🖼️ Choose Cover Picture</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnTakeBookCover" type="button" class="btn btn-sm">📷 Take Photo</button>
+                <button id="btnPickBookCover" type="button" class="btn btn-sm">🖼️ Gallery</button>
+              </div>
               <button id="btnRemoveBookCover" type="button" class="btn btn-sm btn-danger" style="display:none;">✕ Remove Cover Picture</button>
               <input type="file" id="inputBookCoverFile" accept="image/*" style="display:none;" />
             </div>
@@ -1194,6 +1202,78 @@ You only need to update **`www/index.html`** in your GitHub repository:
         <div style="display:flex; gap:8px; margin-left:auto;">
           <button id="btnCancelBookModal" class="btn">Cancel</button>
           <button id="btnSaveBookModal" class="btn btn-primary">Save Book</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT SCANNER & FILE IMPORT MODAL -->
+  <div id="scanModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Scan Document & Import Info</h3>
+        <button id="btnCloseScanModal" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner">
+          Snap or pick a photo of any paper document, receipt, or page to extract its text automatically—or import a <strong>.txt / .md / .csv</strong> file.
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnScanCamera" class="btn btn-primary btn-sm" style="flex:1;">📷 Scan with Camera</button>
+          <button id="btnScanUploadImg" class="btn btn-sm" style="flex:1;">🖼️ Scan Photo</button>
+          <button id="btnImportDocFile" class="btn btn-sm" style="flex:1;">📂 Import File</button>
+          <input type="file" id="scanImgInput" accept="image/*" style="display:none;" />
+          <input type="file" id="docFileInput" accept=".txt,.md,.csv,.tsv,text/*" style="display:none;" />
+        </div>
+
+        <div id="scanPreviewWrap" class="scan-preview-wrap">
+          <img id="scanPreviewImg" class="scan-preview-img" src="" alt="Scanned document" />
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
+            <input type="checkbox" id="chkEnhanceScan" checked />
+            Enhance Document (High-Contrast Black & White Scan)
+          </label>
+        </div>
+
+        <div id="scanProgressBar" class="scan-progress-bar">
+          <div id="scanProgressFill" class="scan-progress-fill"></div>
+        </div>
+        <div id="scanStatusText" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
+
+        <div class="field">
+          <label>Extracted / Imported Information (editable before importing)</label>
+          <textarea id="scanExtractedText" rows="7" placeholder="Scanned text or file contents will appear here..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnImportIntoCurrent" class="btn btn-primary btn-sm" style="flex:1;">+ Insert into Page</button>
+          <button id="btnImportWithPhoto" class="btn btn-sm" style="flex:1;">🖼️ + Insert Text & Scan</button>
+          <button id="btnImportNewPage" class="btn btn-sm" style="flex:1;">📄 New Page</button>
+          <button id="btnImportAsSheet" class="btn btn-sm" style="flex:1;">📊 Import as Sheet</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelScanModal" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CAMERA CAPTURE MODAL -->
+  <div id="cameraModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Take a Picture</h3>
+        <button id="btnCloseCameraModal" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+        <div id="cameraErrorMsg" style="font-size:0.82rem; color:var(--danger);"></div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button id="btnSwitchCameraDevice" class="btn btn-sm">📁 Choose File Instead</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCancelCameraModal" class="btn">Cancel</button>
+          <button id="btnSnapCamera" class="btn btn-primary">📸 Snap Picture</button>
         </div>
       </div>
     </div>
@@ -1328,7 +1408,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
                       id: 'n_first_principles',
                       type: 'note',
                       title: 'First Principles & Visual Notes',
-                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **🖼️ Photo** above to attach photos directly—they show right on the page without any code!`,
+                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **📷 Take Photo** to snap a picture, **🖼️ Gallery** to pick photos, or **📄 Scan Doc** to scan paper documents directly into text!`,
                       photos: [],
                       bookmarked: true,
                       tags: ['thinking', 'guide'],
@@ -1342,7 +1422,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
             {
               id: 'b_budget',
               title: 'Planner & Budget',
-              subtitle: 'Spreadsheets, trips & expenses',
+              subtitle: 'Spreadsheets, scans & expenses',
               shelf: 'Personal',
               color: '#2e5e4e',
               coverImage: '',
@@ -1389,6 +1469,11 @@ You only need to update **`www/index.html`** in your GitHub repository:
       let selectedModalColor = COVER_COLORS[0];
       let selectedModalCoverImage = '';
       let saveTimer = null;
+
+      let cameraStream = null;
+      let cameraResolve = null;
+      let scanOriginalDataUrl = '';
+      let scanEnhancedDataUrl = '';
 
       function uid(prefix = 'id') {
         return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1459,40 +1544,129 @@ You only need to update **`www/index.html`** in your GitHub repository:
       }
       function isMobile() { return window.innerWidth <= 768; }
 
-      // ---------------- IMAGE COMPRESSION ----------------
-      function compressImageFile(file, maxDim = 1200, quality = 0.82) {
+      function compressDataUrl(dataUrl, maxDim = 1280, quality = 0.84, outType = 'image/jpeg') {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL(outType, quality));
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      function readFileAsDataUrl(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
-          reader.onerror = () => reject(new Error('Could not read image'));
-          reader.onload = () => {
-            const img = new Image();
-            img.onerror = () => reject(new Error('Invalid image file'));
-            img.onload = () => {
-              let { width, height } = img;
-              if (width > maxDim || height > maxDim) {
-                if (width > height) {
-                  height = Math.round((height * maxDim) / width);
-                  width = maxDim;
-                } else {
-                  width = Math.round((width * maxDim) / height);
-                  height = maxDim;
-                }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, width, height);
-              const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-              resolve(canvas.toDataURL(outType, quality));
-            };
-            img.src = reader.result;
-          };
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.onload = () => resolve(reader.result);
           reader.readAsDataURL(file);
         });
       }
 
-      // Attach photos visually to the current note (no raw markdown text inserted!)
+      async function compressImageFile(file, maxDim = 1200, quality = 0.82) {
+        const raw = await readFileAsDataUrl(file);
+        const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        return compressDataUrl(raw, maxDim, quality, outType);
+      }
+
+      function stopWebCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        document.getElementById('cameraVideo').srcObject = null;
+        document.getElementById('cameraModalBackdrop').classList.remove('open');
+      }
+
+      function pickFileWithCapture() {
+        return new Promise(resolve => {
+          const inp = document.getElementById('cameraCaptureFallbackInput');
+          const onChange = async () => {
+            inp.removeEventListener('change', onChange);
+            const f = inp.files?.[0];
+            inp.value = '';
+            if (!f) return resolve(null);
+            try { resolve(await readFileAsDataUrl(f)); } catch { resolve(null); }
+          };
+          inp.addEventListener('change', onChange);
+          inp.click();
+        });
+      }
+
+      function openWebCameraModal() {
+        return new Promise(async (resolve) => {
+          cameraResolve = resolve;
+          const modal = document.getElementById('cameraModalBackdrop');
+          const video = document.getElementById('cameraVideo');
+          const errEl = document.getElementById('cameraErrorMsg');
+          errEl.textContent = '';
+
+          try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 } },
+              audio: false
+            });
+            video.srcObject = cameraStream;
+            modal.classList.add('open');
+          } catch (err) {
+            stopWebCamera();
+            cameraResolve = null;
+            resolve(await pickFileWithCapture());
+          }
+        });
+      }
+
+      async function takePictureDataUrl() {
+        const cap = window.Capacitor;
+        if (cap?.isNativePlatform?.() && cap?.Plugins?.Camera) {
+          try {
+            const photo = await cap.Plugins.Camera.getPhoto({
+              quality: 88,
+              allowEditing: false,
+              resultType: 'dataUrl',
+              source: 'CAMERA'
+            });
+            return photo?.dataUrl || null;
+          } catch (err) {
+            if (String(err).toLowerCase().includes('cancel')) return null;
+          }
+        }
+        if (navigator.mediaDevices?.getUserMedia) {
+          return await openWebCameraModal();
+        }
+        return await pickFileWithCapture();
+      }
+
+      async function attachDataUrlToCurrentNote(rawDataUrl, caption = 'Photo') {
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc || loc.note.type === 'sheet' || !rawDataUrl) return;
+        const compressed = await compressDataUrl(rawDataUrl, 1200, 0.84);
+        const imgId = uid('img');
+        state.images[imgId] = compressed;
+        loc.note.photos = loc.note.photos || [];
+        loc.note.photos.push({ id: imgId, caption });
+        loc.note.updatedAt = Date.now();
+        saveState();
+        renderPhotosStrip(loc.note);
+        updateReaderAndStats(loc.note);
+      }
+
       async function handleImageFiles(fileList) {
         const book = getBook(currentBookId);
         const loc = findNoteLocation(book, currentNoteId);
@@ -1523,7 +1697,97 @@ You only need to update **`www/index.html`** in your GitHub repository:
         updateReaderAndStats(loc.note);
       }
 
-      // ---------------- SAFE SPREADSHEET FORMULA ENGINE ----------------
+      function enhanceDocumentImage(dataUrl) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Could not process scan'));
+          img.onload = () => {
+            const maxDim = 1600;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const d = imgData.data;
+            const contrast = 1.75;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              let adj = (gray - 128) * contrast + 142;
+              adj = Math.max(0, Math.min(255, adj));
+              d[i] = d[i + 1] = d[i + 2] = adj;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.88));
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.onload = () => resolve(window.Tesseract);
+          s.onerror = () => reject(new Error('Internet connection needed once to load OCR scanner engine.'));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function processScannedDocument(rawDataUrl) {
+        if (!rawDataUrl) return;
+        const statusEl = document.getElementById('scanStatusText');
+        const pBar = document.getElementById('scanProgressBar');
+        const pFill = document.getElementById('scanProgressFill');
+        const previewWrap = document.getElementById('scanPreviewWrap');
+        const previewImg = document.getElementById('scanPreviewImg');
+        const enhanceChecked = document.getElementById('chkEnhanceScan').checked;
+
+        statusEl.textContent = 'Enhancing document scan...';
+        pBar.style.display = 'block';
+        pFill.style.width = '10%';
+
+        try {
+          scanOriginalDataUrl = await compressDataUrl(rawDataUrl, 1600, 0.86);
+          scanEnhancedDataUrl = await enhanceDocumentImage(scanOriginalDataUrl);
+          const activeScanUrl = enhanceChecked ? scanEnhancedDataUrl : scanOriginalDataUrl;
+          previewImg.src = activeScanUrl;
+          previewWrap.classList.add('active');
+
+          statusEl.textContent = 'Loading OCR text scanner...';
+          const Tesseract = await loadTesseract();
+
+          const res = await Tesseract.recognize(activeScanUrl, 'eng', {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.max(15, Math.round((m.progress || 0) * 100));
+                pFill.style.width = `${pct}%`;
+                statusEl.textContent = `Scanning document text... ${pct}%`;
+              } else if (m.status) {
+                statusEl.textContent = `${m.status}...`;
+              }
+            }
+          });
+
+          const text = (res?.data?.text || '').trim();
+          const outBox = document.getElementById('scanExtractedText');
+          outBox.value = text;
+          pFill.style.width = '100%';
+          statusEl.textContent = text
+            ? 'Document scanned! Review text below and choose how to import it.'
+            : 'No readable text detected, but you can still import the scanned picture.';
+        } catch (err) {
+          statusEl.textContent = err?.message || 'OCR failed (you can still insert the scanned image).';
+        }
+      }
+
       function colIndexToLetter(idx) {
         let s = '';
         let n = idx;
@@ -1538,9 +1802,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
         const m = refStr.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
         if (!m) return null;
         let col = 0;
-        for (let i = 0; i < m[1].length; i++) {
-          col = col * 26 + (m[1].charCodeAt(i) - 64);
-        }
+        for (let i = 0; i < m[1].length; i++) col = col * 26 + (m[1].charCodeAt(i) - 64);
         return { col: col - 1, row: parseInt(m[2], 10) - 1 };
       }
 
@@ -1638,7 +1900,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
           return Number.isInteger(res) ? String(res) : res.toFixed(2).replace(/\.?0+$/, '');
         }
 
-        // Replace cell references inside arithmetic expression
         const expanded = formula.replace(/\b([A-Za-z]+\d+)\b/g, (tok) => {
           const cell = parseCellRef(tok);
           if (!cell) return '0';
@@ -1650,7 +1911,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         return Number.isInteger(result) ? String(result) : result.toFixed(2).replace(/\.?0+$/, '');
       }
 
-      // ---------------- MARKDOWN & VISUAL PHOTOS RENDERER ----------------
       function resolveImageSrc(rawSrc) {
         if (rawSrc.startsWith('img://')) return state.images[rawSrc.slice(6)] || '';
         if (/^(https?:\/\/|data:image\/)/i.test(rawSrc)) return rawSrc;
@@ -1766,7 +2026,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
           closeLists();
         }
 
-        // Render visual photo attachments cleanly at the end
         if (hasPhotos) {
           photos.forEach(p => {
             const src = state.images[p.id];
@@ -1780,7 +2039,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         return html.join('\n');
       }
 
-      // ---------------- THEME & DRAWER ----------------
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme || 'light');
         document.getElementById('btnToggleTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
@@ -1824,7 +2082,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         renderBookWorkspace();
       }
 
-      // ---------------- RENDER LIBRARY ----------------
       function renderLibrary() {
         const shelves = getAllShelves();
         const totalBooks = state.books.length;
@@ -1899,7 +2156,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         }).join('');
       }
 
-      // ---------------- RENDER BOOK WORKSPACE ----------------
       function renderBookWorkspace() {
         const book = getBook(currentBookId);
         if (!book) return showLibraryView();
@@ -2015,9 +2271,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
         const colCount = Math.max(1, ...rows.map(r => r.length));
 
         let headHtml = `<tr><th class="corner-cell"></th>`;
-        for (let c = 0; c < colCount; c++) {
-          headHtml += `<th>${colIndexToLetter(c)}</th>`;
-        }
+        for (let c = 0; c < colCount; c++) headHtml += `<th>${colIndexToLetter(c)}</th>`;
         headHtml += `</tr>`;
 
         let bodyHtml = '';
@@ -2128,7 +2382,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         if (loc) renderPhotosStrip(loc.note);
       }
 
-      // ---------------- BOOK COVER MODAL ----------------
       function renderCoverPreview() {
         const preview = document.getElementById('bookCoverPreview');
         const rmBtn = document.getElementById('btnRemoveBookCover');
@@ -2294,16 +2547,13 @@ You only need to update **`www/index.html`** in your GitHub repository:
         renderBookWorkspace();
       }
 
-      // ---------------- EXPORT & SHARE ----------------
       function sheetToMarkdown(sheet) {
         const rows = sheet?.rows || [];
         if (!rows.length) return '';
         const cols = Math.max(1, ...rows.map(r => r.length));
         const evalRow = (rIdx) => Array.from({ length: cols }, (_, c) => (evalSheetCell(rows, rIdx, c) || '').replace(/\|/g, '\\|'));
         let md = `| ${evalRow(0).join(' | ')} |\n| ${Array(cols).fill('---').join(' | ')} |\n`;
-        for (let r = 1; r < rows.length; r++) {
-          md += `| ${evalRow(r).join(' | ')} |\n`;
-        }
+        for (let r = 1; r < rows.length; r++) md += `| ${evalRow(r).join(' | ')} |\n`;
         return md;
       }
 
@@ -2356,9 +2606,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
             out += `• ${n.title || 'Untitled'}\n`;
             if (n.type === 'sheet') {
               const rows = n.sheet?.rows || [];
-              rows.forEach((row, r) => {
-                out += `  ${row.map((_, c) => evalSheetCell(rows, r, c)).join(' | ')}\n`;
-              });
+              rows.forEach((row, r) => { out += `  ${row.map((_, c) => evalSheetCell(rows, r, c)).join(' | ')}\n`; });
               out += `\n`;
             } else {
               const clean = (n.content || '').replace(/!\[([^\]]*)\]\([^)]+\)/g, '[Photo: $1]').replace(/[#*`>]/g, '');
@@ -2448,6 +2696,18 @@ You only need to update **`www/index.html`** in your GitHub repository:
         document.getElementById('shareModalBackdrop').classList.add('open');
       }
 
+      function openScanModal() {
+        scanOriginalDataUrl = '';
+        scanEnhancedDataUrl = '';
+        document.getElementById('scanPreviewWrap').classList.remove('active');
+        document.getElementById('scanPreviewImg').src = '';
+        document.getElementById('scanProgressBar').style.display = 'none';
+        document.getElementById('scanProgressFill').style.width = '0%';
+        document.getElementById('scanStatusText').textContent = '';
+        document.getElementById('scanExtractedText').value = '';
+        document.getElementById('scanModalBackdrop').classList.add('open');
+      }
+
       function downloadFile(filename, content, mime) {
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
@@ -2458,10 +2718,18 @@ You only need to update **`www/index.html`** in your GitHub repository:
         URL.revokeObjectURL(url);
       }
 
-      // ---------------- FORMAT TOOLBAR (NUMBERED LIST GOING DOWN) ----------------
-      function applyFormat(fmt) {
+      async function applyFormat(fmt) {
+        if (fmt === 'camera') {
+          const dataUrl = await takePictureDataUrl();
+          if (dataUrl) await attachDataUrlToCurrentNote(dataUrl, 'Camera Photo');
+          return;
+        }
         if (fmt === 'photo') {
           document.getElementById('imageUploadInput').click();
+          return;
+        }
+        if (fmt === 'scan') {
+          openScanModal();
           return;
         }
 
@@ -2472,7 +2740,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         const sel = val.slice(start, end);
 
         if (fmt === 'ol') {
-          // If lines are selected, number all selected lines vertically going down
           if (sel && sel.includes('\n')) {
             const lines = sel.split('\n');
             let num = 1;
@@ -2487,7 +2754,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
             return;
           }
 
-          // Check current line to continue numbering going down
           const lineStart = val.lastIndexOf('\n', start - 1) + 1;
           const lineEndIdx = val.indexOf('\n', start);
           const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
@@ -2495,7 +2761,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
           const m = currentLine.match(/^(\d+)\.\s*(.*)$/);
 
           if (m) {
-            // Current line is already numbered: add the next number on a new line going down!
             const nextNum = parseInt(m[1], 10) + 1;
             const ins = `\n${nextNum}. `;
             ta.value = val.slice(0, lineEnd) + ins + val.slice(lineEnd);
@@ -2503,7 +2768,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
             ta.focus();
             ta.setSelectionRange(pos, pos);
           } else if (currentLine.trim() && !sel) {
-            // Prefix current line with 1.
             ta.value = val.slice(0, lineStart) + '1. ' + val.slice(lineStart);
             ta.focus();
             ta.setSelectionRange(start + 3, start + 3);
@@ -2537,7 +2801,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         ta.dispatchEvent(new Event('input'));
       }
 
-      // ---------------- GLOBAL SEARCH ----------------
       function handleGlobalSearch(query) {
         const dropdown = document.getElementById('globalSearchResults');
         const q = query.trim().toLowerCase();
@@ -2575,7 +2838,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         dropdown.classList.add('open');
       }
 
-      // ---------------- EVENTS ----------------
       document.getElementById('brandHome').addEventListener('click', showLibraryView);
       document.getElementById('btnBackToLibrary').addEventListener('click', showLibraryView);
       document.getElementById('btnNewBookTop').addEventListener('click', () => openBookModal(null));
@@ -2687,10 +2949,191 @@ You only need to update **`www/index.html`** in your GitHub repository:
       document.getElementById('btnEmptyNewNote').addEventListener('click', () => addItemToChapter(null, 'note'));
       document.getElementById('btnEmptyNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
       document.getElementById('btnQuickNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnOpenScanModal').addEventListener('click', openScanModal);
       document.getElementById('btnEditBook').addEventListener('click', () => openBookModal(currentBookId));
       document.getElementById('btnShareCurrentBook').addEventListener('click', () => openShareModal(currentBookId));
 
-      // Photos upload / paste / drop / remove
+      document.getElementById('btnSnapCamera').addEventListener('click', () => {
+        const video = document.getElementById('cameraVideo');
+        if (!video.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        const res = cameraResolve;
+        cameraResolve = null;
+        stopWebCamera();
+        if (res) res(dataUrl);
+      });
+
+      const cancelWebCamera = () => {
+        const res = cameraResolve;
+        cameraResolve = null;
+        stopWebCamera();
+        if (res) res(null);
+      };
+      document.getElementById('btnCloseCameraModal').addEventListener('click', cancelWebCamera);
+      document.getElementById('btnCancelCameraModal').addEventListener('click', cancelWebCamera);
+      document.getElementById('btnSwitchCameraDevice').addEventListener('click', async () => {
+        const res = cameraResolve;
+        cameraResolve = null;
+        stopWebCamera();
+        const fileDataUrl = await pickFileWithCapture();
+        if (res) res(fileDataUrl);
+      });
+
+      const closeScanModal = () => document.getElementById('scanModalBackdrop').classList.remove('open');
+      document.getElementById('btnCloseScanModal').addEventListener('click', closeScanModal);
+      document.getElementById('btnCancelScanModal').addEventListener('click', closeScanModal);
+
+      document.getElementById('btnScanCamera').addEventListener('click', async () => {
+        const dataUrl = await takePictureDataUrl();
+        if (dataUrl) processScannedDocument(dataUrl);
+      });
+      document.getElementById('btnScanUploadImg').addEventListener('click', () => {
+        document.getElementById('scanImgInput').click();
+      });
+      document.getElementById('scanImgInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try { processScannedDocument(await readFileAsDataUrl(file)); } catch {}
+      });
+      document.getElementById('chkEnhanceScan').addEventListener('change', e => {
+        if (!scanOriginalDataUrl) return;
+        document.getElementById('scanPreviewImg').src = e.target.checked ? scanEnhancedDataUrl : scanOriginalDataUrl;
+      });
+      document.getElementById('btnImportDocFile').addEventListener('click', () => {
+        document.getElementById('docFileInput').click();
+      });
+      document.getElementById('docFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('scanExtractedText').value = String(reader.result || '');
+          document.getElementById('scanStatusText').textContent = `Loaded "${file.name}" — choose how to import it below.`;
+        };
+        reader.readAsText(file);
+      });
+
+      function getActiveScanImageUrl() {
+        if (!scanOriginalDataUrl) return '';
+        return document.getElementById('chkEnhanceScan').checked ? scanEnhancedDataUrl : scanOriginalDataUrl;
+      }
+
+      document.getElementById('btnImportIntoCurrent').addEventListener('click', () => {
+        const text = document.getElementById('scanExtractedText').value.trim();
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!text) return alert('Nothing to import yet.');
+        if (!loc || loc.note.type === 'sheet') {
+          return alert('Switch to a text page or click "New Page" / "Import as Sheet".');
+        }
+        loc.note.content = (loc.note.content ? loc.note.content + '\n\n' : '') + text;
+        loc.note.updatedAt = Date.now();
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('btnImportWithPhoto').addEventListener('click', async () => {
+        const text = document.getElementById('scanExtractedText').value.trim();
+        const scanUrl = getActiveScanImageUrl();
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!text && !scanUrl) return alert('Nothing to import yet.');
+        if (!loc || loc.note.type === 'sheet') {
+          return alert('Open a text page first, or use "New Page".');
+        }
+        if (text) loc.note.content = (loc.note.content ? loc.note.content + '\n\n' : '') + text;
+        if (scanUrl) {
+          const imgId = uid('scan');
+          state.images[imgId] = scanUrl;
+          loc.note.photos = loc.note.photos || [];
+          loc.note.photos.push({ id: imgId, caption: 'Scanned Document' });
+        }
+        loc.note.updatedAt = Date.now();
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('btnImportNewPage').addEventListener('click', () => {
+        const text = document.getElementById('scanExtractedText').value.trim();
+        const scanUrl = getActiveScanImageUrl();
+        if (!text && !scanUrl) return alert('Nothing to import yet.');
+        const book = getBook(currentBookId);
+        if (!book) return;
+        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
+        const loc = findNoteLocation(book, currentNoteId);
+        const targetCh = loc ? loc.chapter : book.chapters[0];
+        targetCh.collapsed = false;
+        const now = Date.now();
+        const firstLine = (text.split('\n').find(l => l.trim()) || 'Scanned Document').slice(0, 48);
+        const photos = [];
+        if (scanUrl) {
+          const imgId = uid('scan');
+          state.images[imgId] = scanUrl;
+          photos.push({ id: imgId, caption: 'Scanned Document' });
+        }
+        const newNote = {
+          id: uid('note'),
+          type: 'note',
+          title: firstLine,
+          content: text,
+          photos,
+          bookmarked: false,
+          tags: ['scanned'],
+          createdAt: now,
+          updatedAt: now
+        };
+        targetCh.notes.push(newNote);
+        currentNoteId = newNote.id;
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('btnImportAsSheet').addEventListener('click', () => {
+        const raw = document.getElementById('scanExtractedText').value.trim();
+        if (!raw) return alert('No text or CSV data to turn into a spreadsheet.');
+        const lines = raw.split(/\r?\n/).filter(l => l.trim());
+        const rows = lines.map(line => {
+          if (line.includes(',')) return line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          if (line.includes('\t')) return line.split('\t').map(c => c.trim());
+          return line.split(/\s{2,}/).map(c => c.trim());
+        });
+        const maxCols = Math.max(2, ...rows.map(r => r.length));
+        const normalized = rows.map(r => {
+          const copy = r.slice();
+          while (copy.length < maxCols) copy.push('');
+          return copy;
+        });
+
+        const book = getBook(currentBookId);
+        if (!book) return;
+        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
+        const loc = findNoteLocation(book, currentNoteId);
+        const targetCh = loc ? loc.chapter : book.chapters[0];
+        const now = Date.now();
+        const newSheet = {
+          id: uid('sheet'),
+          type: 'sheet',
+          title: 'Imported Spreadsheet',
+          sheet: { rows: normalized },
+          bookmarked: false,
+          tags: ['imported'],
+          createdAt: now,
+          updatedAt: now
+        };
+        targetCh.notes.push(newSheet);
+        currentNoteId = newSheet.id;
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
       document.getElementById('imageUploadInput').addEventListener('change', e => {
         if (e.target.files?.length) handleImageFiles(e.target.files);
         e.target.value = '';
@@ -2733,7 +3176,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         if (e.dataTransfer?.files?.length) { e.preventDefault(); handleImageFiles(e.dataTransfer.files); }
       });
 
-      // Auto-continue numbered lists going down when pressing Enter!
       noteTextarea.addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey) {
           const pos = noteTextarea.selectionStart;
@@ -2744,7 +3186,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
           if (m) {
             e.preventDefault();
             if (!m[2].trim()) {
-              // Empty numbered item -> exit list cleanly
               noteTextarea.value = val.slice(0, lineStart) + val.slice(pos);
               noteTextarea.setSelectionRange(lineStart, lineStart);
             } else {
@@ -2777,24 +3218,19 @@ You only need to update **`www/index.html`** in your GitHub repository:
         updateReaderAndStats(loc.note);
       });
 
-      // Spreadsheet Events
       const sheetTable = document.getElementById('sheetTable');
       sheetTable.addEventListener('focusin', e => {
         if (!e.target.classList.contains('sheet-cell-input')) return;
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
-        const r = Number(e.target.dataset.r);
-        const c = Number(e.target.dataset.c);
-        e.target.value = loc.note.sheet.rows[r]?.[c] ?? '';
+        e.target.value = loc.note.sheet.rows[Number(e.target.dataset.r)]?.[Number(e.target.dataset.c)] ?? '';
       });
 
       sheetTable.addEventListener('input', e => {
         if (!e.target.classList.contains('sheet-cell-input')) return;
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
-        const r = Number(e.target.dataset.r);
-        const c = Number(e.target.dataset.c);
-        loc.note.sheet.rows[r][c] = e.target.value;
+        loc.note.sheet.rows[Number(e.target.dataset.r)][Number(e.target.dataset.c)] = e.target.value;
         loc.note.updatedAt = Date.now();
         saveState();
       });
@@ -2803,7 +3239,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         if (!e.target.classList.contains('sheet-cell-input')) return;
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
-        // Re-evaluate formulas across grid when leaving a cell
         const rows = loc.note.sheet.rows;
         sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
           if (document.activeElement === inp) return;
@@ -2817,8 +3252,7 @@ You only need to update **`www/index.html`** in your GitHub repository:
       document.getElementById('btnSheetAddRow').addEventListener('click', () => {
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
-        const cols = loc.note.sheet.rows[0]?.length || 4;
-        loc.note.sheet.rows.push(Array(cols).fill(''));
+        loc.note.sheet.rows.push(Array(loc.note.sheet.rows[0]?.length || 4).fill(''));
         saveState();
         renderSpreadsheet(loc.note);
       });
@@ -2851,12 +3285,8 @@ You only need to update **`www/index.html`** in your GitHub repository:
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (!loc || loc.note.type !== 'sheet') return;
         const rows = loc.note.sheet.rows;
-        const csv = rows.map((row, r) => row.map((_, c) => {
-          const val = evalSheetCell(rows, r, c);
-          return `"${String(val).replace(/"/g, '""')}"`;
-        }).join(',')).join('\n');
-        const slug = (loc.note.title || 'spreadsheet').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        downloadFile(`${slug}.csv`, csv, 'text/csv');
+        const csv = rows.map((row, r) => row.map((_, c) => `"${String(evalSheetCell(rows, r, c)).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile(`${(loc.note.title || 'spreadsheet').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, csv, 'text/csv');
       });
 
       document.getElementById('readerContent').addEventListener('click', e => {
@@ -2950,12 +3380,22 @@ You only need to update **`www/index.html`** in your GitHub repository:
         }
       });
 
-      // Book Cover Photo Pick & Color Swatches
+      document.getElementById('btnTakeBookCover').addEventListener('click', async () => {
+        const dataUrl = await takePictureDataUrl();
+        if (!dataUrl) return;
+        const compressed = await compressDataUrl(dataUrl, 900, 0.82);
+        const imgId = uid('cover');
+        state.images[imgId] = compressed;
+        selectedModalCoverImage = imgId;
+        renderCoverPreview();
+      });
+
       document.getElementById('btnPickBookCover').addEventListener('click', () => {
         document.getElementById('inputBookCoverFile').click();
       });
       document.getElementById('inputBookCoverFile').addEventListener('change', async e => {
         const file = e.target.files?.[0];
+        e.target.value = '';
         if (!file) return;
         try {
           const dataUrl = await compressImageFile(file, 900, 0.82);
@@ -2963,10 +3403,9 @@ You only need to update **`www/index.html`** in your GitHub repository:
           state.images[imgId] = dataUrl;
           selectedModalCoverImage = imgId;
           renderCoverPreview();
-        } catch (err) {
+        } catch {
           alert('Could not load cover picture.');
         }
-        e.target.value = '';
       });
       document.getElementById('btnRemoveBookCover').addEventListener('click', () => {
         selectedModalCoverImage = '';
@@ -2992,7 +3431,6 @@ You only need to update **`www/index.html`** in your GitHub repository:
         showLibraryView();
       });
 
-      // Share Modal
       const closeShareModal = () => document.getElementById('shareModalBackdrop').classList.remove('open');
       document.getElementById('btnCloseShareModal').addEventListener('click', closeShareModal);
       document.getElementById('btnDoneShareModal').addEventListener('click', closeShareModal);
@@ -3098,9 +3536,13 @@ You only need to update **`www/index.html`** in your GitHub repository:
       function exportBackup() {
         downloadFile(`foliolibrary-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state), 'application/json');
       }
+      function triggerRestore() {
+        document.getElementById('importFileInput').click();
+      }
       document.getElementById('btnExportData').addEventListener('click', exportBackup);
       document.getElementById('btnMobileBackup').addEventListener('click', exportBackup);
-      document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
+      document.getElementById('btnImportData').addEventListener('click', triggerRestore);
+      document.getElementById('btnMobileRestore').addEventListener('click', triggerRestore);
       document.getElementById('importFileInput').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -3130,10 +3572,12 @@ You only need to update **`www/index.html`** in your GitHub repository:
         await initStorage();
         applyTheme();
         showLibraryView();
-        if (isMobile()) document.getElementById('btnMobileBackup').style.display = 'inline-flex';
+        if (isMobile()) document.getElementById('mobileBackupControls').style.display = 'flex';
       })();
     })();
   </script>
 </body>
 </html>
 ```
+
+*(Update `package.json` and `www/index.html` first, and update `.github/workflows/build-apk.yml` last so the build runs once everything is in place!)*
