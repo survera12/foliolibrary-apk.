@@ -1,0 +1,8 @@
+{
+  "appId": "com.foliolibrary.app",
+  "appName": "FolioLibrary",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
