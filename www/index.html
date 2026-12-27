@@ -119,23 +119,23 @@
       min-height: 54px;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
-      padding: 6px 16px;
+      padding: 6px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
       z-index: 30;
     }
 
-    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
       font-family: var(--font-serif);
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -174,7 +174,7 @@
     .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
     .btn-icon { width: 35px; height: 35px; padding: 0; }
 
-    .global-search-wrap { position: relative; flex: 1; min-width: 0; max-width: 360px; }
+    .global-search-wrap { position: relative; flex: 1; min-width: 0; max-width: 340px; }
     .search-input {
       width: 100%;
       min-width: 0;
@@ -247,12 +247,7 @@
     .library-title-group h1 { margin: 0; font-family: var(--font-serif); font-size: 1.7rem; }
     .library-title-group p { margin: 3px 0 0; color: var(--text-muted); font-size: 0.88rem; }
 
-    .library-action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .library-action-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     .library-controls-row {
       max-width: 1180px;
@@ -605,7 +600,6 @@
       gap: 6px;
     }
 
-    /* Clean Desk Backdrop Around Book Sheet */
     .note-workspace {
       flex: 1;
       display: flex;
@@ -658,7 +652,6 @@
     .fmt-btn:hover { background: var(--bg-hover); color: var(--text-main); }
     .fmt-sep { width: 1px; height: 15px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
 
-    /* Centered Book Sheet Container */
     .book-sheet-scroll {
       flex: 1;
       overflow-y: auto;
@@ -683,30 +676,20 @@
       overflow: hidden;
     }
 
-    /* Subtle left book binding crease on the sheet */
     .book-sheet::before {
       content: "";
       position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 8px;
+      left: 0; top: 0; bottom: 0; width: 8px;
       background: linear-gradient(to right, rgba(0,0,0,0.06), transparent);
       pointer-events: none;
       z-index: 1;
     }
 
-    /* Journal Lined Paper Styling */
-    .book-sheet.journal-style {
-      padding-left: 16px;
-    }
+    .book-sheet.journal-style { padding-left: 16px; }
     .book-sheet.journal-style::after {
       content: "";
       position: absolute;
-      left: 44px;
-      top: 0;
-      bottom: 0;
-      width: 1.5px;
+      left: 44px; top: 0; bottom: 0; width: 1.5px;
       background: var(--journal-margin);
       pointer-events: none;
       z-index: 1;
@@ -721,7 +704,6 @@
       text-transform: uppercase;
       letter-spacing: 0.09em;
       color: var(--text-faint);
-      font-family: var(--font-sans);
     }
 
     .journal-meta-bar {
@@ -756,19 +738,12 @@
       background: var(--bg-app);
       color: var(--text-muted);
     }
-    .mood-btn.active {
-      border-color: var(--accent);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-weight: 600;
-    }
+    .mood-btn.active { border-color: var(--accent); background: var(--bg-surface); color: var(--text-main); font-weight: 600; }
 
     .note-title-bar { padding: 14px 32px 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
     .book-sheet.journal-style .note-title-bar,
     .book-sheet.journal-style .sheet-running-header,
-    .book-sheet.journal-style .journal-meta-bar {
-      padding-left: 58px;
-    }
+    .book-sheet.journal-style .journal-meta-bar { padding-left: 58px; }
 
     .note-title-input {
       width: 100%; border: none; background: transparent; font-family: var(--font-serif);
@@ -868,11 +843,7 @@
     .task-item input[type="checkbox"] { accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
 
     /* ================= PHOTO ALBUM ================= */
-    .album-container {
-      display: none;
-      flex-direction: column;
-      flex: 1;
-    }
+    .album-container { display: none; flex-direction: column; flex: 1; }
     .album-container.active { display: flex; }
 
     .album-toolbar {
@@ -913,11 +884,7 @@
       position: relative;
       transition: transform 0.18s ease;
     }
-    [data-theme="dark"] .album-card {
-      background: #2b2622;
-      color: #ebe5dc;
-      border-color: #3d362f;
-    }
+    [data-theme="dark"] .album-card { background: #2b2622; color: #ebe5dc; border-color: #3d362f; }
     .album-grid.polaroid-layout .album-card:nth-child(odd) { transform: rotate(-1.3deg); }
     .album-grid.polaroid-layout .album-card:nth-child(even) { transform: rotate(1.1deg); }
     .album-grid.polaroid-layout .album-card:hover { transform: rotate(0deg) scale(1.02); z-index: 2; }
@@ -931,9 +898,7 @@
       position: relative;
     }
     .album-grid.story-layout .album-card-img-wrap { aspect-ratio: 16 / 10; }
-    .album-card-img-wrap img {
-      width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block;
-    }
+    .album-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
 
     .album-caption-input {
       border: none;
@@ -951,7 +916,7 @@
     .album-date-tag { font-size: 0.7rem; color: var(--text-faint); text-align: center; }
 
     /* ================= SPREADSHEET & MONEY BUDGET ================= */
-    .sheet-container { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    .sheet-container { flex: 1; display: none; flex-direction: column; overflow: hidden; background: var(--bg-surface); }
     .sheet-container.active { display: flex; }
     .sheet-toolbar {
       padding: 8px 18px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
@@ -1046,33 +1011,14 @@
       border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; line-height: 1.45;
     }
 
-    .newsstand-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 48dvh;
-      overflow-y: auto;
-    }
+    .newsstand-list { display: flex; flex-direction: column; gap: 10px; max-height: 46dvh; overflow-y: auto; }
     .newsstand-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-app);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-app);
     }
     .newsstand-item-cover {
-      width: 44px;
-      height: 60px;
-      border-radius: 4px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: var(--bg-sidebar);
-      display: grid;
-      place-items: center;
-      font-size: 1.3rem;
+      width: 44px; height: 60px; border-radius: 4px; object-fit: cover; flex-shrink: 0;
+      background: var(--bg-sidebar); display: grid; place-items: center; font-size: 1.3rem;
     }
     .newsstand-item-info { min-width: 0; flex: 1; }
     .newsstand-item-title { font-weight: 700; font-size: 0.92rem; }
@@ -1205,6 +1151,7 @@
     </div>
 
     <div class="topbar-right">
+      <button id="btnOpenLocalFolderTop" class="btn btn-sm hide-mobile" title="Dedicated Local Folder Sync">📁 Folder</button>
       <button id="btnExportData" class="btn btn-sm hide-mobile" title="Backup Library JSON">Backup</button>
       <button id="btnImportData" class="btn btn-sm hide-mobile" title="Restore Library JSON">Restore</button>
       <input type="file" id="importFileInput" accept=".json" style="display:none;" />
@@ -1214,7 +1161,6 @@
   </header>
 
   <main class="app-body">
-    <!-- ================= LIBRARY VIEW ================= -->
     <section id="libraryView" class="library-view">
       <div class="library-header">
         <div class="library-title-group">
@@ -1225,6 +1171,7 @@
           <button id="btnOpenNewsstand" class="btn btn-primary btn-sm">📰 Newspapers & Books</button>
           <button id="btnImportEpub" class="btn btn-sm">📘 Import EPUB</button>
           <input type="file" id="importEpubInput" accept=".epub,application/epub+zip" style="display:none;" />
+          <button id="btnOpenLocalFolderLib" class="btn btn-sm">📁 Local Folder</button>
           <button id="btnMobileBackup" class="btn btn-sm" style="display:none;">Backup</button>
           <button id="btnMobileRestore" class="btn btn-sm" style="display:none;">Restore</button>
         </div>
@@ -1241,7 +1188,6 @@
       <div id="shelvesContainer" class="shelves-container"></div>
     </section>
 
-    <!-- ================= BOOK WORKSPACE VIEW ================= -->
     <section id="bookView" class="book-view">
       <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
@@ -1313,7 +1259,6 @@
             </div>
           </div>
 
-          <!-- Clean Text / Journal Format Bar -->
           <div class="format-bar" id="formatBar">
             <button class="fmt-btn" data-fmt="camera">📷 Camera</button>
             <button class="fmt-btn" data-fmt="photo">🖼️ Photo</button>
@@ -1332,7 +1277,6 @@
           <input type="file" id="imageUploadInput" accept="image/*" multiple style="display:none;" />
           <input type="file" id="cameraCaptureFallbackInput" accept="image/*" capture="environment" style="display:none;" />
 
-          <!-- Clean Book Sheet Area (for Book Sheet, Journal, and Photo Album) -->
           <div id="bookSheetScroll" class="book-sheet-scroll">
             <div id="bookSheet" class="book-sheet">
               <div class="sheet-running-header">
@@ -1340,7 +1284,6 @@
                 <span id="sheetPageTypeLabel">Book Sheet</span>
               </div>
 
-              <!-- Journal Date, Mood & Daily Prompt -->
               <div id="journalMetaBar" class="journal-meta-bar">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <input type="date" id="journalDateInput" class="journal-date-input" />
@@ -1356,7 +1299,6 @@
 
               <div id="notePhotosStrip" class="note-photos-strip"></div>
 
-              <!-- Text / Journal Editor & Reader -->
               <div id="noteEditorArea" class="editor-area">
                 <div id="editorPane" class="editor-pane">
                   <textarea id="noteTextarea" class="note-textarea" placeholder="Begin writing on this book sheet..."></textarea>
@@ -1366,7 +1308,6 @@
                 </div>
               </div>
 
-              <!-- Photo Album Workspace -->
               <div id="albumContainer" class="album-container">
                 <div class="album-toolbar">
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1384,7 +1325,6 @@
             </div>
           </div>
 
-          <!-- Spreadsheet & Money Budget Editor -->
           <div id="sheetContainer" class="sheet-container">
             <div class="sheet-toolbar">
               <button id="btnToggleBudgetMode" class="btn btn-sm">💰 Money Budget</button>
@@ -1447,6 +1387,44 @@
     </section>
   </main>
 
+  <!-- DEDICATED LOCAL FOLDER MODAL -->
+  <div id="localFolderModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📁 Dedicated Local Folder</h3>
+        <button id="btnCloseLocalFolderModal" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="localFolderStatusBox" class="info-banner"></div>
+
+        <div style="font-size:0.8rem; color:var(--text-muted); background:var(--bg-app); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:var(--font-mono); line-height:1.5;">
+          FolioLibrary/<br/>
+          ├── library-backup.json<br/>
+          └── [Shelf]/[Book]/<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;├── Book.html<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;├── photos/<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;└── [Chapter]/*.md &amp; *.csv
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button id="btnPickLocalFolder" class="btn btn-sm" style="display:none; padding:10px;">📂 Choose / Change Dedicated Folder</button>
+          <button id="btnSyncLocalFolderNow" class="btn btn-primary" style="padding:10px;">💾 Save All Books &amp; Photos to Folder Now</button>
+          <button id="btnDownloadOrganizedZip" class="btn btn-sm" style="padding:9px;">📦 Download Organized Folder (.zip)</button>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; cursor:pointer;">
+          <input type="checkbox" id="chkAutoSyncFolder" />
+          Auto-save changes to my local folder automatically
+        </label>
+
+        <div id="localFolderFeedback" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnDoneLocalFolderModal" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NEWSSTAND & FREE BOOKS DOWNLOADER MODAL -->
   <div id="newsstandModalBackdrop" class="modal-backdrop">
     <div class="modal modal-wide">
@@ -1460,7 +1438,6 @@
           <button class="sidebar-tab" data-news-tab="books">📚 Free Books</button>
         </div>
 
-        <!-- Newspapers Tab -->
         <div id="newsstandNewspapersPane" style="display:flex; flex-direction:column; gap:10px;">
           <div class="info-banner">
             Download today's live edition of any newspaper onto your <strong>Newspapers</strong> bookshelf for offline reading or EPUB3 export.
@@ -1472,7 +1449,6 @@
           <div id="newspapersList" class="newsstand-list"></div>
         </div>
 
-        <!-- Free Books Tab -->
         <div id="newsstandBooksPane" style="display:none; flex-direction:column; gap:10px;">
           <div class="info-banner">
             Search and download <strong>70,000+ free public-domain EPUB books</strong> straight onto your library shelf!
@@ -1687,7 +1663,7 @@
     </div>
   </div>
 
-  <!-- IMAGE LIGHTBOX (With Prev/Next for Albums) -->
+  <!-- IMAGE LIGHTBOX -->
   <div id="lightbox" class="lightbox">
     <button id="btnCloseLightbox" class="lightbox-close">✕</button>
     <button id="btnLightboxPrev" class="lightbox-nav lightbox-prev">‹</button>
@@ -1703,6 +1679,7 @@
       const DB_NAME = 'FolioLibraryDB';
       const DB_STORE = 'kv';
       const DB_KEY = 'library_v2';
+      const FOLDER_HANDLE_KEY = 'local_folder_handle_v1';
       const LEGACY_LS_KEY = 'folio_library_v1';
 
       const COVER_COLORS = [
@@ -1793,6 +1770,7 @@
           theme: 'light',
           activeShelfFilter: 'ALL',
           shelfViewMode: 'covers',
+          autoSyncFolder: false,
           images: {},
           books: [
             {
@@ -1909,7 +1887,9 @@
       let selectedModalColor = COVER_COLORS[0];
       let selectedModalCoverImage = '';
       let saveTimer = null;
+      let autoFolderSyncTimer = null;
       let toastTimer = null;
+      let localFolderHandle = null;
 
       let cameraStream = null;
       let cameraResolve = null;
@@ -1942,18 +1922,22 @@
             state = saved;
             if (!state.images) state.images = {};
             if (!state.shelfViewMode) state.shelfViewMode = 'covers';
-            return;
-          }
-          const legacy = localStorage.getItem(LEGACY_LS_KEY);
-          if (legacy) {
-            const parsed = JSON.parse(legacy);
-            if (parsed && Array.isArray(parsed.books)) {
-              state = { shelfViewMode: 'covers', ...parsed, images: parsed.images || {} };
+          } else {
+            const legacy = localStorage.getItem(LEGACY_LS_KEY);
+            if (legacy) {
+              const parsed = JSON.parse(legacy);
+              if (parsed && Array.isArray(parsed.books)) {
+                state = { shelfViewMode: 'covers', ...parsed, images: parsed.images || {} };
+                await dbSet(DB_KEY, state);
+              }
+            } else {
               await dbSet(DB_KEY, state);
-              return;
             }
           }
-          await dbSet(DB_KEY, state);
+          try {
+            const fh = await dbGet(FOLDER_HANDLE_KEY);
+            if (fh) localFolderHandle = fh;
+          } catch {}
         } catch (err) {
           console.warn('IndexedDB fallback:', err);
         }
@@ -1973,6 +1957,13 @@
             console.error('Save failed:', e);
           }
         }, 180);
+
+        if (state.autoSyncFolder) {
+          clearTimeout(autoFolderSyncTimer);
+          autoFolderSyncTimer = setTimeout(() => {
+            syncAllToLocalFolder(true).catch(() => {});
+          }, 2600);
+        }
       }
 
       function escapeHtml(str = '') {
@@ -1984,8 +1975,10 @@
           .replace(/'/g, '&#39;');
       }
 
-      function escapeXml(str = '') {
-        return escapeHtml(str);
+      function escapeXml(str = '') { return escapeHtml(str); }
+      function safeFileName(str = '', fallback = 'Untitled') {
+        const clean = String(str || '').replace(/[\\/:*?"<>|]+/g, '-').replace(/^\.+|\.+$/g, '').trim();
+        return (clean || fallback).slice(0, 64);
       }
 
       function getBook(id) { return state.books.find(b => b.id === id) || null; }
@@ -2005,7 +1998,6 @@
       }
       function isMobile() { return window.innerWidth <= 768; }
 
-      // ---------------- BINARY / BASE64 / IMAGE HELPERS ----------------
       function uint8ToBase64(u8) {
         let bin = '';
         const chunk = 8192;
@@ -2072,7 +2064,7 @@
         return compressDataUrl(raw, maxDim, quality, outType);
       }
 
-      // ---------------- CAMERA & IMAGE ATTACHMENT ----------------
+      // ---------------- CAMERA & IMAGES ----------------
       function stopWebCamera() {
         if (cameraStream) {
           cameraStream.getTracks().forEach(t => t.stop());
@@ -2111,7 +2103,7 @@
             });
             video.srcObject = cameraStream;
             modal.classList.add('open');
-          } catch (err) {
+          } catch {
             stopWebCamera();
             cameraResolve = null;
             resolve(await pickFileWithCapture());
@@ -2201,7 +2193,7 @@
         }
       }
 
-      // ---------------- PURE-JS EPUB3 ZIP ENGINE (IMPORT & EXPORT) ----------------
+      // ---------------- PURE-JS EPUB3 ZIP ENGINE ----------------
       const CRC_TABLE = (() => {
         const t = new Uint32Array(256);
         for (let n = 0; n < 256; n++) {
@@ -2252,15 +2244,12 @@
           const lv = new DataView(lfh.buffer);
           lv.setUint32(0, 0x04034b50, true);
           lv.setUint16(4, 20, true);
-          lv.setUint16(6, 0x0800, true); // UTF-8
+          lv.setUint16(6, 0x0800, true);
           lv.setUint16(8, packed.method, true);
-          lv.setUint16(10, 0, true);
-          lv.setUint16(12, 0, true);
           lv.setUint32(14, crc, true);
           lv.setUint32(18, packed.data.length, true);
           lv.setUint32(22, rawBytes.length, true);
           lv.setUint16(26, nameBytes.length, true);
-          lv.setUint16(28, 0, true);
           lfh.set(nameBytes, 30);
 
           const cdh = new Uint8Array(46 + nameBytes.length);
@@ -2270,17 +2259,10 @@
           cv.setUint16(6, 20, true);
           cv.setUint16(8, 0x0800, true);
           cv.setUint16(10, packed.method, true);
-          cv.setUint16(12, 0, true);
-          cv.setUint16(14, 0, true);
           cv.setUint32(16, crc, true);
           cv.setUint32(20, packed.data.length, true);
           cv.setUint32(24, rawBytes.length, true);
           cv.setUint16(28, nameBytes.length, true);
-          cv.setUint16(30, 0, true);
-          cv.setUint16(32, 0, true);
-          cv.setUint16(34, 0, true);
-          cv.setUint16(36, 0, true);
-          cv.setUint32(38, 0, true);
           cv.setUint32(42, offset, true);
           cdh.set(nameBytes, 46);
 
@@ -2293,13 +2275,10 @@
         const eocd = new Uint8Array(22);
         const ev = new DataView(eocd.buffer);
         ev.setUint32(0, 0x06054b50, true);
-        ev.setUint16(4, 0, true);
-        ev.setUint16(6, 0, true);
         ev.setUint16(8, entries.length, true);
         ev.setUint16(10, entries.length, true);
         ev.setUint32(12, cdSize, true);
         ev.setUint32(16, offset, true);
-        ev.setUint16(20, 0, true);
 
         return new Blob([...localParts, ...centralParts, eocd], { type: mime });
       }
@@ -2331,16 +2310,12 @@
           const localOffset = dv.getUint32(ptr + 42, true);
           const filename = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
           ptr += 46 + nameLen + extraLen + commentLen;
-
-          if (!filename.endsWith('/')) {
-            map.set(filename, { filename, method, compSize, uncompSize, localOffset });
-          }
+          if (!filename.endsWith('/')) map.set(filename, { filename, method, compSize, uncompSize, localOffset });
         }
 
         const readBytes = async (name) => {
           const info = map.get(name);
-          if (!info) return null;
-          if (dv.getUint32(info.localOffset, true) !== 0x04034b50) return null;
+          if (!info || dv.getUint32(info.localOffset, true) !== 0x04034b50) return null;
           const ln = dv.getUint16(info.localOffset + 26, true);
           const le = dv.getUint16(info.localOffset + 28, true);
           const start = info.localOffset + 30 + ln + le;
@@ -2402,24 +2377,19 @@
         const addedImageMap = new Map();
         let imgCounter = 0;
 
-        const addImageAsset = (imgIdOrDataUrl, isRaw = false) => {
-          const dataUrl = isRaw ? imgIdOrDataUrl : state.images[imgIdOrDataUrl];
+        const addImageAsset = (imgId) => {
+          const dataUrl = state.images[imgId];
           if (!dataUrl || !dataUrl.startsWith('data:image/')) return null;
-          const cacheKey = isRaw ? dataUrl.slice(0, 64) + dataUrl.length : imgIdOrDataUrl;
-          if (addedImageMap.has(cacheKey)) return addedImageMap.get(cacheKey);
+          if (addedImageMap.has(imgId)) return addedImageMap.get(imgId);
           const isPng = dataUrl.startsWith('data:image/png');
-          const ext = isPng ? 'png' : 'jpg';
-          const mime = isPng ? 'image/png' : 'image/jpeg';
           imgCounter++;
-          const href = `images/img_${imgCounter}.${ext}`;
-          const itemId = `img_${imgCounter}`;
+          const href = `images/img_${imgCounter}.${isPng ? 'png' : 'jpg'}`;
           entries.push({ name: `OEBPS/${href}`, data: base64ToUint8(dataUrl), compress: false });
-          manifestItems.push(`<item id="${itemId}" href="${href}" media-type="${mime}"/>`);
-          addedImageMap.set(cacheKey, href);
+          manifestItems.push(`<item id="img_${imgCounter}" href="${href}" media-type="${isPng ? 'image/png' : 'image/jpeg'}"/>`);
+          addedImageMap.set(imgId, href);
           return href;
         };
 
-        // Cover image
         if (book.coverImage && state.images[book.coverImage]) {
           const dataUrl = state.images[book.coverImage];
           const isPng = dataUrl.startsWith('data:image/png');
@@ -2446,7 +2416,6 @@
                 return href ? `<figure><img src="${href}" alt="${escapeXml(it.caption || 'Photo')}"/><figcaption>${escapeXml(it.caption || '')}${it.date ? ` (${escapeXml(it.date)})` : ''}</figcaption></figure>` : '';
               }).join('\n') || '<p>Empty photo album.</p>';
             } else {
-              // Convert markdown + photos with local EPUB image paths
               let md = n.content || '';
               md = md.replace(/!\[([^\]]*)\]\((img:\/\/([^)\s]+))\)/g, (_, alt, _full, id) => {
                 const href = addImageAsset(id);
@@ -2468,9 +2437,7 @@
             spineItems.push(`<itemref idref="${pageId}"/>`);
             chChildren.push(`<li><a href="${pageHref}">${escapeXml(n.title || 'Untitled')}</a></li>`);
           }
-          if (chChildren.length) {
-            tocLinks.push(`<li><span>${escapeXml(ch.title)}</span><ol>${chChildren.join('')}</ol></li>`);
-          }
+          if (chChildren.length) tocLinks.push(`<li><span>${escapeXml(ch.title)}</span><ol>${chChildren.join('')}</ol></li>`);
         }
 
         if (!spineItems.length) {
@@ -2484,24 +2451,27 @@
           tocLinks.push(`<li><a href="page_1.xhtml">${escapeXml(book.title)}</a></li>`);
         }
 
-        const navXhtml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en">\n<head><title>Table of Contents</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body>\n  <nav epub:type="toc" id="toc">\n    <h1>Table of Contents</h1>\n    <ol>${tocLinks.join('\n')}</ol>\n  </nav>\n</body>\n</html>`;
-        entries.push({ name: 'OEBPS/nav.xhtml', data: navXhtml, compress: true });
+        entries.push({
+          name: 'OEBPS/nav.xhtml',
+          compress: true,
+          data: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en">\n<head><title>Table of Contents</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body>\n  <nav epub:type="toc" id="toc">\n    <h1>Table of Contents</h1>\n    <ol>${tocLinks.join('\n')}</ol>\n  </nav>\n</body>\n</html>`
+        });
 
         const modifiedIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-        const opf = `<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="en">\n  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n    <dc:identifier id="pub-id">urn:uuid:${escapeXml(book.id)}</dc:identifier>\n    <dc:title>${escapeXml(book.title)}</dc:title>\n    <dc:language>en</dc:language>\n    <dc:description>${escapeXml(book.subtitle || '')}</dc:description>\n    <meta property="dcterms:modified">${modifiedIso}</meta>\n  </metadata>\n  <manifest>\n    ${manifestItems.join('\n    ')}\n  </manifest>\n  <spine>\n    ${spineItems.join('\n    ')}\n  </spine>\n</package>`;
-        entries.push({ name: 'OEBPS/content.opf', data: opf, compress: true });
+        entries.push({
+          name: 'OEBPS/content.opf',
+          compress: true,
+          data: `<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="en">\n  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n    <dc:identifier id="pub-id">urn:uuid:${escapeXml(book.id)}</dc:identifier>\n    <dc:title>${escapeXml(book.title)}</dc:title>\n    <dc:language>en</dc:language>\n    <dc:description>${escapeXml(book.subtitle || '')}</dc:description>\n    <meta property="dcterms:modified">${modifiedIso}</meta>\n  </metadata>\n  <manifest>\n    ${manifestItems.join('\n    ')}\n  </manifest>\n  <spine>\n    ${spineItems.join('\n    ')}\n  </spine>\n</package>`
+        });
 
         return await packZipBlob(entries, 'application/epub+zip');
       }
 
       function renderMarkdownForEpub(md) {
         let html = renderMarkdown(md, []);
-        // Fix any relative EPUB image paths that resolveImageSrc skipped
         md.split('\n').forEach(line => {
           const m = line.match(/!\[([^\]]*)\]\((images\/[^)\s]+)\)/);
-          if (m) {
-            html += `<figure><img src="${escapeXml(m[2])}" alt="${escapeXml(m[1] || 'Photo')}"/><figcaption>${escapeXml(m[1] || '')}</figcaption></figure>`;
-          }
+          if (m) html += `<figure><img src="${escapeXml(m[2])}" alt="${escapeXml(m[1] || 'Photo')}"/><figcaption>${escapeXml(m[1] || '')}</figcaption></figure>`;
         });
         return html;
       }
@@ -2534,9 +2504,8 @@
           const tag = node.tagName.toLowerCase();
           if (['script', 'style', 'nav'].includes(tag)) return;
           if (/^h[1-6]$/.test(tag)) {
-            const lvl = Math.min(3, Number(tag[1]));
             const txt = walkInline(node).trim();
-            if (txt) blocks.push(`${'#'.repeat(lvl)} ${txt}`);
+            if (txt) blocks.push(`${'#'.repeat(Math.min(3, Number(tag[1])))} ${txt}`);
             return;
           }
           if (tag === 'p') {
@@ -2581,9 +2550,7 @@
           opfPath = cDoc.querySelector('rootfile')?.getAttribute('full-path') || '';
         }
         if (!opfPath) {
-          for (const k of zip.map.keys()) {
-            if (k.toLowerCase().endsWith('.opf')) { opfPath = k; break; }
-          }
+          for (const k of zip.map.keys()) if (k.toLowerCase().endsWith('.opf')) { opfPath = k; break; }
         }
         if (!opfPath) throw new Error('Could not locate OPF package inside EPUB.');
 
@@ -2598,9 +2565,7 @@
         const author = opfDoc.getElementsByTagName('dc:creator')[0]?.textContent?.trim() || fallbackAuthor;
 
         const manifest = new Map();
-        let coverHref = '';
-        let navHref = '';
-        let ncxHref = '';
+        let coverHref = '', navHref = '', ncxHref = '';
 
         Array.from(opfDoc.querySelectorAll('manifest > item')).forEach(item => {
           const id = item.getAttribute('id') || '';
@@ -2620,7 +2585,6 @@
           if (coverId && manifest.has(coverId)) coverHref = manifest.get(coverId).href;
         }
 
-        // Map href -> TOC title from EPUB3 nav.xhtml or EPUB2 toc.ncx
         const tocTitles = new Map();
         if (navHref) {
           const navHtml = await zip.readText(navHref);
@@ -2645,7 +2609,6 @@
           }
         }
 
-        // Save cover image
         let savedCoverId = '';
         if (coverHref) {
           const cBytes = await zip.readBytes(coverHref);
@@ -2661,9 +2624,7 @@
 
         const spineRefs = Array.from(opfDoc.querySelectorAll('spine > itemref')).map(r => r.getAttribute('idref'));
         const spineItems = spineRefs.map(id => manifest.get(id)).filter(Boolean);
-        const pagesList = spineItems.length
-          ? spineItems
-          : Array.from(manifest.values()).filter(m => m.mt.includes('html'));
+        const pagesList = spineItems.length ? spineItems : Array.from(manifest.values()).filter(m => m.mt.includes('html'));
 
         const importedNotes = [];
         const maxChapters = Math.min(pagesList.length, 100);
@@ -2678,7 +2639,6 @@
           const body = doc.body || doc.documentElement;
           const itemDir = item.href.includes('/') ? item.href.slice(0, item.href.lastIndexOf('/')) : '';
 
-          // Extract embedded images in this chapter
           const photos = [];
           const imgs = Array.from(body.querySelectorAll('img, image')).slice(0, 8);
           for (const imgEl of imgs) {
@@ -2701,10 +2661,7 @@
           const md = htmlNodeToMarkdown(body);
           if (!md.trim() && !photos.length) continue;
 
-          const chTitle = tocTitles.get(item.href)
-            || body.querySelector('h1,h2,h3')?.textContent?.trim()
-            || `Section ${importedNotes.length + 1}`;
-
+          const chTitle = tocTitles.get(item.href) || body.querySelector('h1,h2,h3')?.textContent?.trim() || `Section ${importedNotes.length + 1}`;
           importedNotes.push({
             id: uid('note'),
             type: 'note',
@@ -2730,19 +2687,171 @@
           coverImage: savedCoverId,
           createdAt: now,
           updatedAt: now,
-          chapters: [{
-            id: uid('ch'),
-            title: 'Chapters',
-            collapsed: false,
-            notes: importedNotes
-          }]
+          chapters: [{ id: uid('ch'), title: 'Chapters', collapsed: false, notes: importedNotes }]
         };
         state.books.unshift(newBook);
         saveState();
         return newBook;
       }
 
-      // ---------------- NETWORK FETCH FOR NEWSPAPERS & FREE BOOKS ----------------
+      // ---------------- DEDICATED ORGANIZED LOCAL FOLDER ----------------
+      function buildOrganizedFolderEntries() {
+        const files = [];
+        files.push({ path: 'library-backup.json', type: 'text', data: JSON.stringify(state, null, 2) });
+
+        const usedShelves = new Set();
+        state.books.forEach(book => {
+          const shelfDir = safeFileName(book.shelf || 'General', 'General');
+          const bookDir = safeFileName(book.title, 'Untitled-Book');
+          const baseBookPath = `${shelfDir}/${bookDir}`;
+
+          files.push({ path: `${baseBookPath}/Book.html`, type: 'text', data: buildBookStandaloneHtml(book) });
+
+          if (book.coverImage && state.images[book.coverImage]) {
+            const url = state.images[book.coverImage];
+            const ext = url.startsWith('data:image/png') ? 'png' : 'jpg';
+            files.push({ path: `${baseBookPath}/cover.${ext}`, type: 'binary', data: base64ToUint8(url), base64: url.replace(/^data:[^;]+;base64,/, '') });
+          }
+
+          (book.chapters || []).forEach((ch, chIdx) => {
+            const chDir = `${String(chIdx + 1).padStart(2, '0')} - ${safeFileName(ch.title, 'Chapter')}`;
+            const baseChPath = `${baseBookPath}/${chDir}`;
+
+            (ch.notes || []).forEach((n, nIdx) => {
+              const itemPrefix = `${String(nIdx + 1).padStart(2, '0')} - ${safeFileName(n.title, 'Page')}`;
+              if (n.type === 'sheet') {
+                const rows = n.sheet?.rows || [];
+                const csv = rows.map((row, r) => row.map((_, c) => `"${String(evalSheetCell(rows, r, c)).replace(/"/g, '""')}"`).join(',')).join('\n');
+                files.push({ path: `${baseChPath}/${itemPrefix}.csv`, type: 'text', data: csv });
+              } else if (n.type === 'album') {
+                const items = n.album?.items || [];
+                const txt = items.map((it, i) => `${i + 1}. ${it.caption || 'Photo'} (${it.date || ''})`).join('\n');
+                files.push({ path: `${baseChPath}/${itemPrefix}.txt`, type: 'text', data: txt || 'Empty Photo Album' });
+                items.forEach((it, i) => {
+                  const url = state.images[it.id];
+                  if (url) {
+                    const ext = url.startsWith('data:image/png') ? 'png' : 'jpg';
+                    files.push({ path: `${baseBookPath}/photos/${safeFileName(n.title)}_${i + 1}.${ext}`, type: 'binary', data: base64ToUint8(url), base64: url.replace(/^data:[^;]+;base64,/, '') });
+                  }
+                });
+              } else {
+                let md = `# ${n.title || 'Untitled'}\n`;
+                if (n.type === 'journal' && n.journal) md += `*${n.journal.date || ''} ${n.journal.mood || ''}*\n\n`;
+                md += `\n${n.content || ''}\n`;
+                files.push({ path: `${baseChPath}/${itemPrefix}.md`, type: 'text', data: md });
+                (n.photos || []).forEach((p, i) => {
+                  const url = state.images[p.id];
+                  if (url) {
+                    const ext = url.startsWith('data:image/png') ? 'png' : 'jpg';
+                    files.push({ path: `${baseBookPath}/photos/${safeFileName(n.title)}_${i + 1}.${ext}`, type: 'binary', data: base64ToUint8(url), base64: url.replace(/^data:[^;]+;base64,/, '') });
+                  }
+                });
+              }
+            });
+          });
+          usedShelves.add(shelfDir);
+        });
+        return files;
+      }
+
+      async function writeToDirHandle(rootHandle, relPath, data) {
+        const parts = relPath.split('/').filter(Boolean);
+        const fileName = parts.pop();
+        let dir = rootHandle;
+        for (const p of parts) {
+          dir = await dir.getDirectoryHandle(p, { create: true });
+        }
+        const fh = await dir.getFileHandle(fileName, { create: true });
+        const w = await fh.createWritable();
+        await w.write(data);
+        await w.close();
+      }
+
+      async function syncAllToLocalFolder(silent = false) {
+        const fb = document.getElementById('localFolderFeedback');
+        const cap = window.Capacitor;
+        const files = buildOrganizedFolderEntries();
+
+        // 1. Android APK native Documents/FolioLibrary folder
+        if (cap?.isNativePlatform?.() && cap?.Plugins?.Filesystem) {
+          try {
+            if (!silent && cap.Plugins.Filesystem.requestPermissions) {
+              await cap.Plugins.Filesystem.requestPermissions();
+            }
+            for (const f of files) {
+              await cap.Plugins.Filesystem.writeFile({
+                path: `FolioLibrary/${f.path}`,
+                data: f.type === 'text' ? f.data : f.base64,
+                directory: 'DOCUMENTS',
+                ...(f.type === 'text' ? { encoding: 'utf8' } : {}),
+                recursive: true
+              });
+            }
+            const msg = `Saved ${files.length} organized files to Documents/FolioLibrary/`;
+            if (fb) fb.textContent = msg;
+            if (!silent) showToast(msg);
+            return true;
+          } catch (err) {
+            if (!silent && fb) fb.textContent = `Could not write to Documents: ${err.message || err}`;
+            return false;
+          }
+        }
+
+        // 2. Chromebook / Desktop Chrome File System Access API
+        if (window.showDirectoryPicker) {
+          if (!localFolderHandle) {
+            if (silent) return false;
+            localFolderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            await dbSet(FOLDER_HANDLE_KEY, localFolderHandle);
+          }
+          let perm = await localFolderHandle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            if (silent) return false;
+            perm = await localFolderHandle.requestPermission({ mode: 'readwrite' });
+          }
+          if (perm !== 'granted') throw new Error('Folder permission denied.');
+
+          for (const f of files) {
+            await writeToDirHandle(localFolderHandle, f.path, f.data);
+          }
+          const msg = `Saved ${files.length} organized files into "${localFolderHandle.name}/"!`;
+          if (fb) fb.textContent = msg;
+          if (!silent) showToast(msg);
+          return true;
+        }
+
+        if (!silent) {
+          if (fb) fb.textContent = 'Direct folder access is not supported in this browser—use "Download Organized Folder (.zip)" below!';
+        }
+        return false;
+      }
+
+      function openLocalFolderModal() {
+        const cap = window.Capacitor;
+        const isNative = Boolean(cap?.isNativePlatform?.() && cap?.Plugins?.Filesystem);
+        const hasPicker = Boolean(window.showDirectoryPicker);
+        const statusBox = document.getElementById('localFolderStatusBox');
+        const pickBtn = document.getElementById('btnPickLocalFolder');
+
+        document.getElementById('localFolderFeedback').textContent = '';
+        document.getElementById('chkAutoSyncFolder').checked = Boolean(state.autoSyncFolder);
+
+        if (isNative) {
+          pickBtn.style.display = 'none';
+          statusBox.innerHTML = `<strong>Android Storage Ready:</strong> Files save directly to <strong>Documents/FolioLibrary/</strong> (visible in your phone's Files app).`;
+        } else if (hasPicker) {
+          pickBtn.style.display = 'inline-flex';
+          statusBox.innerHTML = localFolderHandle
+            ? `<strong>Connected Folder:</strong> <code>${escapeHtml(localFolderHandle.name)}</code>`
+            : `Pick a dedicated folder on your Chromebook (e.g. <strong>Downloads/FolioLibrary</strong>) to keep all books, notes, budgets &amp; photos organized locally.`;
+        } else {
+          pickBtn.style.display = 'none';
+          statusBox.innerHTML = `Your browser can download a complete organized <strong>FolioLibrary.zip</strong> folder archive below.`;
+        }
+        document.getElementById('localFolderModalBackdrop').classList.add('open');
+      }
+
+      // ---------------- NEWSSTAND & FREE BOOKS ----------------
       async function nativeOrWebGetText(url) {
         const cap = window.Capacitor;
         if (cap?.isNativePlatform?.() && cap?.Plugins?.CapacitorHttp) {
@@ -2763,7 +2872,6 @@
           if (typeof res.data === 'string') return base64ToUint8(res.data).buffer;
           return res.data;
         }
-        // Web browser fallback with CORS proxy chain
         const attempts = [
           url,
           `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
@@ -2775,7 +2883,7 @@
             if (r.ok) return await r.arrayBuffer();
           } catch {}
         }
-        throw new Error('Could not download EPUB due to browser CORS. Use the Android APK or download the .epub and click Import EPUB.');
+        throw new Error('Could not download EPUB due to browser CORS. Use the Android APK, or save the .epub and tap Import EPUB.');
       }
 
       async function fetchNewspaperRss(rssUrl, paperName, coverColor = '#2c3e50') {
@@ -2793,11 +2901,9 @@
             const rawDesc = it.querySelector('description, summary, content')?.textContent || '';
             const tmp = document.createElement('div');
             tmp.innerHTML = rawDesc;
-            const summary = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
-            return { title, link, pub, summary };
+            return { title, link, pub, summary: (tmp.textContent || '').replace(/\s+/g, ' ').trim() };
           });
         } else {
-          // Use rss2json in browser Chrome
           const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
           const txt = await nativeOrWebGetText(apiUrl);
           const json = JSON.parse(txt);
@@ -2805,12 +2911,7 @@
           articles = json.items.slice(0, 18).map(it => {
             const tmp = document.createElement('div');
             tmp.innerHTML = it.description || it.content || '';
-            return {
-              title: it.title || 'Headline',
-              link: it.link || '',
-              pub: it.pubDate || '',
-              summary: (tmp.textContent || '').replace(/\s+/g, ' ').trim()
-            };
+            return { title: it.title || 'Headline', link: it.link || '', pub: it.pubDate || '', summary: (tmp.textContent || '').replace(/\s+/g, ' ').trim() };
           });
         }
 
@@ -2839,1399 +2940,62 @@
           coverImage: '',
           createdAt: now,
           updatedAt: now,
-          chapters: [{
-            id: uid('ch'),
-            title: "Today's Headlines",
-            collapsed: false,
-            notes
-          }]
+          chapters: [{ id: uid('ch'), title: "Today's Headlines", collapsed: false, notes }]
         };
         state.books.unshift(book);
         saveState();
         return book;
       }
 
-      // ---------------- SMART CHART DETECTOR & ORGANIZER ----------------
-      function enhanceDocumentImage(dataUrl) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Could not process scan'));
-          img.onload = () => {
-            const maxDim = 1600;
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
-              else { width = Math.round((width * maxDim) / height); height = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const imgData = ctx.getImageData(0, 0, width, height);
-            const d = imgData.data;
-            const contrast = 1.75;
-            for (let i = 0; i < d.length; i += 4) {
-              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              let adj = (gray - 128) * contrast + 142;
-              adj = Math.max(0, Math.min(255, adj));
-              d[i] = d[i + 1] = d[i + 2] = adj;
-            }
-            ctx.putImageData(imgData, 0, 0);
-            resolve(canvas.toDataURL('image/jpeg', 0.88));
-          };
-          img.src = dataUrl;
-        });
-      }
-
-      async function detectChartsInDocument(originalUrl, ocrData) {
-        const img = await loadImageEl(originalUrl);
-        const origW = img.naturalWidth || img.width;
-        const origH = img.naturalHeight || img.height;
-        if (!origW || !origH) return { charts: [], chartBoxes: [] };
-
-        const aW = 320;
-        const aH = Math.max(120, Math.round((aW * origH) / origW));
-        const aCanvas = document.createElement('canvas');
-        aCanvas.width = aW;
-        aCanvas.height = aH;
-        const aCtx = aCanvas.getContext('2d');
-        aCtx.drawImage(img, 0, 0, aW, aH);
-        const pixels = aCtx.getImageData(0, 0, aW, aH).data;
-
-        const cellSize = 16;
-        const cols = Math.ceil(aW / cellSize);
-        const rows = Math.ceil(aH / cellSize);
-        const proseGrid = Array.from({ length: rows }, () => Array(cols).fill(false));
-        const colorGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
-        const inkGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
-
-        const scaleX = aW / origW;
-        const scaleY = aH / origH;
-        (ocrData?.lines || []).forEach(line => {
-          const txt = (line.text || '').trim();
-          const words = txt.split(/\s+/).filter(w => /[A-Za-z]{2,}/.test(w));
-          if ((line.confidence || 0) >= 52 && words.length >= 2 && line.bbox) {
-            const x0 = Math.max(0, Math.floor((line.bbox.x0 * scaleX) / cellSize));
-            const x1 = Math.min(cols - 1, Math.floor((line.bbox.x1 * scaleX) / cellSize));
-            const y0 = Math.max(0, Math.floor((line.bbox.y0 * scaleY) / cellSize));
-            const y1 = Math.min(rows - 1, Math.floor((line.bbox.y1 * scaleY) / cellSize));
-            for (let gy = y0; gy <= y1; gy++) {
-              for (let gx = x0; gx <= x1; gx++) proseGrid[gy][gx] = true;
-            }
-          }
-        });
-
-        for (let gy = 0; gy < rows; gy++) {
-          for (let gx = 0; gx < cols; gx++) {
-            let total = 0, colored = 0, inked = 0;
-            const pyStart = gy * cellSize, pyEnd = Math.min(aH, (gy + 1) * cellSize);
-            const pxStart = gx * cellSize, pxEnd = Math.min(aW, (gx + 1) * cellSize);
-            for (let py = pyStart; py < pyEnd; py++) {
-              for (let px = pxStart; px < pxEnd; px++) {
-                const idx = (py * aW + px) * 4;
-                const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
-                const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                if (maxC - minC > 26 && lum < 235) colored++;
-                if (lum < 210) inked++;
-                total++;
-              }
-            }
-            colorGrid[gy][gx] = total ? colored / total : 0;
-            inkGrid[gy][gx] = total ? inked / total : 0;
-          }
-        }
-
-        const cand = Array.from({ length: rows }, (_, gy) =>
-          Array.from({ length: cols }, (_, gx) => {
-            return colorGrid[gy][gx] > 0.045 || (!proseGrid[gy][gx] && inkGrid[gy][gx] > 0.055 && inkGrid[gy][gx] < 0.88);
-          })
-        );
-
-        const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
-        const chartBoxes = [];
-
-        for (let sy = 0; sy < rows; sy++) {
-          for (let sx = 0; sx < cols; sx++) {
-            if (!cand[sy][sx] || visited[sy][sx]) continue;
-            const queue = [[sx, sy]];
-            visited[sy][sx] = true;
-            let minX = sx, maxX = sx, minY = sy, maxY = sy;
-            let cellCount = 0, colorSum = 0, nonProseCount = 0;
-
-            while (queue.length) {
-              const [cx, cy] = queue.shift();
-              cellCount++;
-              colorSum += colorGrid[cy][cx];
-              if (!proseGrid[cy][cx]) nonProseCount++;
-              if (cx < minX) minX = cx;
-              if (cx > maxX) maxX = cx;
-              if (cy < minY) minY = cy;
-              if (cy > maxY) maxY = cy;
-
-              for (let dy = -1; dy <= 1; dy++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                  const nx = cx + dx, ny = cy + dy;
-                  if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx] && cand[ny][nx]) {
-                    visited[ny][nx] = true;
-                    queue.push([nx, ny]);
-                  }
-                }
-              }
-            }
-
-            const spanW = maxX - minX + 1;
-            const spanH = maxY - minY + 1;
-            const avgColor = colorSum / cellCount;
-            const nonProseRatio = nonProseCount / cellCount;
-
-            if (spanW >= 3 && spanH >= 3 && cellCount >= 8 && (avgColor > 0.025 || nonProseRatio > 0.65)) {
-              const padX = Math.round(origW * 0.03);
-              const padY = Math.round(origH * 0.03);
-              const bx0 = Math.max(0, Math.round((minX * cellSize) / scaleX) - padX);
-              const by0 = Math.max(0, Math.round((minY * cellSize) / scaleY) - padY);
-              const bx1 = Math.min(origW, Math.round(((maxX + 1) * cellSize) / scaleX) + padX);
-              const by1 = Math.min(origH, Math.round(((maxY + 1) * cellSize) / scaleY) + padY);
-              const areaRatio = ((bx1 - bx0) * (by1 - by0)) / (origW * origH);
-              if (areaRatio < 0.88 || avgColor > 0.08) chartBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
-            }
-          }
-        }
-
-        const charts = [];
-        for (let i = 0; i < chartBoxes.length; i++) {
-          const b = chartBoxes[i];
-          const cw = b.x1 - b.x0;
-          const ch = b.y1 - b.y0;
-          const cCanvas = document.createElement('canvas');
-          cCanvas.width = cw;
-          cCanvas.height = ch;
-          cCanvas.getContext('2d').drawImage(img, b.x0, b.y0, cw, ch, 0, 0, cw, ch);
-          const url = await compressDataUrl(cCanvas.toDataURL('image/jpeg', 0.9), 1100, 0.86);
-          charts.push({ dataUrl: url, caption: `Chart / Graph ${i + 1}` });
-        }
-
-        return { charts, chartBoxes };
-      }
-
-      function organizeLinesToMarkdown(lineObjs) {
-        if (!lineObjs.length) return '';
-
-        const heights = lineObjs.map(l => l.h || 0).filter(h => h > 0).sort((a, b) => a - b);
-        const medianH = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
-
-        const out = [];
-        let paragraphBuf = [];
-        let listCounter = 0;
-        let inKeyValues = false;
-        let titleUsed = false;
-
-        const flushParagraph = () => {
-          if (paragraphBuf.length) { out.push(paragraphBuf.join(' ')); paragraphBuf = []; }
-        };
-
-        for (let i = 0; i < lineObjs.length; i++) {
-          let line = (lineObjs[i].text || '').replace(/[|~]{2,}/g, ' ').replace(/\s+/g, ' ').trim();
-          if (!line || (/^[^A-Za-z0-9]$/.test(line))) {
-            flushParagraph(); listCounter = 0; inKeyValues = false; continue;
-          }
-
-          const cbMatch = line.match(/^(\[\s?\]|\[[xX]\]|☐|☑)\s+(.*)$/);
-          if (cbMatch) {
-            flushParagraph(); listCounter = 0; inKeyValues = false;
-            out.push(`- [${/x|☑/i.test(cbMatch[1]) ? 'x' : ' '}] ${cbMatch[2].trim()}`);
-            continue;
-          }
-
-          const listMatch = line.match(/^([•·‣◦\-\*]|\d+[\.\)])\s+(.+)$/);
-          if (listMatch) {
-            flushParagraph(); inKeyValues = false; listCounter++;
-            out.push(`${listCounter}. ${listMatch[2].trim()}`);
-            continue;
-          }
-
-          const kvMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\/&\-]{1,26}):\s+(.+)$/);
-          if (kvMatch && !/^https?$/i.test(kvMatch[1])) {
-            flushParagraph(); listCounter = 0;
-            if (!inKeyValues && out.length && !out[out.length - 1].startsWith('#')) out.push('');
-            inKeyValues = true;
-            out.push(`**${kvMatch[1].trim()}:** ${kvMatch[2].trim()}`);
-            continue;
-          }
-
-          const h = lineObjs[i].h || 0;
-          const isAllCaps = line.length >= 4 && line.length <= 60 && /[A-Z]/.test(line) && line === line.toUpperCase() && !/\d{3,}/.test(line);
-          const isLargerFont = medianH > 0 && h > medianH * 1.28 && line.length <= 70;
-          const isFirstShortLine = !titleUsed && i === 0 && line.length <= 58 && !/[.!?]$/.test(line);
-
-          if (isLargerFont || isAllCaps || isFirstShortLine || /^#{1,3}\s+/.test(line)) {
-            flushParagraph(); listCounter = 0; inKeyValues = false;
-            const cleanTitle = line.replace(/^#{1,3}\s+/, '');
-            if (!titleUsed) { out.push(`# ${cleanTitle}`); titleUsed = true; }
-            else out.push(`\n## ${cleanTitle}`);
-            continue;
-          }
-
-          listCounter = 0; inKeyValues = false;
-          if (paragraphBuf.length) {
-            const prev = paragraphBuf[paragraphBuf.length - 1];
-            if (/[.!?]$/.test(prev) && /^[A-Z]/.test(line) && prev.length < 48) flushParagraph();
-          }
-          paragraphBuf.push(line);
-          if (/[.!?]$/.test(line) && line.length < 46) flushParagraph();
-        }
-
-        flushParagraph();
-        return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-      }
-
-      function organizePlainText(rawText) {
-        return organizeLinesToMarkdown((rawText || '').split(/\r?\n/).map(t => ({ text: t, h: 0 })));
-      }
-
-      function organizeTesseractResult(ocrData, chartBoxes = []) {
-        const ocrLines = ocrData?.lines || [];
-        if (!ocrLines.length) return organizePlainText(ocrData?.text || '');
-        const filtered = ocrLines.filter(line => {
-          const txt = (line.text || '').trim();
-          if (!txt) return false;
-          if ((line.confidence || 0) < 30 && txt.length < 4) return false;
-          if (chartBoxes.length && line.bbox) {
-            const cx = (line.bbox.x0 + line.bbox.x1) / 2;
-            const cy = (line.bbox.y0 + line.bbox.y1) / 2;
-            if (chartBoxes.some(b => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1)) {
-              if (txt.split(/\s+/).filter(w => /^[A-Za-z]{3,}$/.test(w)).length < 3) return false;
-            }
-          }
-          return true;
-        });
-        return organizeLinesToMarkdown(filtered.map(l => ({ text: l.text || '', h: l.bbox ? Math.max(0, l.bbox.y1 - l.bbox.y0) : 0 })));
-      }
-
-      function renderScanChartsStrip() {
-        const wrap = document.getElementById('scanChartsWrap');
-        const strip = document.getElementById('scanChartsStrip');
-        if (!scanKeptCharts.length) { wrap.classList.remove('has-charts'); strip.innerHTML = ''; return; }
-        strip.innerHTML = scanKeptCharts.map((ch, idx) => `
-          <div class="photo-card-mini" style="width:110px; height:84px;">
-            <img src="${escapeHtml(ch.dataUrl)}" alt="${escapeHtml(ch.caption)}" data-zoom-img="true" />
-            <button class="photo-card-del" data-remove-scan-chart="${idx}" title="Remove chart">✕</button>
+      function renderNewsstandModal() {
+        document.getElementById('newspapersList').innerHTML = NEWSPAPER_SOURCES.map((np, i) => `
+          <div class="newsstand-item">
+            <div class="newsstand-item-cover" style="background:${np.color}; color:#fff;">📰</div>
+            <div class="newsstand-item-info">
+              <div class="newsstand-item-title">${escapeHtml(np.name)}</div>
+              <div class="newsstand-item-sub">${escapeHtml(np.desc)}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" data-dl-paper="${i}">Download</button>
           </div>
         `).join('');
-        wrap.classList.add('has-charts');
+
+        renderCatalogBooks(FEATURED_FREE_BOOKS);
       }
 
-      function setCropMode(active) {
-        isCroppingChart = active;
-        const stage = document.getElementById('scanImageStage');
-        const btn = document.getElementById('btnToggleCropChart');
-        const previewImg = document.getElementById('scanPreviewImg');
-        stage.classList.toggle('cropping', active);
-        btn.classList.toggle('btn-primary', active);
-        btn.textContent = active ? 'Drag on Image...' : '✂️ Crop Chart / Graph';
-        document.getElementById('scanCropBox').style.display = 'none';
-        if (scanOriginalDataUrl) {
-          previewImg.src = (active || !document.getElementById('chkEnhanceScan').checked)
-            ? scanOriginalDataUrl
-            : scanEnhancedDataUrl;
-        }
-      }
-
-      function loadTesseract() {
-        if (window.Tesseract) return Promise.resolve(window.Tesseract);
-        return new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.onload = () => resolve(window.Tesseract);
-          s.onerror = () => reject(new Error('Internet connection needed once to load OCR scanner engine.'));
-          document.head.appendChild(s);
-        });
-      }
-
-      async function processScannedDocument(rawDataUrl) {
-        if (!rawDataUrl) return;
-        const statusEl = document.getElementById('scanStatusText');
-        const pBar = document.getElementById('scanProgressBar');
-        const pFill = document.getElementById('scanProgressFill');
-        const previewWrap = document.getElementById('scanPreviewWrap');
-        const previewImg = document.getElementById('scanPreviewImg');
-        const enhanceChecked = document.getElementById('chkEnhanceScan').checked;
-
-        setCropMode(false);
-        scanKeptCharts = [];
-        renderScanChartsStrip();
-
-        statusEl.textContent = 'Enhancing document scan...';
-        pBar.style.display = 'block';
-        pFill.style.width = '10%';
-
-        try {
-          scanOriginalDataUrl = await compressDataUrl(rawDataUrl, 1600, 0.86);
-          scanEnhancedDataUrl = await enhanceDocumentImage(scanOriginalDataUrl);
-          const activeScanUrl = enhanceChecked ? scanEnhancedDataUrl : scanOriginalDataUrl;
-          previewImg.src = activeScanUrl;
-          previewWrap.classList.add('active');
-
-          statusEl.textContent = 'Loading OCR text scanner...';
-          const Tesseract = await loadTesseract();
-
-          const res = await Tesseract.recognize(activeScanUrl, 'eng', {
-            logger: m => {
-              if (m.status === 'recognizing text') {
-                const pct = Math.max(15, Math.round((m.progress || 0) * 85));
-                pFill.style.width = `${pct}%`;
-                statusEl.textContent = `Reading & organizing text... ${pct}%`;
-              } else if (m.status) {
-                statusEl.textContent = `${m.status}...`;
-              }
-            }
-          });
-
-          statusEl.textContent = 'Detecting graphs & charts...';
-          pFill.style.width = '92%';
-          const { charts, chartBoxes } = await detectChartsInDocument(scanOriginalDataUrl, res?.data);
-          scanKeptCharts = charts;
-          renderScanChartsStrip();
-
-          const organized = organizeTesseractResult(res?.data, chartBoxes);
-          document.getElementById('scanExtractedText').value = organized;
-          pFill.style.width = '100%';
-
-          if (charts.length && organized) statusEl.textContent = `Organized text + kept ${charts.length} detected graph/chart!`;
-          else if (charts.length) statusEl.textContent = `Kept ${charts.length} graph/chart from the document!`;
-          else if (organized) statusEl.textContent = 'Document text organized! Use "✂️ Crop Chart" if you want to keep any diagram.';
-          else {
-            scanKeptCharts = [{ dataUrl: scanOriginalDataUrl, caption: 'Scanned Chart / Document' }];
-            renderScanChartsStrip();
-            statusEl.textContent = 'Kept the visual chart/document image (no text found).';
-          }
-        } catch (err) {
-          scanKeptCharts = [{ dataUrl: scanOriginalDataUrl || rawDataUrl, caption: 'Scanned Document' }];
-          renderScanChartsStrip();
-          statusEl.textContent = err?.message || 'OCR unavailable offline — kept full scan image!';
-        }
-      }
-
-      // ---------------- SPREADSHEET & MONEY BUDGET ENGINE ----------------
-      function colIndexToLetter(idx) {
-        let s = '', n = idx;
-        while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
-        return s;
-      }
-
-      function parseCellRef(refStr) {
-        const m = refStr.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
-        if (!m) return null;
-        let col = 0;
-        for (let i = 0; i < m[1].length; i++) col = col * 26 + (m[1].charCodeAt(i) - 64);
-        return { col: col - 1, row: parseInt(m[2], 10) - 1 };
-      }
-
-      function parseMoney(val) {
-        const n = parseFloat(String(val ?? '').replace(/[^0-9.\-]/g, ''));
-        return isNaN(n) ? 0 : n;
-      }
-
-      function formatMoney(num, currency = '$') {
-        const sign = num < 0 ? '-' : '';
-        return `${sign}${currency}${Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      }
-
-      function safeMathEval(expr) {
-        let pos = 0;
-        const clean = expr.replace(/\s+/g, '');
-        if (!/^[0-9+\-*/().eE]+$/.test(clean)) return NaN;
-        function parseExpr() {
-          let val = parseTerm();
-          while (pos < clean.length && (clean[pos] === '+' || clean[pos] === '-')) {
-            const op = clean[pos++], right = parseTerm();
-            val = op === '+' ? val + right : val - right;
-          }
-          return val;
-        }
-        function parseTerm() {
-          let val = parseFactor();
-          while (pos < clean.length && (clean[pos] === '*' || clean[pos] === '/')) {
-            const op = clean[pos++], right = parseFactor();
-            val = op === '*' ? val * right : (right === 0 ? NaN : val / right);
-          }
-          return val;
-        }
-        function parseFactor() {
-          if (clean[pos] === '+') { pos++; return parseFactor(); }
-          if (clean[pos] === '-') { pos++; return -parseFactor(); }
-          if (clean[pos] === '(') { pos++; const val = parseExpr(); if (clean[pos] === ')') pos++; return val; }
-          const start = pos;
-          while (pos < clean.length && /[0-9.]/.test(clean[pos])) pos++;
-          return start === pos ? NaN : parseFloat(clean.slice(start, pos));
-        }
-        const out = parseExpr();
-        return pos === clean.length ? out : NaN;
-      }
-
-      function evalSheetCell(rows, r, c, visited = new Set()) {
-        const raw = (rows[r]?.[c] ?? '').toString();
-        if (!raw.startsWith('=')) return raw;
-        const key = `${r},${c}`;
-        if (visited.has(key)) return '#REF!';
-        visited.add(key);
-
-        const formula = raw.slice(1).trim();
-        const getRangeNums = (argStr) => {
-          const nums = [];
-          argStr.split(',').forEach(part => {
-            const p = part.trim();
-            if (p.includes(':')) {
-              const [a, b] = p.split(':').map(parseCellRef);
-              if (a && b) {
-                const r1 = Math.min(a.row, b.row), r2 = Math.max(a.row, b.row);
-                const c1 = Math.min(a.col, b.col), c2 = Math.max(a.col, b.col);
-                for (let rr = r1; rr <= r2; rr++) {
-                  for (let cc = c1; cc <= c2; cc++) {
-                    const v = parseFloat(String(evalSheetCell(rows, rr, cc, new Set(visited))).replace(/[^0-9.\-]/g, ''));
-                    if (!isNaN(v)) nums.push(v);
-                  }
-                }
-              }
-            } else {
-              const cell = parseCellRef(p);
-              if (cell) {
-                const v = parseFloat(String(evalSheetCell(rows, cell.row, cell.col, new Set(visited))).replace(/[^0-9.\-]/g, ''));
-                if (!isNaN(v)) nums.push(v);
-              } else {
-                const v = parseFloat(p);
-                if (!isNaN(v)) nums.push(v);
-              }
-            }
-          });
-          return nums;
-        };
-
-        const fnMatch = formula.match(/^(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\(([^)]+)\)$/i);
-        if (fnMatch) {
-          const fn = fnMatch[1].toUpperCase();
-          const nums = getRangeNums(fnMatch[2]);
-          if (fn === 'COUNT') return String(nums.length);
-          if (!nums.length) return '0';
-          let res = 0;
-          if (fn === 'SUM') res = nums.reduce((a, b) => a + b, 0);
-          else if (fn === 'AVG' || fn === 'AVERAGE') res = nums.reduce((a, b) => a + b, 0) / nums.length;
-          else if (fn === 'MIN') res = Math.min(...nums);
-          else if (fn === 'MAX') res = Math.max(...nums);
-          return Number.isInteger(res) ? String(res) : res.toFixed(2).replace(/\.?0+$/, '');
-        }
-
-        const expanded = formula.replace(/\b([A-Za-z]+\d+)\b/g, (tok) => {
-          const cell = parseCellRef(tok);
-          if (!cell) return '0';
-          const v = parseFloat(String(evalSheetCell(rows, cell.row, cell.col, new Set(visited))).replace(/[^0-9.\-]/g, ''));
-          return isNaN(v) ? '0' : String(v);
-        });
-        const result = safeMathEval(expanded);
-        if (isNaN(result) || !isFinite(result)) return '#ERR';
-        return Number.isInteger(result) ? String(result) : result.toFixed(2).replace(/\.?0+$/, '');
-      }
-
-      function computeBudgetSummary(sheet) {
-        const rows = sheet?.rows || [];
-        if (rows.length < 2) return { incomePlanned: 0, incomeActual: 0, expensePlanned: 0, expenseActual: 0, remaining: 0, pct: 0 };
-        const headers = rows[0].map(h => String(h || '').toLowerCase());
-        let colType = headers.findIndex(h => h.includes('type'));
-        let colPlanned = headers.findIndex(h => /plan|budget/.test(h));
-        let colActual = headers.findIndex(h => /actual|spent|amount/.test(h));
-        if (colType === -1) colType = 1;
-        if (colPlanned === -1) colPlanned = Math.min(2, rows[0].length - 1);
-        if (colActual === -1) colActual = Math.min(3, rows[0].length - 1);
-
-        let incomePlanned = 0, incomeActual = 0, expensePlanned = 0, expenseActual = 0;
-        for (let r = 1; r < rows.length; r++) {
-          const cat = String(rows[r][0] || '').trim().toLowerCase();
-          if (cat === 'total' || cat === 'grand total') continue;
-          const typeVal = String(rows[r][colType] || '').trim().toLowerCase();
-          const planned = parseMoney(evalSheetCell(rows, r, colPlanned));
-          const actual = parseMoney(evalSheetCell(rows, r, colActual));
-          if (typeVal.includes('income')) { incomePlanned += planned; incomeActual += actual; }
-          else { expensePlanned += planned; expenseActual += actual; }
-        }
-        const baseIncome = incomeActual > 0 ? incomeActual : incomePlanned;
-        const remaining = baseIncome - expenseActual;
-        const pct = baseIncome > 0 ? Math.round((expenseActual / baseIncome) * 100) : (expensePlanned > 0 ? Math.round((expenseActual / expensePlanned) * 100) : 0);
-        return { incomePlanned, incomeActual, expensePlanned, expenseActual, remaining, pct };
-      }
-
-      function updateBudgetSummaryUI(sheet) {
-        const bar = document.getElementById('budgetSummaryBar');
-        const btnToggle = document.getElementById('btnToggleBudgetMode');
-        const btnInc = document.getElementById('btnBudgetAddIncome');
-        const btnExp = document.getElementById('btnBudgetAddExpense');
-        const curSel = document.getElementById('budgetCurrencySelect');
-        const isBudget = Boolean(sheet?.isBudget);
-
-        bar.classList.toggle('active', isBudget);
-        btnToggle.classList.toggle('btn-primary', isBudget);
-        btnInc.style.display = isBudget ? 'inline-flex' : 'none';
-        btnExp.style.display = isBudget ? 'inline-flex' : 'none';
-        curSel.style.display = isBudget ? 'inline-flex' : 'none';
-        if (!isBudget) return;
-
-        const cur = sheet.currency || '$';
-        curSel.value = cur;
-        const s = computeBudgetSummary(sheet);
-        const incomeShown = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
-        document.getElementById('budgetValIncome').textContent = formatMoney(incomeShown, cur);
-        document.getElementById('budgetValPlanned').textContent = formatMoney(s.expensePlanned, cur);
-        document.getElementById('budgetValSpent').textContent = formatMoney(s.expenseActual, cur);
-
-        const remEl = document.getElementById('budgetValRemaining');
-        remEl.textContent = formatMoney(s.remaining, cur);
-        remEl.classList.toggle('pos', s.remaining >= 0);
-        remEl.classList.toggle('neg', s.remaining < 0);
-
-        const fill = document.getElementById('budgetProgressFill');
-        fill.style.width = `${Math.max(0, Math.min(100, s.pct))}%`;
-        fill.style.background = s.remaining < 0 || s.pct >= 100 ? 'var(--danger)' : (s.pct >= 75 ? 'var(--warn)' : 'var(--success)');
-        document.getElementById('budgetProgressLabel').textContent = incomeShown > 0 ? `${s.pct}% of income spent` : `${s.pct}% of planned budget spent`;
-      }
-
-      // ---------------- MARKDOWN RENDERER ----------------
-      function resolveImageSrc(rawSrc) {
-        if (rawSrc.startsWith('img://')) return state.images[rawSrc.slice(6)] || '';
-        if (/^(https?:\/\/|data:image\/)/i.test(rawSrc)) return rawSrc;
-        return '';
-      }
-
-      function renderMarkdown(md, photos = []) {
-        const hasText = Boolean(md && md.trim());
-        const hasPhotos = Array.isArray(photos) && photos.length > 0;
-        if (!hasText && !hasPhotos) return `<p style="color:var(--text-faint); font-style:italic;">Nothing written on this sheet yet...</p>`;
-
-        const codeBlocks = [];
-        let text = (md || '').replace(/```([\s\S]*?)```/g, (_, code) => {
-          const idx = codeBlocks.length;
-          codeBlocks.push(`<pre><code>${escapeHtml(code.replace(/^\n/, ''))}</code></pre>`);
-          return `@@CODEBLOCK_${idx}@@`;
-        });
-
-        const lines = text.split('\n');
-        let html = [];
-        let inUl = false;
-        let inOl = false;
-
-        const closeLists = () => {
-          if (inUl) { html.push('</ul>'); inUl = false; }
-          if (inOl) { html.push('</ol>'); inOl = false; }
-        };
-
-        const inlineFormat = (raw) => {
-          const imgTokens = [];
-          let prep = raw.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => {
-            const resolved = resolveImageSrc(src.trim());
-            const idx = imgTokens.length;
-            if (resolved) {
-              const safeAlt = escapeHtml(alt || 'Picture');
-              imgTokens.push(`<figure class="note-figure"><img src="${escapeHtml(resolved)}" alt="${safeAlt}" data-zoom-img="true" />${alt ? `<figcaption>${safeAlt}</figcaption>` : ''}</figure>`);
-            } else {
-              imgTokens.push('');
-            }
-            return `@@IMGTOKEN_${idx}@@`;
-          });
-
-          let s = escapeHtml(prep);
-          s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-          s = s.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-          s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-          s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
-          s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-          imgTokens.forEach((tok, idx) => { s = s.replace(`@@IMGTOKEN_${idx}@@`, tok); });
-          return s;
-        };
-
-        if (hasText) {
-          lines.forEach((line, lineIndex) => {
-            const trimmed = line.trim();
-            if (/^@@CODEBLOCK_(\d+)@@$/.test(trimmed)) {
-              closeLists();
-              html.push(codeBlocks[Number(trimmed.match(/^@@CODEBLOCK_(\d+)@@$/)[1])]);
-              return;
-            }
-            if (!trimmed) { closeLists(); return; }
-            if (/^(\-{3,}|\*{3,})$/.test(trimmed)) { closeLists(); html.push('<hr />'); return; }
-            if (/^!\[([^\]]*)\]\(([^)\s]+)\)$/.test(trimmed)) { closeLists(); html.push(inlineFormat(trimmed)); return; }
-
-            const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
-            if (hMatch) { closeLists(); html.push(`<h${hMatch[1].length}>${inlineFormat(hMatch[2])}</h${hMatch[1].length}>`); return; }
-            if (/^>\s?/.test(trimmed)) { closeLists(); html.push(`<blockquote>${inlineFormat(trimmed.replace(/^>\s?/, ''))}</blockquote>`); return; }
-
-            const taskMatch = line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/);
-            if (taskMatch) {
-              if (inOl) { html.push('</ol>'); inOl = false; }
-              if (!inUl) { html.push('<ul>'); inUl = true; }
-              const checked = taskMatch[1].toLowerCase() === 'x';
-              html.push(`<li class="task-item"><input type="checkbox" data-task-line="${lineIndex}" ${checked ? 'checked' : ''} /><span>${inlineFormat(taskMatch[2])}</span></li>`);
-              return;
-            }
-            const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
-            if (ulMatch) {
-              if (inOl) { html.push('</ol>'); inOl = false; }
-              if (!inUl) { html.push('<ul>'); inUl = true; }
-              html.push(`<li>${inlineFormat(ulMatch[1])}</li>`);
-              return;
-            }
-            const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
-            if (olMatch) {
-              if (inUl) { html.push('</ul>'); inUl = false; }
-              if (!inOl) { html.push('<ol>'); inOl = true; }
-              html.push(`<li>${inlineFormat(olMatch[1])}</li>`);
-              return;
-            }
-            closeLists();
-            html.push(`<p>${inlineFormat(line)}</p>`);
-          });
-          closeLists();
-        }
-
-        if (hasPhotos) {
-          photos.forEach(p => {
-            const src = state.images[p.id];
-            if (src) {
-              const cap = escapeHtml(p.caption || '');
-              html.push(`<figure class="note-figure"><img src="${escapeHtml(src)}" alt="${cap}" data-zoom-img="true" />${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`);
-            }
-          });
-        }
-
-        return html.join('\n');
-      }
-
-      function applyTheme() {
-        document.documentElement.setAttribute('data-theme', state.theme || 'light');
-        document.getElementById('btnToggleTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-      }
-
-      function setMobileDrawer(open) {
-        document.getElementById('bookSidebar').classList.toggle('drawer-open', open);
-        document.getElementById('drawerBackdrop').classList.toggle('open', open);
-      }
-
-      function showLibraryView() {
-        currentBookId = null;
-        currentNoteId = null;
-        setMobileDrawer(false);
-        document.getElementById('libraryView').style.display = 'block';
-        document.getElementById('bookView').classList.remove('active');
-        document.getElementById('btnBackToLibrary').style.display = 'none';
-        document.getElementById('btnNewBookTop').style.display = 'inline-flex';
-        renderLibrary();
-      }
-
-      function openBook(bookId, targetNoteId = null) {
-        const book = getBook(bookId);
-        if (!book) return;
-        currentBookId = bookId;
-        currentSideTab = 'contents';
-        document.getElementById('bookSearchInput').value = '';
-
-        currentNoteId = (targetNoteId && findNoteLocation(book, targetNoteId))
-          ? targetNoteId
-          : (book.chapters.flatMap(c => c.notes)[0]?.id || null);
-
-        if (isMobile() && currentMode === 'split') currentMode = 'write';
-
-        document.getElementById('libraryView').style.display = 'none';
-        document.getElementById('bookView').classList.add('active');
-        document.getElementById('btnBackToLibrary').style.display = 'inline-flex';
-        document.getElementById('btnNewBookTop').style.display = 'none';
-
-        setMobileDrawer(false);
-        renderBookWorkspace();
-      }
-
-      // ---------------- LIGHTBOX WITH NEXT/PREV ----------------
-      function openLightbox(items, idx = 0) {
-        lightboxItems = items;
-        lightboxIdx = Math.max(0, Math.min(items.length - 1, idx));
-        const cur = lightboxItems[lightboxIdx];
-        if (!cur) return;
-        document.getElementById('lightboxImg').src = cur.src;
-        document.getElementById('lightboxCaption').textContent = cur.caption || '';
-        const showNav = lightboxItems.length > 1;
-        document.getElementById('btnLightboxPrev').classList.toggle('visible', showNav);
-        document.getElementById('btnLightboxNext').classList.toggle('visible', showNav);
-        document.getElementById('lightbox').classList.add('open');
-      }
-
-      // ---------------- HARDWARE BACK HANDLER ----------------
-      function handleBackNavigation() {
-        if (document.getElementById('lightbox').classList.contains('open')) {
-          document.getElementById('lightbox').classList.remove('open');
-          return;
-        }
-        if (document.getElementById('cameraModalBackdrop').classList.contains('open')) {
-          const res = cameraResolve;
-          cameraResolve = null;
-          stopWebCamera();
-          if (res) res(null);
-          return;
-        }
-        if (document.getElementById('newsstandModalBackdrop').classList.contains('open')) {
-          document.getElementById('newsstandModalBackdrop').classList.remove('open');
-          return;
-        }
-        if (document.getElementById('scanModalBackdrop').classList.contains('open')) {
-          closeScanModal();
-          return;
-        }
-        if (document.getElementById('shareModalBackdrop').classList.contains('open')) {
-          document.getElementById('shareModalBackdrop').classList.remove('open');
-          return;
-        }
-        if (document.getElementById('bookModalBackdrop').classList.contains('open')) {
-          document.getElementById('bookModalBackdrop').classList.remove('open');
-          return;
-        }
-        if (document.getElementById('globalSearchResults').classList.contains('open')) {
-          document.getElementById('globalSearchResults').classList.remove('open');
-          document.getElementById('globalSearchInput').blur();
-          return;
-        }
-        if (document.getElementById('bookSidebar').classList.contains('drawer-open')) {
-          setMobileDrawer(false);
-          return;
-        }
-        if (currentBookId) {
-          showLibraryView();
-          return;
-        }
-        if (state.activeShelfFilter && state.activeShelfFilter !== 'ALL') {
-          state.activeShelfFilter = 'ALL';
-          saveState();
-          renderLibrary();
-          return;
-        }
-        showToast('Already at the Library home screen');
-      }
-
-      function setupBackButtonPrevention() {
-        const cap = window.Capacitor;
-        if (cap?.isNativePlatform?.() && cap?.Plugins?.App) {
-          cap.Plugins.App.addListener('backButton', () => handleBackNavigation());
-          return;
-        }
-        try {
-          history.replaceState({ folioRoot: true }, '');
-          history.pushState({ folioGuard: true }, '');
-          window.addEventListener('popstate', () => {
-            handleBackNavigation();
-            history.pushState({ folioGuard: true }, '');
-          });
-        } catch {}
-      }
-
-      // ---------------- RENDER LIBRARY BOOKCASE ----------------
-      function renderLibrary() {
-        const shelves = getAllShelves();
-        const totalBooks = state.books.length;
-        const totalNotes = state.books.reduce((sum, b) => sum + countBookNotes(b), 0);
-        const viewMode = state.shelfViewMode || 'covers';
-
-        document.getElementById('libraryStats').textContent =
-          `${totalBooks} ${totalBooks === 1 ? 'book' : 'books'} • ${shelves.length} shelves • ${totalNotes} pages`;
-
-        document.querySelectorAll('#shelfViewToggle .view-toggle-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.viewMode === viewMode);
-        });
-
-        const pillsEl = document.getElementById('shelfPills');
-        if (state.activeShelfFilter !== 'ALL' && !shelves.includes(state.activeShelfFilter)) {
-          state.activeShelfFilter = 'ALL';
-        }
-
-        let pillsHtml = `<button class="pill ${state.activeShelfFilter === 'ALL' ? 'active' : ''}" data-shelf-filter="ALL">All (${totalBooks})</button>`;
-        shelves.forEach(shelf => {
-          const count = state.books.filter(b => (b.shelf || 'General') === shelf).length;
-          pillsHtml += `<button class="pill ${state.activeShelfFilter === shelf ? 'active' : ''}" data-shelf-filter="${escapeHtml(shelf)}">${escapeHtml(shelf)} (${count})</button>`;
-        });
-        pillsEl.innerHTML = pillsHtml;
-
-        const container = document.getElementById('shelvesContainer');
-        if (!state.books.length) {
-          container.innerHTML = `
-            <div class="bookcase">
-              <div class="bookcase-crown"></div>
-              <div class="shelf-bay">
-                <div style="text-align:center; padding:56px 20px; color:#f5e2b0;">
-                  <div style="font-size:3rem; margin-bottom:10px;">🏛️</div>
-                  <h2 style="font-family:var(--font-serif); margin:0 0 12px;">Your bookcase is waiting for its first volume</h2>
-                  <button class="btn btn-primary" data-open-new-book="true">+ Place First Book on Shelf</button>
-                </div>
-              </div>
-              <div class="shelf-plank">
-                <div class="shelf-plank-top"></div>
-                <div class="shelf-plank-face">
-                  <div class="brass-plaque"><span class="brass-rivet"></span>Empty Library<span class="brass-rivet"></span></div>
-                </div>
-              </div>
-              <div class="bookcase-base"></div>
-            </div>`;
-          return;
-        }
-
-        const w = window.innerWidth;
-        const perShelf = viewMode === 'spines'
-          ? (w <= 520 ? 5 : w <= 860 ? 9 : 16)
-          : (w <= 640 ? 2 : w <= 960 ? 4 : 6);
-
-        const shelvesToRender = state.activeShelfFilter === 'ALL' ? shelves : shelves.filter(s => s === state.activeShelfFilter);
-
-        const shelfUnitsHtml = shelvesToRender.map(shelfName => {
-          const books = state.books.filter(b => (b.shelf || 'General') === shelfName);
-          const items = books.map(b => ({ type: 'book', book: b }));
-          items.push({ type: 'add', shelfName });
-
-          const chunks = [];
-          for (let i = 0; i < items.length; i += perShelf) chunks.push(items.slice(i, i + perShelf));
-
-          return chunks.map((chunk, chunkIdx) => {
-            const itemsHtml = chunk.map((item, idxInChunk) => {
-              if (item.type === 'add') {
-                if (viewMode === 'spines') {
-                  return `<div class="add-spine-ghost" data-open-new-book="${escapeHtml(shelfName)}" title="Add Book to ${escapeHtml(shelfName)}">+</div>`;
-                }
-                return `
-                  <div class="add-book-ghost" data-open-new-book="${escapeHtml(shelfName)}">
-                    <span style="font-size:1.6rem;">+</span>
-                    <span style="font-size:0.8rem; font-weight:600;">Add Book</span>
-                  </div>`;
-              }
-
-              const book = item.book;
-              const pages = countBookNotes(book);
-              const coverSrc = book.coverImage && state.images[book.coverImage];
-
-              if (viewMode === 'spines') {
-                const heightVar = 186 + ((book.title.length * 7 + idxInChunk * 11) % 30);
-                return `
-                  <div class="book-spine" data-open-book="${escapeHtml(book.id)}" style="height:${heightVar}px; background:${escapeHtml(book.color || '#2c4a6b')};">
-                    ${coverSrc ? `<img class="book-card-bg" src="${escapeHtml(coverSrc)}" alt="" /><div class="book-card-scrim"></div>` : ''}
-                    <button class="spine-edit-dot" data-edit-book="${escapeHtml(book.id)}" title="Edit Cover">✎</button>
-                    <div class="spine-band"></div>
-                    <div class="spine-title">${escapeHtml(book.title)}</div>
-                    <div class="spine-count">${pages}p</div>
-                    <div class="spine-band"></div>
-                  </div>`;
-              }
-
-              return `
-                <div class="book-card" data-open-book="${escapeHtml(book.id)}" style="background:${escapeHtml(book.color || '#2c4a6b')};">
-                  ${coverSrc ? `<img class="book-card-bg" src="${escapeHtml(coverSrc)}" alt="" /><div class="book-card-scrim"></div>` : '<div class="book-foil-border"></div>'}
-                  <div class="book-card-actions">
-                    <button class="book-card-action" data-edit-book="${escapeHtml(book.id)}" title="Edit Book Cover & Details">✎</button>
-                    <button class="book-card-action" data-share-book="${escapeHtml(book.id)}" title="Share / EPUB3">✉️</button>
-                  </div>
-                  <div class="book-card-top">
-                    <div class="book-card-badge">${escapeHtml(book.shelf || 'General')}</div>
-                    <div class="book-card-title">${escapeHtml(book.title)}</div>
-                    ${book.subtitle ? `<div class="book-card-sub">${escapeHtml(book.subtitle)}</div>` : ''}
-                  </div>
-                  <div class="book-card-footer">
-                    <span>${(book.chapters || []).length} ch</span>
-                    <span>${pages} ${pages === 1 ? 'page' : 'pages'}</span>
-                  </div>
-                </div>`;
-            }).join('');
-
-            const plaqueLabel = chunkIdx === 0
-              ? `${escapeHtml(shelfName)} <span class="brass-count">• ${books.length}</span>`
-              : `${escapeHtml(shelfName)} <span class="brass-count">(cont.)</span>`;
-
-            return `
-              <div class="shelf-unit">
-                <div class="shelf-bay">
-                  <div class="books-row ${viewMode === 'spines' ? 'spines-mode' : ''}">
-                    ${itemsHtml}
-                  </div>
-                </div>
-                <div class="shelf-plank">
-                  <div class="shelf-plank-top"></div>
-                  <div class="shelf-plank-face">
-                    <div class="brass-plaque">
-                      <span class="brass-rivet"></span>
-                      <span>${plaqueLabel}</span>
-                      <span class="brass-rivet"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>`;
-          }).join('');
-        }).join('');
-
-        container.innerHTML = `
-          <div class="bookcase">
-            <div class="bookcase-crown"></div>
-            ${shelfUnitsHtml}
-            <div class="bookcase-base"></div>
-          </div>`;
-      }
-
-      function renderBookWorkspace() {
-        const book = getBook(currentBookId);
-        if (!book) return showLibraryView();
-
-        const dot = document.getElementById('bookColorDot');
-        const coverSrc = book.coverImage && state.images[book.coverImage];
-        if (coverSrc) {
-          dot.style.background = 'transparent';
-          dot.innerHTML = `<img src="${escapeHtml(coverSrc)}" alt="" />`;
-        } else {
-          dot.innerHTML = '';
-          dot.style.background = book.color || '#2c4a6b';
-        }
-
-        document.getElementById('bookTitleSidebar').textContent = book.title;
-        document.getElementById('bookMetaSidebar').textContent =
-          `${book.shelf || 'General'} • ${book.chapters.length} ch • ${countBookNotes(book)} items`;
-
-        document.querySelectorAll('.sidebar-tab').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.sideTab === currentSideTab);
-        });
-
-        renderTOC(book);
-        renderNoteEditor(book);
-      }
-
-      function renderTOC(book) {
-        const tocEl = document.getElementById('tocList');
-        const filterText = document.getElementById('bookSearchInput').value.trim().toLowerCase();
-
-        const iconFor = (n) => {
-          if (n.type === 'sheet') return n.sheet?.isBudget ? '💰 ' : '📊 ';
-          if (n.type === 'journal') return '📔 ';
-          if (n.type === 'album') return '🖼️ ';
-          return '📄 ';
-        };
-
-        const navRow = (n, subLabel = '') => `
-          <div class="note-nav-item ${n.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(n.id)}">
-            <div style="min-width:0; flex:1;">
-              <div class="note-nav-title">${iconFor(n)}${escapeHtml(n.title || 'Untitled')}</div>
-              ${subLabel ? `<div style="font-size:0.72rem; color:var(--text-faint);">${escapeHtml(subLabel)}</div>` : ''}
+      function renderCatalogBooks(books) {
+        document.getElementById('freeBooksList').innerHTML = books.map((b, i) => `
+          <div class="newsstand-item">
+            ${b.cover ? `<img class="newsstand-item-cover" src="${escapeHtml(b.cover)}" alt="" />` : `<div class="newsstand-item-cover">📘</div>`}
+            <div class="newsstand-item-info">
+              <div class="newsstand-item-title">${escapeHtml(b.title)}</div>
+              <div class="newsstand-item-sub">${escapeHtml(b.author || 'Public Domain')}</div>
             </div>
-            ${n.bookmarked ? '<span class="note-star-mini">★</span>' : ''}
-          </div>`;
+            <button class="btn btn-primary btn-sm" data-dl-epub-url="${escapeHtml(b.epub)}" data-dl-epub-title="${escapeHtml(b.title)}" data-dl-epub-author="${escapeHtml(b.author || '')}">Get EPUB</button>
+          </div>
+        `).join('') || `<div class="info-banner">No matching books found. Try another search term!</div>`;
+      }
 
-        if (currentSideTab === 'bookmarks') {
-          const bookmarked = [];
-          book.chapters.forEach(ch => ch.notes.forEach(n => { if (n.bookmarked) bookmarked.push({ chTitle: ch.title, note: n }); }));
-          const filtered = bookmarked.filter(item =>
-            !filterText || item.note.title.toLowerCase().includes(filterText) || (item.note.content || '').toLowerCase().includes(filterText)
-          );
-          tocEl.innerHTML = filtered.length
-            ? filtered.map(item => navRow(item.note, item.chTitle)).join('')
-            : `<div style="padding:20px 12px; text-align:center; font-size:0.84rem; color:var(--text-muted);">No bookmarked items yet.</div>`;
-          return;
-        }
-
-        if (!book.chapters.length) {
-          tocEl.innerHTML = `<div style="padding:20px 12px; text-align:center; font-size:0.84rem; color:var(--text-muted);">No chapters yet.</div>`;
-          return;
-        }
-
-        tocEl.innerHTML = book.chapters.map(ch => {
-          const notes = ch.notes.filter(n => {
-            if (!filterText) return true;
-            const hay = n.type === 'sheet'
-              ? (n.sheet?.rows || []).flat().join(' ')
-              : (n.type === 'album' ? (n.album?.items || []).map(i => i.caption).join(' ') : (n.content || ''));
-            return `${n.title} ${hay} ${(n.tags || []).join(' ')}`.toLowerCase().includes(filterText);
+      async function searchFreeBooks(query) {
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = 'Searching free EPUB library...';
+        try {
+          const txt = await nativeOrWebGetText(`https://gutendex.com/books?search=${encodeURIComponent(query)}`);
+          const json = JSON.parse(txt);
+          const list = (json.results || []).slice(0, 15).map(b => {
+            const epubUrl = b.formats?.['application/epub+zip'] || `https://www.gutenberg.org/ebooks/${b.id}.epub3.images`;
+            return {
+              id: b.id,
+              title: b.title || 'Untitled',
+              author: (b.authors || []).map(a => a.name).join(', ') || 'Unknown Author',
+              epub: epubUrl,
+              cover: b.formats?.['image/jpeg'] || ''
+            };
           });
-          if (filterText && !notes.length) return '';
-
-          const notesHtml = notes.map(n => navRow(n)).join('');
-
-          return `
-            <div class="chapter-group">
-              <div class="chapter-header" data-toggle-chapter="${escapeHtml(ch.id)}">
-                <div class="chapter-title-wrap">
-                  <span>${ch.collapsed && !filterText ? '▸' : '▾'}</span>
-                  <span class="chapter-title-text">${escapeHtml(ch.title)}</span>
-                </div>
-                <div class="chapter-actions">
-                  <button class="tiny-btn" data-add-note-ch="${escapeHtml(ch.id)}" title="Add Book Sheet">+</button>
-                  <button class="tiny-btn" data-rename-ch="${escapeHtml(ch.id)}" title="Rename">✎</button>
-                  <button class="tiny-btn" data-delete-ch="${escapeHtml(ch.id)}" title="Delete">✕</button>
-                </div>
-              </div>
-              <div class="chapter-notes ${ch.collapsed && !filterText ? 'collapsed' : ''}">
-                ${notesHtml || '<div style="padding:4px 10px; font-size:0.76rem; color:var(--text-faint); font-style:italic;">Empty chapter</div>'}
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      function renderPhotosStrip(note) {
-        const strip = document.getElementById('notePhotosStrip');
-        const photos = note.photos || [];
-        if (!photos.length || note.type === 'sheet' || note.type === 'album' || currentMode === 'read') {
-          strip.classList.remove('has-photos');
-          strip.innerHTML = '';
-          return;
+          renderCatalogBooks(list);
+          st.textContent = `Found ${list.length} book(s). Tap "Get EPUB" to add to your bookshelf!`;
+        } catch (err) {
+          st.textContent = 'Search unavailable right now—you can still download the Featured Classics above!';
         }
-        strip.innerHTML = photos.map((p, idx) => {
-          const src = state.images[p.id];
-          if (!src) return '';
-          return `
-            <div class="photo-card-mini">
-              <img src="${escapeHtml(src)}" alt="${escapeHtml(p.caption || 'Photo')}" data-zoom-idx="${idx}" />
-              <button class="photo-card-del" data-remove-photo="${idx}" title="Remove photo">✕</button>
-            </div>`;
-        }).join('');
-        strip.classList.toggle('has-photos', strip.innerHTML.trim().length > 0);
-      }
-
-      function renderAlbum(note) {
-        const grid = document.getElementById('albumGrid');
-        const album = note.album || { layout: 'polaroid', items: [] };
-        const layout = album.layout || 'polaroid';
-        grid.className = `album-grid ${layout}-layout`;
-
-        document.querySelectorAll('#albumLayoutSwitch [data-album-layout]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.albumLayout === layout);
-        });
-
-        const items = album.items || [];
-        if (!items.length) {
-          grid.innerHTML = `
-            <div style="grid-column:1 / -1; text-align:center; padding:42px 16px; color:var(--text-muted);">
-              <div style="font-size:2.4rem; margin-bottom:8px;">🖼️</div>
-              <p style="margin:0 0 12px;">Your photo album is empty. Snap a photo or add pictures from your gallery!</p>
-            </div>`;
-          document.getElementById('noteWordStats').textContent = '0 photos in album';
-          return;
-        }
-
-        grid.innerHTML = items.map((item, idx) => {
-          const src = state.images[item.id] || '';
-          if (!src) return '';
-          return `
-            <div class="album-card">
-              <div class="album-card-img-wrap">
-                <img src="${escapeHtml(src)}" alt="${escapeHtml(item.caption || 'Photo')}" data-album-zoom="${idx}" />
-                <button class="photo-card-del" data-remove-album-photo="${idx}" title="Remove photo">✕</button>
-              </div>
-              <input class="album-caption-input" data-album-caption="${idx}" value="${escapeHtml(item.caption || '')}" placeholder="Write a caption..." />
-              ${item.date ? `<div class="album-date-tag">${escapeHtml(item.date)}</div>` : ''}
-            </div>`;
-        }).join('');
-
-        document.getElementById('noteWordStats').textContent = `${items.length} ${items.length === 1 ? 'photo' : 'photos'} in album`;
-      }
-
-      function renderSpreadsheet(note) {
-        const table = document.getElementById('sheetTable');
-        const rows = note.sheet?.rows || [['', '', ''], ['', '', '']];
-        const colCount = Math.max(1, ...rows.map(r => r.length));
-        const isBudget = Boolean(note.sheet?.isBudget);
-
-        let headHtml = `<tr><th class="corner-cell"></th>`;
-        for (let c = 0; c < colCount; c++) headHtml += `<th>${colIndexToLetter(c)}</th>`;
-        headHtml += `</tr>`;
-
-        let bodyHtml = '';
-        for (let r = 0; r < rows.length; r++) {
-          const isIncomeRow = isBudget && r > 0 && String(rows[r][1] || '').toLowerCase().includes('income');
-          const rowClass = r === 0 ? 'sheet-row-header' : (isIncomeRow ? 'sheet-row-income' : '');
-          bodyHtml += `<tr class="${rowClass}"><th class="row-num">${r + 1}</th>`;
-          for (let c = 0; c < colCount; c++) {
-            const raw = rows[r][c] ?? '';
-            const display = raw.startsWith('=') ? evalSheetCell(rows, r, c) : raw;
-            bodyHtml += `<td><input class="sheet-cell-input" data-r="${r}" data-c="${c}" value="${escapeHtml(display)}" /></td>`;
-          }
-          bodyHtml += `</tr>`;
-        }
-        table.innerHTML = headHtml + bodyHtml;
-        updateBudgetSummaryUI(note.sheet);
-        document.getElementById('noteWordStats').textContent = `${rows.length} rows × ${colCount} columns${isBudget ? ' • Money Budget' : ''}`;
-      }
-
-      function renderJournalBar(note) {
-        const bar = document.getElementById('journalMetaBar');
-        const isJournal = note.type === 'journal';
-        bar.classList.toggle('active', isJournal);
-        if (!isJournal) return;
-
-        note.journal = note.journal || { date: new Date().toISOString().slice(0, 10), mood: '' };
-        document.getElementById('journalDateInput').value = note.journal.date || new Date().toISOString().slice(0, 10);
-        document.getElementById('moodPills').innerHTML = JOURNAL_MOODS.map(m =>
-          `<button type="button" class="mood-btn ${note.journal.mood === m ? 'active' : ''}" data-mood="${escapeHtml(m)}">${escapeHtml(m)}</button>`
-        ).join('');
-      }
-
-      function renderNoteEditor(book) {
-        const emptyEl = document.getElementById('noteEmptyState');
-        const containerEl = document.getElementById('noteEditorContainer');
-        const loc = findNoteLocation(book, currentNoteId);
-
-        if (!loc) {
-          emptyEl.style.display = 'flex';
-          containerEl.style.display = 'none';
-          return;
-        }
-
-        emptyEl.style.display = 'none';
-        containerEl.style.display = 'flex';
-
-        const { chapter, note } = loc;
-        document.getElementById('noteChapterSelect').innerHTML = book.chapters.map(c =>
-          `<option value="${escapeHtml(c.id)}" ${c.id === chapter.id ? 'selected' : ''}>${escapeHtml(c.title)}</option>`
-        ).join('');
-
-        const bmBtn = document.getElementById('btnToggleBookmark');
-        bmBtn.textContent = note.bookmarked ? '★' : '☆';
-        bmBtn.style.color = note.bookmarked ? 'var(--star)' : '';
-
-        document.getElementById('noteTitleInput').value = note.title || '';
-        renderTags(note);
-
-        const isSheet = note.type === 'sheet';
-        const isAlbum = note.type === 'album';
-        const isJournal = note.type === 'journal';
-        const isText = !isSheet && !isAlbum;
-
-        document.getElementById('noteModeSwitch').style.display = isText ? 'flex' : 'none';
-        document.getElementById('formatBar').style.display = isText ? 'flex' : 'none';
-        document.getElementById('btnToggleJournalStyle').style.display = isText ? 'inline-flex' : 'none';
-        document.getElementById('btnToggleJournalStyle').classList.toggle('btn-primary', isJournal);
-        document.getElementById('btnOpenScanModal').style.display = isText ? 'inline-flex' : 'none';
-
-        document.getElementById('bookSheetScroll').style.display = isSheet ? 'none' : 'flex';
-        document.getElementById('sheetContainer').classList.toggle('active', isSheet);
-
-        if (isSheet) {
-          renderSpreadsheet(note);
-          return;
-        }
-
-        const sheetEl = document.getElementById('bookSheet');
-        sheetEl.classList.toggle('journal-style', isJournal);
-        document.getElementById('sheetChapterRunning').textContent = chapter.title;
-        document.getElementById('sheetPageTypeLabel').textContent =
-          isAlbum ? 'Photo Album' : (isJournal ? 'Journal Entry' : 'Book Sheet');
-
-        renderJournalBar(note);
-
-        document.getElementById('noteEditorArea').style.display = isAlbum ? 'none' : 'flex';
-        document.getElementById('albumContainer').classList.toggle('active', isAlbum);
-
-        if (isAlbum) {
-          document.getElementById('notePhotosStrip').classList.remove('has-photos');
-          renderAlbum(note);
-        } else {
-          document.getElementById('noteTextarea').value = note.content || '';
-          renderPhotosStrip(note);
-          updateReaderAndStats(note);
-          applyEditorMode();
-        }
-      }
-
-      function renderTags(note) {
-        const row = document.getElementById('tagsRow');
-        const tags = note.tags || [];
-        row.innerHTML = tags.map((tag, idx) => `
-          <span class="tag-chip">#${escapeHtml(tag)} <button class="tag-remove" data-remove-tag="${idx}">×</button></span>
-        `).join('') + `<input type="text" id="newTagInput" class="tag-input" placeholder="+ add tag" />`;
-      }
-
-      function updateReaderAndStats(note) {
-        const content = note.content || '';
-        const photos = note.photos || [];
-        document.getElementById('readerContent').innerHTML = renderMarkdown(content, photos);
-        const words = content.trim() ? content.trim().split(/\s+/).length : 0;
-        const imgCount = photos.length + (content.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
-        document.getElementById('noteWordStats').textContent =
-          `${words} words${imgCount ? ` • ${imgCount} photo${imgCount > 1 ? 's' : ''}` : ''}`;
-      }
-
-      function applyEditorMode() {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type === 'sheet' || loc.note.type === 'album') return;
-
-        const editorPane = document.getElementById('editorPane');
-        const readerPane = document.getElementById('readerPane');
-        const formatBar = document.getElementById('formatBar');
-
-        if (isMobile() && currentMode === 'split') currentMode = 'write';
-
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.mode === currentMode);
-        });
-
-        if (currentMode === 'write') {
-          editorPane.classList.remove('hidden');
-          readerPane.classList.add('hidden');
-          readerPane.classList.remove('full');
-          formatBar.style.display = 'flex';
-        } else if (currentMode === 'read') {
-          editorPane.classList.add('hidden');
-          readerPane.classList.remove('hidden');
-          readerPane.classList.add('full');
-          formatBar.style.display = 'none';
-        } else {
-          editorPane.classList.remove('hidden');
-          readerPane.classList.remove('hidden');
-          readerPane.classList.remove('full');
-          formatBar.style.display = 'flex';
-        }
-        renderPhotosStrip(loc.note);
-      }
-
-      function renderCoverPreview() {
-        const preview = document.getElementById('bookCoverPreview');
-        const rmBtn = document.getElementById('btnRemoveBookCover');
-        const src = selectedModalCoverImage && state.images[selectedModalCoverImage];
-        preview.style.background = selectedModalColor;
-        if (src) {
-          preview.innerHTML = `<img src="${escapeHtml(src)}" alt="" />`;
-          rmBtn.style.display = 'inline-flex';
-        } else {
-          preview.innerHTML = `<span>No Photo</span>`;
-          rmBtn.style.display = 'none';
-        }
-      }
-
-      function openBookModal(bookId = null, defaultShelf = '') {
-        editingBookId = bookId;
-        const modal = document.getElementById('bookModalBackdrop');
-        const delBtn = document.getElementById('btnDeleteBookModal');
-
-        document.getElementById('shelfSuggestions').innerHTML =
-          getAllShelves().map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
-
-        if (bookId) {
-          const book = getBook(bookId);
-          document.getElementById('bookModalTitle').textContent = 'Edit Book Cover & Details';
-          document.getElementById('inputBookTitle').value = book.title;
-          document.getElementById('inputBookSubtitle').value = book.subtitle || '';
-          document.getElementById('inputBookShelf').value = book.shelf || 'General';
-          selectedModalColor = book.color || COVER_COLORS[0];
-          selectedModalCoverImage = book.coverImage || '';
-          delBtn.style.display = 'inline-flex';
-        } else {
-          document.getElementById('bookModalTitle').textContent = 'Create New Book';
-          document.getElementById('inputBookTitle').value = '';
-          document.getElementById('inputBookSubtitle').value = '';
-          document.getElementById('inputBookShelf').value = defaultShelf || (state.activeShelfFilter !== 'ALL' ? state.activeShelfFilter : 'Knowledge');
-          selectedModalColor = COVER_COLORS[Math.floor(Math.random() * COVER_COLORS.length)];
-          selectedModalCoverImage = '';
-          delBtn.style.display = 'none';
-        }
-
-        document.getElementById('colorSwatches').innerHTML = COVER_COLORS.map(c =>
-          `<div class="swatch ${c === selectedModalColor ? 'selected' : ''}" data-swatch="${c}" style="background:${c};"></div>`
-        ).join('');
-        renderCoverPreview();
-        modal.classList.add('open');
-      }
-
-      function saveBookFromModal() {
-        const title = document.getElementById('inputBookTitle').value.trim();
-        if (!title) return alert('Please enter a book title.');
-        const subtitle = document.getElementById('inputBookSubtitle').value.trim();
-        const shelf = document.getElementById('inputBookShelf').value.trim() || 'General';
-        const now = Date.now();
-
-        if (editingBookId) {
-          const book = getBook(editingBookId);
-          if (book) {
-            book.title = title;
-            book.subtitle = subtitle;
-            book.shelf = shelf;
-            book.color = selectedModalColor;
-            book.coverImage = selectedModalCoverImage || '';
-            book.updatedAt = now;
-          }
-          saveState();
-          document.getElementById('bookModalBackdrop').classList.remove('open');
-          if (currentBookId === editingBookId) renderBookWorkspace();
-          else renderLibrary();
-        } else {
-          const newBook = {
-            id: uid('book'),
-            title,
-            subtitle,
-            shelf,
-            color: selectedModalColor,
-            coverImage: selectedModalCoverImage || '',
-            createdAt: now,
-            updatedAt: now,
-            chapters: [{
-              id: uid('ch'),
-              title: 'Chapter 1',
-              collapsed: false,
-              notes: [{
-                id: uid('note'),
-                type: 'note',
-                title: 'Introduction',
-                content: `# ${title}\n\n1. First thought\n2. Second thought`,
-                photos: [],
-                bookmarked: false,
-                tags: [],
-                createdAt: now,
-                updatedAt: now
-              }]
-            }]
-          };
-          state.books.unshift(newBook);
-          saveState();
-          document.getElementById('bookModalBackdrop').classList.remove('open');
-          openBook(newBook.id, newBook.chapters[0].notes[0].id);
-        }
-      }
-
-      function addChapter() {
-        const book = getBook(currentBookId);
-        if (!book) return;
-        const name = prompt('Chapter name:', `Chapter ${book.chapters.length + 1}`);
-        if (!name || !name.trim()) return;
-        book.chapters.push({ id: uid('ch'), title: name.trim(), collapsed: false, notes: [] });
-        saveState();
-        renderBookWorkspace();
-      }
-
-      function addItemToChapter(chapterId = null, type = 'note') {
-        const book = getBook(currentBookId);
-        if (!book) return;
-        if (!book.chapters.length) {
-          book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
-        }
-        let targetCh = chapterId ? book.chapters.find(c => c.id === chapterId) : null;
-        if (!targetCh) {
-          const loc = findNoteLocation(book, currentNoteId);
-          targetCh = loc ? loc.chapter : book.chapters[0];
-        }
-        targetCh.collapsed = false;
-        const now = Date.now();
-        const today = new Date().toISOString().slice(0, 10);
-        let newItem;
-        if (type === 'budget') {
-          newItem = { id: uid('budget'), type: 'sheet', title: 'Money Budget', sheet: createBudgetTemplateSheet(), bookmarked: false, tags: ['budget'], createdAt: now, updatedAt: now };
-        } else if (type === 'sheet') {
-          newItem = { id: uid('sheet'), type: 'sheet', title: 'Untitled Spreadsheet', sheet: { isBudget: false, rows: [['Column 1', 'Column 2', 'Column 3', 'Column 4'], ['', '', '', ''], ['', '', '', ''], ['', '', '', '']] }, bookmarked: false, tags: [], createdAt: now, updatedAt: now };
-        } else if (type === 'album') {
-          newItem = { id: uid('album'), type: 'album', title: 'Photo Album', album: { layout: 'polaroid', items: [] }, bookmarked: false, tags: ['photos'], createdAt: now, updatedAt: now };
-        } else if (type === 'journal') {
-          newItem = { id: uid('journal'), type: 'journal', title: `Journal — ${today}`, journal: { date: today, mood: '☀️ Sunny' }, content: '', photos: [], bookmarked: false, tags: ['journal'], createdAt: now, updatedAt: now };
-        } else {
-          newItem = { id: uid('note'), type: 'note', title: 'Untitled Sheet', content: '', photos: [], bookmarked: false, tags: [], createdAt: now, updatedAt: now };
-        }
-        targetCh.notes.push(newItem);
-        currentNoteId = newItem.id;
-        currentSideTab = 'contents';
-        if (type === 'note' || type === 'journal') currentMode = 'write';
-        saveState();
-        setMobileDrawer(false);
-        renderBookWorkspace();
       }
 
       // ---------------- EXPORT & SHARE ----------------
@@ -4378,4 +3142,1198 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${escapeHtml(
+<title>${escapeHtml(book.title)}</title>
+<style>
+  body { font-family: Georgia, serif; background:#faf7f2; color:#2a241e; max-width:760px; margin:0 auto; padding:32px 20px; line-height:1.7; }
+  header { border-left:6px solid ${escapeHtml(book.color || '#2c4a6b')}; padding-left:16px; margin-bottom:34px; display:flex; gap:16px; align-items:center; }
+  h1 { margin:0; font-size:2rem; }
+  figure { margin:18px 0; text-align:center; }
+  img { max-width:100%; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+  figcaption { font-family:sans-serif; font-size:0.82rem; color:#6f6558; margin-top:6px; }
+  blockquote { border-left:4px solid #8b4513; padding:8px 14px; background:#f2ede4; margin:16px 0; font-style:italic; }
+  pre, code { font-family:monospace; background:#efeae0; border-radius:4px; }
+  pre { padding:12px; overflow-x:auto; }
+</style>
+</head>
+<body>
+  <header>
+    ${coverSrc ? `<img src="${escapeHtml(coverSrc)}" style="width:74px; height:102px; object-fit:cover; border-radius:4px 8px 8px 4px; margin:0;" />` : ''}
+    <div>
+      <div style="font-family:sans-serif; font-size:0.78rem; text-transform:uppercase; color:#6f6558;">${escapeHtml(book.shelf || 'General')}</div>
+      <h1>${escapeHtml(book.title)}</h1>
+      ${book.subtitle ? `<p style="margin:6px 0 0; color:#6f6558;">${escapeHtml(book.subtitle)}</p>` : ''}
+    </div>
+  </header>
+  ${chaptersHtml}
+</body>
+</html>`;
+      }
+
+      function openShareModal(bookId) {
+        const book = getBook(bookId);
+        if (!book) return;
+        sharingBookId = bookId;
+
+        const pages = countBookNotes(book);
+        let photoCount = 0;
+        book.chapters.forEach(c => c.notes.forEach(n => {
+          photoCount += (n.photos?.length || 0) + (n.album?.items?.length || 0) + ((n.content || '').match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+        }));
+
+        document.getElementById('shareBookSummary').innerHTML =
+          `<strong>${escapeHtml(book.title)}</strong><br/>${book.chapters.length} chapter(s) • ${pages} item(s) • ${photoCount} photo(s)`;
+        document.getElementById('shareEmailSubject').value = `Book: ${book.title}`;
+        document.getElementById('shareFeedback').textContent = '';
+
+        const isCapNative = Boolean(window.Capacitor?.isNativePlatform?.());
+        document.getElementById('btnNativeShare').style.display = (isCapNative || navigator.share) ? 'inline-flex' : 'none';
+        document.getElementById('shareModalBackdrop').classList.add('open');
+      }
+
+      function openScanModal() {
+        scanOriginalDataUrl = '';
+        scanEnhancedDataUrl = '';
+        scanKeptCharts = [];
+        setCropMode(false);
+        renderScanChartsStrip();
+        document.getElementById('scanPreviewWrap').classList.remove('active');
+        document.getElementById('scanPreviewImg').src = '';
+        document.getElementById('scanProgressBar').style.display = 'none';
+        document.getElementById('scanProgressFill').style.width = '0%';
+        document.getElementById('scanStatusText').textContent = '';
+        document.getElementById('scanExtractedText').value = '';
+        document.getElementById('scanModalBackdrop').classList.add('open');
+      }
+
+      function closeScanModal() {
+        setCropMode(false);
+        document.getElementById('scanModalBackdrop').classList.remove('open');
+      }
+
+      function downloadBlobFile(filename, blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadFile(filename, content, mime) {
+        downloadBlobFile(filename, new Blob([content], { type: mime }));
+      }
+
+      async function applyFormat(fmt) {
+        if (fmt === 'camera') {
+          const dataUrl = await takePictureDataUrl();
+          if (dataUrl) await attachDataUrlToCurrentNote(dataUrl, 'Camera Photo');
+          return;
+        }
+        if (fmt === 'photo') { document.getElementById('imageUploadInput').click(); return; }
+        if (fmt === 'scan') { openScanModal(); return; }
+
+        const ta = document.getElementById('noteTextarea');
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const val = ta.value;
+        const sel = val.slice(start, end);
+
+        if (fmt === 'ol') {
+          if (sel && sel.includes('\n')) {
+            const lines = sel.split('\n');
+            let num = 1;
+            const numbered = lines.map(l => {
+              const clean = l.replace(/^\s*(\d+\.|[-*])\s+/, '');
+              return clean.trim() ? `${num++}. ${clean}` : '';
+            }).join('\n');
+            ta.value = val.slice(0, start) + numbered + val.slice(end);
+            ta.focus();
+            ta.setSelectionRange(start, start + numbered.length);
+            ta.dispatchEvent(new Event('input'));
+            return;
+          }
+
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          const lineEndIdx = val.indexOf('\n', start);
+          const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+          const currentLine = val.slice(lineStart, lineEnd);
+          const m = currentLine.match(/^(\d+)\.\s*(.*)$/);
+
+          if (m) {
+            const nextNum = parseInt(m[1], 10) + 1;
+            const ins = `\n${nextNum}. `;
+            ta.value = val.slice(0, lineEnd) + ins + val.slice(lineEnd);
+            const pos = lineEnd + ins.length;
+            ta.focus();
+            ta.setSelectionRange(pos, pos);
+          } else if (currentLine.trim() && !sel) {
+            ta.value = val.slice(0, lineStart) + '1. ' + val.slice(lineStart);
+            ta.focus();
+            ta.setSelectionRange(start + 3, start + 3);
+          } else {
+            const ins = `1. ${sel || ''}`;
+            ta.value = val.slice(0, start) + ins + val.slice(end);
+            const pos = start + ins.length;
+            ta.focus();
+            ta.setSelectionRange(pos, pos);
+          }
+          ta.dispatchEvent(new Event('input'));
+          return;
+        }
+
+        let insert = '', offset = 0;
+        switch (fmt) {
+          case 'bold': insert = `**${sel || 'bold'}**`; offset = sel ? insert.length : 2; break;
+          case 'italic': insert = `*${sel || 'italic'}*`; offset = sel ? insert.length : 1; break;
+          case 'h1': insert = `# ${sel || 'Heading 1'}`; offset = insert.length; break;
+          case 'h2': insert = `## ${sel || 'Heading 2'}`; offset = insert.length; break;
+          case 'task': insert = `- [ ] ${sel || 'Task'}`; offset = insert.length; break;
+          case 'quote': insert = `> ${sel || 'Quote'}`; offset = insert.length; break;
+        }
+        ta.value = val.slice(0, start) + insert + val.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start + offset, start + offset);
+        ta.dispatchEvent(new Event('input'));
+      }
+
+      function handleGlobalSearch(query) {
+        const dropdown = document.getElementById('globalSearchResults');
+        const q = query.trim().toLowerCase();
+        if (!q) { dropdown.classList.remove('open'); return; }
+
+        const results = [];
+        state.books.forEach(book => {
+          if (`${book.title} ${book.subtitle || ''} ${book.shelf || ''}`.toLowerCase().includes(q)) {
+            results.push({ bookId: book.id, title: `📘 ${book.title}`, meta: `Book • ${book.shelf || 'General'}` });
+          }
+          book.chapters.forEach(ch => {
+            ch.notes.forEach(note => {
+              const hay = note.type === 'sheet'
+                ? `${note.title} ${(note.sheet?.rows || []).flat().join(' ')}`
+                : (note.type === 'album' ? `${note.title} ${(note.album?.items || []).map(i => i.caption).join(' ')}` : `${note.title} ${note.content || ''}`);
+              if (`${hay} ${(note.tags || []).join(' ')}`.toLowerCase().includes(q)) {
+                const icon = note.type === 'sheet' ? (note.sheet?.isBudget ? '💰' : '📊') : (note.type === 'journal' ? '📔' : (note.type === 'album' ? '🖼️' : '📄'));
+                results.push({ bookId: book.id, noteId: note.id, title: `${icon} ${note.title || 'Untitled'}`, meta: `${book.title} → ${ch.title}` });
+              }
+            });
+          });
+        });
+
+        dropdown.innerHTML = results.length
+          ? results.slice(0, 15).map(r => `
+              <div class="search-item" data-search-book="${escapeHtml(r.bookId)}" data-search-note="${escapeHtml(r.noteId || '')}">
+                <span class="search-item-title">${escapeHtml(r.title)}</span>
+                <span class="search-item-meta">${escapeHtml(r.meta)}</span>
+              </div>`).join('')
+          : `<div class="search-item"><span class="search-item-meta">No matches found.</span></div>`;
+        dropdown.classList.add('open');
+      }
+
+      // ---------------- EVENT LISTENERS ----------------
+      document.getElementById('brandHome').addEventListener('click', showLibraryView);
+      document.getElementById('btnBackToLibrary').addEventListener('click', showLibraryView);
+      document.getElementById('btnNewBookTop').addEventListener('click', () => openBookModal(null));
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+      });
+
+      document.getElementById('shelfViewToggle').addEventListener('click', e => {
+        const btn = e.target.closest('[data-view-mode]');
+        if (!btn) return;
+        state.shelfViewMode = btn.dataset.viewMode;
+        saveState();
+        renderLibrary();
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { if (!currentBookId) renderLibrary(); }, 150);
+      });
+
+      document.getElementById('btnMobileToc').addEventListener('click', () => setMobileDrawer(true));
+      document.getElementById('btnEmptyOpenToc').addEventListener('click', () => setMobileDrawer(true));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => setMobileDrawer(false));
+
+      const globalSearchInput = document.getElementById('globalSearchInput');
+      globalSearchInput.addEventListener('input', e => handleGlobalSearch(e.target.value));
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.global-search-wrap')) document.getElementById('globalSearchResults').classList.remove('open');
+      });
+      document.getElementById('globalSearchResults').addEventListener('click', e => {
+        const item = e.target.closest('.search-item');
+        if (!item?.dataset.searchBook) return;
+        document.getElementById('globalSearchResults').classList.remove('open');
+        globalSearchInput.value = '';
+        openBook(item.dataset.searchBook, item.dataset.searchNote || null);
+      });
+
+      document.getElementById('shelfPills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-shelf-filter]');
+        if (!btn) return;
+        state.activeShelfFilter = btn.dataset.shelfFilter;
+        saveState();
+        renderLibrary();
+      });
+
+      document.getElementById('shelvesContainer').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-edit-book]');
+        if (editBtn) { e.stopPropagation(); openBookModal(editBtn.dataset.editBook); return; }
+        const shareBtn = e.target.closest('[data-share-book]');
+        if (shareBtn) { e.stopPropagation(); openShareModal(shareBtn.dataset.shareBook); return; }
+        const bookCard = e.target.closest('[data-open-book]');
+        if (bookCard) { openBook(bookCard.dataset.openBook); return; }
+        const addGhost = e.target.closest('[data-open-new-book]');
+        if (addGhost) {
+          const val = addGhost.dataset.openNewBook;
+          openBookModal(null, val === 'true' ? '' : val);
+        }
+      });
+
+      // Local Folder Modal Events
+      document.getElementById('btnOpenLocalFolderTop').addEventListener('click', openLocalFolderModal);
+      document.getElementById('btnOpenLocalFolderLib').addEventListener('click', openLocalFolderModal);
+      document.getElementById('btnCloseLocalFolderModal').addEventListener('click', () => document.getElementById('localFolderModalBackdrop').classList.remove('open'));
+      document.getElementById('btnDoneLocalFolderModal').addEventListener('click', () => document.getElementById('localFolderModalBackdrop').classList.remove('open'));
+
+      document.getElementById('btnPickLocalFolder').addEventListener('click', async () => {
+        try {
+          localFolderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          await dbSet(FOLDER_HANDLE_KEY, localFolderHandle);
+          openLocalFolderModal();
+          await syncAllToLocalFolder(false);
+        } catch (err) {
+          if (err?.name !== 'AbortError') document.getElementById('localFolderFeedback').textContent = 'Could not select folder.';
+        }
+      });
+
+      document.getElementById('btnSyncLocalFolderNow').addEventListener('click', () => syncAllToLocalFolder(false));
+
+      document.getElementById('btnDownloadOrganizedZip').addEventListener('click', async () => {
+        const fb = document.getElementById('localFolderFeedback');
+        fb.textContent = 'Packing organized folder archive...';
+        const files = buildOrganizedFolderEntries();
+        const zipEntries = files.map(f => ({
+          name: `FolioLibrary/${f.path}`,
+          data: f.data,
+          compress: f.type === 'text'
+        }));
+        const blob = await packZipBlob(zipEntries, 'application/zip');
+        downloadBlobFile(`FolioLibrary-Folder-${new Date().toISOString().slice(0, 10)}.zip`, blob);
+        fb.textContent = 'Downloaded FolioLibrary organized .zip folder!';
+      });
+
+      document.getElementById('chkAutoSyncFolder').addEventListener('change', e => {
+        state.autoSyncFolder = e.target.checked;
+        saveState();
+      });
+
+      // Newsstand & Free Books + Import EPUB
+      document.getElementById('btnOpenNewsstand').addEventListener('click', () => {
+        renderNewsstandModal();
+        document.getElementById('newsstandStatus').textContent = '';
+        document.getElementById('newsstandModalBackdrop').classList.add('open');
+      });
+      document.getElementById('btnCloseNewsstand').addEventListener('click', () => document.getElementById('newsstandModalBackdrop').classList.remove('open'));
+      document.getElementById('btnDoneNewsstand').addEventListener('click', () => document.getElementById('newsstandModalBackdrop').classList.remove('open'));
+
+      document.getElementById('newsstandTabs').addEventListener('click', e => {
+        const tab = e.target.closest('[data-news-tab]');
+        if (!tab) return;
+        const t = tab.dataset.newsTab;
+        document.querySelectorAll('#newsstandTabs [data-news-tab]').forEach(b => b.classList.toggle('active', b.dataset.newsTab === t));
+        document.getElementById('newsstandNewspapersPane').style.display = t === 'newspapers' ? 'flex' : 'none';
+        document.getElementById('newsstandBooksPane').style.display = t === 'books' ? 'flex' : 'none';
+      });
+
+      document.getElementById('newspapersList').addEventListener('click', async e => {
+        const btn = e.target.closest('[data-dl-paper]');
+        if (!btn) return;
+        const np = NEWSPAPER_SOURCES[Number(btn.dataset.dlPaper)];
+        if (!np) return;
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = `Downloading ${np.name}...`;
+        try {
+          const book = await fetchNewspaperRss(np.url, np.name, np.color);
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
+          openBook(book.id);
+          showToast(`Downloaded ${np.name}!`);
+        } catch (err) {
+          st.textContent = `Failed to download ${np.name}: ${err.message}`;
+        }
+      });
+
+      document.getElementById('btnFetchCustomRss').addEventListener('click', async () => {
+        const url = document.getElementById('customRssInput').value.trim();
+        if (!/^https?:\/\//i.test(url)) return alert('Enter a valid RSS URL starting with https://');
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = 'Downloading custom newspaper feed...';
+        try {
+          const host = new URL(url).hostname.replace(/^www\./, '');
+          const book = await fetchNewspaperRss(url, host, '#36454f');
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
+          openBook(book.id);
+        } catch (err) {
+          st.textContent = `Failed: ${err.message}`;
+        }
+      });
+
+      document.getElementById('btnSearchCatalogBooks').addEventListener('click', () => {
+        const q = document.getElementById('bookCatalogSearchInput').value.trim();
+        if (q) searchFreeBooks(q);
+      });
+      document.getElementById('bookCatalogSearchInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const q = e.target.value.trim();
+          if (q) searchFreeBooks(q);
+        }
+      });
+
+      document.getElementById('freeBooksList').addEventListener('click', async e => {
+        const btn = e.target.closest('[data-dl-epub-url]');
+        if (!btn) return;
+        const url = btn.dataset.dlEpubUrl;
+        const title = btn.dataset.dlEpubTitle || 'Ebook';
+        const author = btn.dataset.dlEpubAuthor || '';
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = `Downloading "${title}" EPUB...`;
+        try {
+          const ab = await nativeOrWebGetArrayBuffer(url);
+          st.textContent = 'Unpacking EPUB3 chapters & illustrations...';
+          const book = await importEpubArrayBuffer(ab, 'Downloaded Books', title, author);
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
+          openBook(book.id);
+          showToast(`Added "${book.title}" to library!`);
+        } catch (err) {
+          st.textContent = err.message || 'Could not download this EPUB.';
+        }
+      });
+
+      document.getElementById('btnImportEpub').addEventListener('click', () => document.getElementById('importEpubInput').click());
+      document.getElementById('importEpubInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        showToast('Importing EPUB file...');
+        try {
+          const ab = await file.arrayBuffer();
+          const book = await importEpubArrayBuffer(ab, 'Books', file.name.replace(/\.epub$/i, ''));
+          openBook(book.id);
+          showToast(`Imported "${book.title}"!`);
+        } catch (err) {
+          alert(`Could not import EPUB: ${err.message}`);
+        }
+      });
+
+      // Sidebar & Book Workspace Events
+      document.querySelector('.sidebar-tabs').addEventListener('click', e => {
+        const tab = e.target.closest('[data-side-tab]');
+        if (!tab) return;
+        currentSideTab = tab.dataset.sideTab;
+        renderBookWorkspace();
+      });
+      document.getElementById('bookSearchInput').addEventListener('input', () => {
+        const book = getBook(currentBookId);
+        if (book) renderTOC(book);
+      });
+
+      document.getElementById('tocList').addEventListener('click', e => {
+        const book = getBook(currentBookId);
+        if (!book) return;
+
+        const addBtn = e.target.closest('[data-add-note-ch]');
+        if (addBtn) { e.stopPropagation(); addItemToChapter(addBtn.dataset.addNoteCh, 'note'); return; }
+
+        const renameBtn = e.target.closest('[data-rename-ch]');
+        if (renameBtn) {
+          e.stopPropagation();
+          const ch = book.chapters.find(c => c.id === renameBtn.dataset.renameCh);
+          const next = ch && prompt('Rename chapter:', ch.title);
+          if (next?.trim()) { ch.title = next.trim(); saveState(); renderBookWorkspace(); }
+          return;
+        }
+
+        const delChBtn = e.target.closest('[data-delete-ch]');
+        if (delChBtn) {
+          e.stopPropagation();
+          const ch = book.chapters.find(c => c.id === delChBtn.dataset.deleteCh);
+          if (ch && confirm(`Delete chapter "${ch.title}" and its ${ch.notes.length} item(s)?`)) {
+            book.chapters = book.chapters.filter(c => c.id !== ch.id);
+            if (!findNoteLocation(book, currentNoteId)) currentNoteId = book.chapters[0]?.notes[0]?.id || null;
+            saveState();
+            renderBookWorkspace();
+          }
+          return;
+        }
+
+        const chHeader = e.target.closest('[data-toggle-chapter]');
+        if (chHeader) {
+          const ch = book.chapters.find(c => c.id === chHeader.dataset.toggleChapter);
+          if (ch) { ch.collapsed = !ch.collapsed; saveState(); renderTOC(book); }
+          return;
+        }
+
+        const noteItem = e.target.closest('[data-select-note]');
+        if (noteItem) {
+          currentNoteId = noteItem.dataset.selectNote;
+          setMobileDrawer(false);
+          renderBookWorkspace();
+        }
+      });
+
+      document.getElementById('btnAddChapter').addEventListener('click', addChapter);
+      document.getElementById('btnAddNote').addEventListener('click', () => addItemToChapter(null, 'note'));
+      document.getElementById('btnAddJournal').addEventListener('click', () => addItemToChapter(null, 'journal'));
+      document.getElementById('btnAddAlbum').addEventListener('click', () => addItemToChapter(null, 'album'));
+      document.getElementById('btnAddSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
+      document.getElementById('btnAddBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
+
+      document.getElementById('btnEmptyNewNote').addEventListener('click', () => addItemToChapter(null, 'note'));
+      document.getElementById('btnEmptyNewJournal').addEventListener('click', () => addItemToChapter(null, 'journal'));
+      document.getElementById('btnEmptyNewAlbum').addEventListener('click', () => addItemToChapter(null, 'album'));
+      document.getElementById('btnEmptyNewBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
+
+      document.getElementById('btnOpenScanModal').addEventListener('click', openScanModal);
+      document.getElementById('btnEditBook').addEventListener('click', () => openBookModal(currentBookId));
+      document.getElementById('btnShareCurrentBook').addEventListener('click', () => openShareModal(currentBookId));
+
+      // Journal Style Toggle & Controls
+      document.getElementById('btnToggleJournalStyle').addEventListener('click', () => {
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc || loc.note.type === 'sheet' || loc.note.type === 'album') return;
+        loc.note.type = loc.note.type === 'journal' ? 'note' : 'journal';
+        if (loc.note.type === 'journal' && !loc.note.journal) {
+          loc.note.journal = { date: new Date().toISOString().slice(0, 10), mood: '☀️ Sunny' };
+        }
+        saveState();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('journalDateInput').addEventListener('change', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        loc.note.journal = loc.note.journal || {};
+        loc.note.journal.date = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('moodPills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-mood]');
+        if (!btn) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        loc.note.journal = loc.note.journal || {};
+        loc.note.journal.mood = btn.dataset.mood;
+        saveState();
+        renderJournalBar(loc.note);
+      });
+
+      document.getElementById('btnJournalPrompt').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        const p = JOURNAL_PROMPTS[Math.floor(Math.random() * JOURNAL_PROMPTS.length)];
+        const ta = document.getElementById('noteTextarea');
+        ta.value = (ta.value ? ta.value + '\n\n' : '') + `**Prompt:** *${p}*\n1. `;
+        ta.dispatchEvent(new Event('input'));
+        ta.focus();
+      });
+
+      // Photo Album Events
+      document.getElementById('btnAlbumCamera').addEventListener('click', async () => {
+        const dataUrl = await takePictureDataUrl();
+        if (dataUrl) await attachDataUrlToCurrentNote(dataUrl, 'Album Photo');
+      });
+      document.getElementById('btnAlbumAddPhotos').addEventListener('click', () => document.getElementById('imageUploadInput').click());
+
+      document.getElementById('albumLayoutSwitch').addEventListener('click', e => {
+        const btn = e.target.closest('[data-album-layout]');
+        if (!btn) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'album') return;
+        loc.note.album = loc.note.album || { layout: 'polaroid', items: [] };
+        loc.note.album.layout = btn.dataset.albumLayout;
+        saveState();
+        renderAlbum(loc.note);
+      });
+
+      document.getElementById('albumGrid').addEventListener('input', e => {
+        if (!e.target.matches('[data-album-caption]')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'album') return;
+        const idx = Number(e.target.dataset.albumCaption);
+        if (loc.note.album?.items[idx]) {
+          loc.note.album.items[idx].caption = e.target.value;
+          saveState();
+        }
+      });
+
+      document.getElementById('albumGrid').addEventListener('click', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'album') return;
+        const rm = e.target.closest('[data-remove-album-photo]');
+        if (rm) {
+          loc.note.album.items.splice(Number(rm.dataset.removeAlbumPhoto), 1);
+          saveState();
+          renderAlbum(loc.note);
+          return;
+        }
+        if (e.target.matches('[data-album-zoom]')) {
+          const idx = Number(e.target.dataset.albumZoom);
+          const list = (loc.note.album?.items || []).map(it => ({ src: state.images[it.id] || '', caption: it.caption || '' })).filter(x => x.src);
+          openLightbox(list, idx);
+        }
+      });
+
+      // Live Camera
+      document.getElementById('btnSnapCamera').addEventListener('click', () => {
+        const video = document.getElementById('cameraVideo');
+        if (!video.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        const res = cameraResolve;
+        cameraResolve = null;
+        stopWebCamera();
+        if (res) res(dataUrl);
+      });
+
+      const cancelWebCamera = () => {
+        const res = cameraResolve;
+        cameraResolve = null;
+        stopWebCamera();
+        if (res) res(null);
+      };
+      document.getElementById('btnCloseCameraModal').addEventListener('click', cancelWebCamera);
+      document.getElementById('btnCancelCameraModal').addEventListener('click', cancelWebCamera);
+      document.getElementById('btnSwitchCameraDevice').addEventListener('click', async () => {
+        const res = cameraResolve;
+        cameraResolve = null;
+        stopWebCamera();
+        const fileDataUrl = await pickFileWithCapture();
+        if (res) res(fileDataUrl);
+      });
+
+      // Scan Modal & Manual Chart Cropper
+      document.getElementById('btnCloseScanModal').addEventListener('click', closeScanModal);
+      document.getElementById('btnCancelScanModal').addEventListener('click', closeScanModal);
+      document.getElementById('btnScanCamera').addEventListener('click', async () => {
+        const dataUrl = await takePictureDataUrl();
+        if (dataUrl) processScannedDocument(dataUrl);
+      });
+      document.getElementById('btnScanUploadImg').addEventListener('click', () => document.getElementById('scanImgInput').click());
+      document.getElementById('scanImgInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (file) try { processScannedDocument(await readFileAsDataUrl(file)); } catch {}
+      });
+      document.getElementById('chkEnhanceScan').addEventListener('change', e => {
+        if (!scanOriginalDataUrl || isCroppingChart) return;
+        document.getElementById('scanPreviewImg').src = e.target.checked ? scanEnhancedDataUrl : scanOriginalDataUrl;
+      });
+      document.getElementById('btnToggleCropChart').addEventListener('click', () => {
+        if (scanOriginalDataUrl) setCropMode(!isCroppingChart);
+      });
+      document.getElementById('btnKeepFullScan').addEventListener('click', () => {
+        if (!scanOriginalDataUrl) return;
+        scanKeptCharts.push({ dataUrl: scanOriginalDataUrl, caption: 'Scanned Document / Chart' });
+        renderScanChartsStrip();
+        document.getElementById('scanStatusText').textContent = 'Added full document image to kept charts!';
+      });
+      document.getElementById('btnOrganizeScanText').addEventListener('click', () => {
+        const box = document.getElementById('scanExtractedText');
+        if (!box.value.trim()) return;
+        box.value = organizePlainText(box.value);
+        document.getElementById('scanStatusText').textContent = 'Text organized cleanly!';
+      });
+
+      document.getElementById('scanChartsStrip').addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove-scan-chart]');
+        if (rm) { scanKeptCharts.splice(Number(rm.dataset.removeScanChart), 1); renderScanChartsStrip(); return; }
+        if (e.target.matches('img[data-zoom-img]')) openLightbox([{ src: e.target.src, caption: e.target.alt || '' }], 0);
+      });
+
+      const scanStage = document.getElementById('scanImageStage');
+      const scanCropBox = document.getElementById('scanCropBox');
+      scanStage.addEventListener('pointerdown', e => {
+        if (!isCroppingChart || !scanOriginalDataUrl) return;
+        e.preventDefault();
+        try { scanStage.setPointerCapture(e.pointerId); } catch {}
+        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
+        cropStartPt = { x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)), y: Math.max(0, Math.min(rect.height, e.clientY - rect.top)) };
+        scanCropBox.style.left = `${cropStartPt.x}px`;
+        scanCropBox.style.top = `${cropStartPt.y}px`;
+        scanCropBox.style.width = '0px';
+        scanCropBox.style.height = '0px';
+        scanCropBox.style.display = 'block';
+      });
+      scanStage.addEventListener('pointermove', e => {
+        if (!isCroppingChart || !cropStartPt) return;
+        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
+        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        scanCropBox.style.left = `${Math.min(cropStartPt.x, curX)}px`;
+        scanCropBox.style.top = `${Math.min(cropStartPt.y, curY)}px`;
+        scanCropBox.style.width = `${Math.abs(curX - cropStartPt.x)}px`;
+        scanCropBox.style.height = `${Math.abs(curY - cropStartPt.y)}px`;
+      });
+      scanStage.addEventListener('pointerup', async () => {
+        if (!isCroppingChart || !cropStartPt) return;
+        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
+        const left = parseFloat(scanCropBox.style.left) || 0;
+        const top = parseFloat(scanCropBox.style.top) || 0;
+        const width = parseFloat(scanCropBox.style.width) || 0;
+        const height = parseFloat(scanCropBox.style.height) || 0;
+        cropStartPt = null;
+        scanCropBox.style.display = 'none';
+        if (width < 18 || height < 18) { setCropMode(false); return; }
+        try {
+          const img = await loadImageEl(scanOriginalDataUrl);
+          const sx = Math.round(left * (img.naturalWidth / rect.width));
+          const sy = Math.round(top * (img.naturalHeight / rect.height));
+          const sw = Math.max(10, Math.round(width * (img.naturalWidth / rect.width)));
+          const sh = Math.max(10, Math.round(height * (img.naturalHeight / rect.height)));
+          const c = document.createElement('canvas');
+          c.width = sw; c.height = sh;
+          c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          scanKeptCharts.push({ dataUrl: await compressDataUrl(c.toDataURL('image/jpeg', 0.9), 1100, 0.86), caption: `Chart / Graph ${scanKeptCharts.length + 1}` });
+          renderScanChartsStrip();
+          document.getElementById('scanStatusText').textContent = 'Cropped chart kept! Ready to insert into your note.';
+        } catch {}
+        setCropMode(false);
+      });
+
+      document.getElementById('btnImportDocFile').addEventListener('click', () => document.getElementById('docFileInput').click());
+      document.getElementById('docFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || '');
+          const isCsv = /\.(csv|tsv)$/i.test(file.name);
+          document.getElementById('scanExtractedText').value = isCsv ? raw : organizePlainText(raw);
+          document.getElementById('scanStatusText').textContent = isCsv ? `Loaded "${file.name}" — tap "📊 Import as Sheet"!` : `Loaded & organized "${file.name}"!`;
+        };
+        reader.readAsText(file);
+      });
+
+      function attachKeptChartsToNote(note) {
+        if (!scanKeptCharts.length) return;
+        note.photos = note.photos || [];
+        scanKeptCharts.forEach(ch => {
+          const imgId = uid('chart');
+          state.images[imgId] = ch.dataUrl;
+          note.photos.push({ id: imgId, caption: ch.caption || 'Chart / Graph' });
+        });
+      }
+
+      document.getElementById('btnImportIntoCurrent').addEventListener('click', () => {
+        const text = document.getElementById('scanExtractedText').value.trim();
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!text && !scanKeptCharts.length) return alert('Nothing to import yet.');
+        if (!loc || loc.note.type === 'sheet' || loc.note.type === 'album') return alert('Open a Book Sheet or Journal first, or click "📄 New Page".');
+        if (text) loc.note.content = (loc.note.content ? loc.note.content + '\n\n' : '') + text;
+        attachKeptChartsToNote(loc.note);
+        loc.note.updatedAt = Date.now();
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('btnImportNewPage').addEventListener('click', () => {
+        const text = document.getElementById('scanExtractedText').value.trim();
+        if (!text && !scanKeptCharts.length) return alert('Nothing to import yet.');
+        const book = getBook(currentBookId);
+        if (!book) return;
+        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
+        const loc = findNoteLocation(book, currentNoteId);
+        const targetCh = loc ? loc.chapter : book.chapters[0];
+        targetCh.collapsed = false;
+        const now = Date.now();
+        const rawFirst = (text.split('\n').find(l => l.trim()) || 'Scanned Document').replace(/^#+\s*/, '');
+        const newNote = { id: uid('note'), type: 'note', title: rawFirst.slice(0, 52), content: text, photos: [], bookmarked: false, tags: scanKeptCharts.length ? ['scanned', 'chart'] : ['scanned'], createdAt: now, updatedAt: now };
+        attachKeptChartsToNote(newNote);
+        targetCh.notes.push(newNote);
+        currentNoteId = newNote.id;
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('btnImportAsSheet').addEventListener('click', () => {
+        const raw = document.getElementById('scanExtractedText').value.trim();
+        if (!raw) return alert('No text or CSV data to turn into a spreadsheet.');
+        const lines = raw.split(/\r?\n/).filter(l => l.trim());
+        const rows = lines.map(line => line.includes(',') ? line.split(',').map(c => c.trim().replace(/^"|"$/g, '')) : (line.includes('\t') ? line.split('\t').map(c => c.trim()) : line.split(/\s{2,}/).map(c => c.trim())));
+        const maxCols = Math.max(2, ...rows.map(r => r.length));
+        const normalized = rows.map(r => { const copy = r.slice(); while (copy.length < maxCols) copy.push(''); return copy; });
+
+        const book = getBook(currentBookId);
+        if (!book) return;
+        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
+        const loc = findNoteLocation(book, currentNoteId);
+        const targetCh = loc ? loc.chapter : book.chapters[0];
+        const now = Date.now();
+        const newSheet = { id: uid('sheet'), type: 'sheet', title: 'Imported Spreadsheet', sheet: { isBudget: false, rows: normalized }, bookmarked: false, tags: ['imported'], createdAt: now, updatedAt: now };
+        targetCh.notes.push(newSheet);
+        currentNoteId = newSheet.id;
+        saveState();
+        closeScanModal();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('imageUploadInput').addEventListener('change', e => {
+        if (e.target.files?.length) handleImageFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      document.getElementById('notePhotosStrip').addEventListener('click', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        const rm = e.target.closest('[data-remove-photo]');
+        if (rm) {
+          loc.note.photos.splice(Number(rm.dataset.removePhoto), 1);
+          loc.note.updatedAt = Date.now();
+          saveState();
+          renderPhotosStrip(loc.note);
+          updateReaderAndStats(loc.note);
+          return;
+        }
+        if (e.target.matches('[data-zoom-idx]')) {
+          const list = (loc.note.photos || []).map(p => ({ src: state.images[p.id] || '', caption: p.caption || '' })).filter(x => x.src);
+          openLightbox(list, Number(e.target.dataset.zoomIdx));
+        }
+      });
+
+      const noteTextarea = document.getElementById('noteTextarea');
+      const editorPane = document.getElementById('editorPane');
+
+      noteTextarea.addEventListener('paste', e => {
+        const items = Array.from(e.clipboardData?.items || []);
+        const imgFiles = items.filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+        if (imgFiles.length) { e.preventDefault(); handleImageFiles(imgFiles); }
+      });
+
+      editorPane.addEventListener('dragover', e => {
+        if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); editorPane.classList.add('drag-over'); }
+      });
+      editorPane.addEventListener('dragleave', () => editorPane.classList.remove('drag-over'));
+      editorPane.addEventListener('drop', e => {
+        editorPane.classList.remove('drag-over');
+        if (e.dataTransfer?.files?.length) { e.preventDefault(); handleImageFiles(e.dataTransfer.files); }
+      });
+
+      noteTextarea.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const pos = noteTextarea.selectionStart;
+          const val = noteTextarea.value;
+          const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+          const lineBeforeCursor = val.slice(lineStart, pos);
+          const m = lineBeforeCursor.match(/^(\d+)\.\s(.*)$/);
+          if (m) {
+            e.preventDefault();
+            if (!m[2].trim()) {
+              noteTextarea.value = val.slice(0, lineStart) + val.slice(pos);
+              noteTextarea.setSelectionRange(lineStart, lineStart);
+            } else {
+              const nextNum = parseInt(m[1], 10) + 1;
+              const ins = `\n${nextNum}. `;
+              noteTextarea.value = val.slice(0, pos) + ins + val.slice(noteTextarea.selectionEnd);
+              noteTextarea.setSelectionRange(pos + ins.length, pos + ins.length);
+            }
+            noteTextarea.dispatchEvent(new Event('input'));
+          }
+        }
+      });
+
+      document.getElementById('noteTitleInput').addEventListener('input', e => {
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc) return;
+        loc.note.title = e.target.value;
+        loc.note.updatedAt = Date.now();
+        saveState();
+        renderTOC(book);
+      });
+
+      noteTextarea.addEventListener('input', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        loc.note.content = e.target.value;
+        loc.note.updatedAt = Date.now();
+        saveState();
+        updateReaderAndStats(loc.note);
+      });
+
+      // Spreadsheet & Money Budget Events
+      const sheetTable = document.getElementById('sheetTable');
+      sheetTable.addEventListener('focusin', e => {
+        if (!e.target.classList.contains('sheet-cell-input')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        e.target.value = loc.note.sheet.rows[Number(e.target.dataset.r)]?.[Number(e.target.dataset.c)] ?? '';
+      });
+
+      sheetTable.addEventListener('input', e => {
+        if (!e.target.classList.contains('sheet-cell-input')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        loc.note.sheet.rows[Number(e.target.dataset.r)][Number(e.target.dataset.c)] = e.target.value;
+        loc.note.updatedAt = Date.now();
+        saveState();
+
+        const rows = loc.note.sheet.rows;
+        sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
+          if (document.activeElement === inp) return;
+          const rr = Number(inp.dataset.r), cc = Number(inp.dataset.c);
+          const raw = rows[rr]?.[cc] ?? '';
+          if (raw.startsWith('=')) inp.value = evalSheetCell(rows, rr, cc);
+        });
+        if (loc.note.sheet.isBudget) updateBudgetSummaryUI(loc.note.sheet);
+      });
+
+      sheetTable.addEventListener('focusout', e => {
+        if (!e.target.classList.contains('sheet-cell-input')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const rows = loc.note.sheet.rows;
+        sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
+          if (document.activeElement === inp) return;
+          const rr = Number(inp.dataset.r), cc = Number(inp.dataset.c);
+          const raw = rows[rr]?.[cc] ?? '';
+          inp.value = raw.startsWith('=') ? evalSheetCell(rows, rr, cc) : raw;
+        });
+        if (loc.note.sheet.isBudget) updateBudgetSummaryUI(loc.note.sheet);
+      });
+
+      document.getElementById('btnToggleBudgetMode').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const sheet = loc.note.sheet;
+        if (!sheet.isBudget) {
+          const isBlank = sheet.rows.slice(1).every(r => r.every(cell => !String(cell || '').trim()));
+          if (isBlank) {
+            loc.note.sheet = createBudgetTemplateSheet();
+            if (loc.note.title === 'Untitled Spreadsheet') loc.note.title = 'Money Budget';
+          } else {
+            sheet.isBudget = true;
+            if (!sheet.currency) sheet.currency = '$';
+            if (confirm('Load starter Money Budget columns (Income, Planned, Actual) into this sheet?')) {
+              loc.note.sheet = createBudgetTemplateSheet();
+            }
+          }
+        } else {
+          sheet.isBudget = false;
+        }
+        saveState();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('budgetCurrencySelect').addEventListener('change', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        loc.note.sheet.currency = e.target.value;
+        saveState();
+        updateBudgetSummaryUI(loc.note.sheet);
+      });
+
+      function addBudgetRow(kind) {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const rows = loc.note.sheet.rows;
+        const cols = Math.max(5, rows[0]?.length || 5);
+        const rowNum = rows.length + 1;
+        const diffFormula = kind === 'Income' ? `=D${rowNum}-C${rowNum}` : `=C${rowNum}-D${rowNum}`;
+        const newRow = [kind === 'Income' ? 'New Income' : 'New Expense', kind, '0', '0', diffFormula];
+        while (newRow.length < cols) newRow.push('');
+        rows.push(newRow);
+        saveState();
+        renderSpreadsheet(loc.note);
+      }
+
+      document.getElementById('btnBudgetAddIncome').addEventListener('click', () => addBudgetRow('Income'));
+      document.getElementById('btnBudgetAddExpense').addEventListener('click', () => addBudgetRow('Expense'));
+      document.getElementById('btnSheetAddRow').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        if (loc.note.sheet.isBudget) { addBudgetRow('Expense'); return; }
+        loc.note.sheet.rows.push(Array(loc.note.sheet.rows[0]?.length || 4).fill(''));
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+      document.getElementById('btnSheetDelRow').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet' || loc.note.sheet.rows.length <= 1) return;
+        loc.note.sheet.rows.pop();
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+      document.getElementById('btnSheetAddCol').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        loc.note.sheet.rows.forEach(r => r.push(''));
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+      document.getElementById('btnSheetDelCol').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet' || (loc.note.sheet.rows[0]?.length || 1) <= 1) return;
+        loc.note.sheet.rows.forEach(r => r.pop());
+        saveState();
+        renderSpreadsheet(loc.note);
+      });
+      document.getElementById('btnSheetExportCsv').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'sheet') return;
+        const rows = loc.note.sheet.rows;
+        const csv = rows.map((row, r) => row.map((_, c) => `"${String(evalSheetCell(rows, r, c)).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile(`${(loc.note.title || 'spreadsheet').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, csv, 'text/csv');
+      });
+
+      // Lightbox controls
+      document.getElementById('readerContent').addEventListener('click', e => {
+        if (e.target.matches('img[data-zoom-img]')) {
+          const all = Array.from(document.querySelectorAll('#readerContent img[data-zoom-img]')).map(im => ({ src: im.src, caption: im.alt || '' }));
+          const idx = all.findIndex(x => x.src === e.target.src);
+          openLightbox(all.length ? all : [{ src: e.target.src, caption: e.target.alt || '' }], Math.max(0, idx));
+        }
+      });
+      document.getElementById('btnCloseLightbox').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
+      document.getElementById('btnLightboxPrev').addEventListener('click', e => {
+        e.stopPropagation();
+        if (lightboxItems.length > 1) openLightbox(lightboxItems, (lightboxIdx - 1 + lightboxItems.length) % lightboxItems.length);
+      });
+      document.getElementById('btnLightboxNext').addEventListener('click', e => {
+        e.stopPropagation();
+        if (lightboxItems.length > 1) openLightbox(lightboxItems, (lightboxIdx + 1) % lightboxItems.length);
+      });
+      document.getElementById('lightbox').addEventListener('click', e => {
+        if (e.target === document.getElementById('lightbox')) document.getElementById('lightbox').classList.remove('open');
+      });
+
+      document.getElementById('readerContent').addEventListener('change', e => {
+        if (e.target.matches('input[type="checkbox"][data-task-line]')) {
+          const lineIdx = Number(e.target.dataset.taskLine);
+          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+          if (!loc) return;
+          const lines = (loc.note.content || '').split('\n');
+          if (lines[lineIdx] !== undefined) {
+            lines[lineIdx] = e.target.checked ? lines[lineIdx].replace(/\[ \]/, '[x]') : lines[lineIdx].replace(/\[[xX]\]/, '[ ]');
+            loc.note.content = lines.join('\n');
+            noteTextarea.value = loc.note.content;
+            saveState();
+          }
+        }
+      });
+
+      document.getElementById('noteChapterSelect').addEventListener('change', e => {
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        const targetCh = book?.chapters.find(c => c.id === e.target.value);
+        if (!loc || !targetCh || targetCh.id === loc.chapter.id) return;
+        loc.chapter.notes = loc.chapter.notes.filter(n => n.id !== loc.note.id);
+        targetCh.notes.push(loc.note);
+        targetCh.collapsed = false;
+        saveState();
+        renderTOC(book);
+      });
+
+      document.getElementById('btnToggleBookmark').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        loc.note.bookmarked = !loc.note.bookmarked;
+        saveState();
+        renderBookWorkspace();
+      });
+
+      document.getElementById('btnDeleteNote').addEventListener('click', () => {
+        const book = getBook(currentBookId);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc || !confirm(`Delete "${loc.note.title || 'Untitled'}"?`)) return;
+        loc.chapter.notes = loc.chapter.notes.filter(n => n.id !== loc.note.id);
+        currentNoteId = book.chapters.flatMap(c => c.notes)[0]?.id || null;
+        saveState();
+        renderBookWorkspace();
+      });
+
+      document.querySelector('.mode-switch').addEventListener('click', e => {
+        const btn = e.target.closest('[data-mode]');
+        if (!btn) return;
+        currentMode = btn.dataset.mode;
+        applyEditorMode();
+      });
+
+      document.getElementById('formatBar').addEventListener('click', e => {
+        const btn = e.target.closest('[data-fmt]');
+        if (btn) applyFormat(btn.dataset.fmt);
+      });
+
+      document.getElementById('tagsRow').addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove-tag]');
+        if (!rm) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc) return;
+        loc.note.tags.splice(Number(rm.dataset.removeTag), 1);
+        saveState();
+        renderTags(loc.note);
+      });
+
+      document.getElementById('tagsRow').addEventListener('keydown', e => {
+        if (e.target.id === 'newTagInput' && e.key === 'Enter') {
+          e.preventDefault();
+          const val = e.target.value.trim().replace(/^#/, '');
+          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+          if (!val || !loc) return;
+          loc.note.tags = loc.note.tags || [];
+          if (!loc.note.tags.includes(val)) { loc.note.tags.push(val); saveState(); }
+          renderTags(loc.note);
+          document.getElementById('newTagInput')?.focus();
+        }
+      });
+
+      // Book Cover Modal
+      document.getElementById('btnTakeBookCover').addEventListener('click', async () => {
+        const dataUrl = await takePictureDataUrl();
+        if (!dataUrl) return;
+        const imgId = uid('cover');
+        state.images[imgId] = await compressDataUrl(dataUrl, 900, 0.82);
+        selectedModalCoverImage = imgId;
+        renderCoverPreview();
+      });
+      document.getElementById('btnPickBookCover').addEventListener('click', () => document.getElementById('inputBookCoverFile').click());
+      document.getElementById('inputBookCoverFile').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const imgId = uid('cover');
+          state.images[imgId] = await compressImageFile(file, 900, 0.82);
+          selectedModalCoverImage = imgId;
+          renderCoverPreview();
+        } catch { alert('Could not load cover picture.'); }
+      });
+      document.getElementById('btnRemoveBookCover').addEventListener('click', () => { selectedModalCoverImage = ''; renderCoverPreview(); });
+
+      document.getElementById('colorSwatches').addEventListener('click', e => {
+        const sw = e.target.closest('[data-swatch]');
+        if (!sw) return;
+        selectedModalColor = sw.dataset.swatch;
+        document.querySelectorAll('.swatch').forEach(el => el.classList.toggle('selected', el.dataset.swatch === selectedModalColor));
+        renderCoverPreview();
+      });
+      document.getElementById('btnCloseBookModal').addEventListener('click', () => document.getElementById('bookModalBackdrop').classList.remove('open'));
+      document.getElementById('btnCancelBookModal').addEventListener('click', () => document.getElementById('bookModalBackdrop').classList.remove('open'));
+      document.getElementById('btnSaveBookModal').addEventListener('click', saveBookFromModal);
+      document.getElementById('btnDeleteBookModal').addEventListener('click', () => {
+        const book = getBook(editingBookId);
+        if (!book || !confirm(`Delete entire book "${book.title}"?`)) return;
+        state.books = state.books.filter(b => b.id !== editingBookId);
+        saveState();
+        document.getElementById('bookModalBackdrop').classList.remove('open');
+        showLibraryView();
+      });
+
+      // Share & EPUB3 Export Modal
+      const closeShareModal = () => document.getElementById('shareModalBackdrop').classList.remove('open');
+      document.getElementById('btnCloseShareModal').addEventListener('click', closeShareModal);
+      document.getElementById('btnDoneShareModal').addEventListener('click', closeShareModal);
+
+      document.getElementById('btnNativeShare').addEventListener('click', async () => {
+        const book = getBook(sharingBookId);
+        if (!book) return;
+        const fmt = document.getElementById('shareFormatSelect').value;
+        const subject = document.getElementById('shareEmailSubject').value || book.title;
+        const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'notebook';
+        const fb = document.getElementById('shareFeedback');
+
+        try {
+          const cap = window.Capacitor;
+          let filename, dataOrContent, isBinary = false, mime;
+
+          if (fmt === 'epub') {
+            fb.textContent = 'Building EPUB3 file...';
+            const epubBlob = await buildBookEpub3Blob(book);
+            const ab = await epubBlob.arrayBuffer();
+            filename = `${slug}.epub`;
+            dataOrContent = ab;
+            isBinary = true;
+            mime = 'application/epub+zip';
+          } else if (fmt === 'html') {
+            filename = `${slug}.html`; dataOrContent = buildBookStandaloneHtml(book); mime = 'text/html';
+          } else if (fmt === 'markdown') {
+            filename = `${slug}.md`; dataOrContent = buildBookMarkdown(book); mime = 'text/markdown';
+          } else {
+            filename = `${slug}.txt`; dataOrContent = buildBookPlainText(book); mime = 'text/plain';
+          }
+
+          if (cap?.isNativePlatform?.() && cap?.Plugins?.Filesystem && cap?.Plugins?.Share) {
+            const writeRes = await cap.Plugins.Filesystem.writeFile({
+              path: filename,
+              data: isBinary ? uint8ToBase64(new Uint8Array(dataOrContent)) : dataOrContent,
+              directory: 'CACHE',
+              ...(isBinary ? {} : { encoding: 'utf8' })
+            });
+            await cap.Plugins.Share.share({
+              title: subject,
+              text: `Sharing book: ${book.title}`,
+              files: [writeRes.uri],
+              dialogTitle: 'Share / Email Book'
+            });
+            fb.textContent = 'Shared successfully!';
+            return;
+          }
+
+          const file = new File([dataOrContent], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: subject, text: `Sharing book: ${book.title}`, files: [file] });
+            fb.textContent = 'Shared successfully!';
+          } else {
+            await navigator.share({ title: subject, text: buildBookPlainText(book) });
+            fb.textContent = 'Shared text successfully!';
+          }
+        } catch (err) {
+          if (err?.name !== 'AbortError' && !String(err).includes('Share canceled')) {
+            fb.textContent = 'Could not open share sheet. Try Email App or Download.';
+          }
+        }
+      });
+
+      document.getElementById('btnOpenMailto').addEventListener('click', async () => {
+        const book = getBook(sharingBookId);
+        if (!book) return;
+        const to = document.getElementById('shareEmailTo').value.trim();
+        const subject = document.getElementById('shareEmailSubject').value.trim() || book.title;
+        const fmt = document.getElementById('shareFormatSelect').value;
+        const fb = document.getElementById('shareFeedback');
+
+        const fullText = fmt === 'markdown' ? buildBookMarkdown(book) : buildBookPlainText(book);
+        let body = fullText;
+        if (encodeURIComponent(fullText).length > 1650) {
+          try { await navigator.clipboard.writeText(fullText); } catch {}
+          body = fullText.slice(0, 700) + '\n\n...\n[Full book copied to clipboard — paste here, or attach the .epub / .html file!]';
+          fb.textContent = 'Full text copied to clipboard! Opening email app...';
+        } else {
+          fb.textContent = 'Opening email app...';
+        }
+        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+
+      document.getElementById('btnDownloadEpubBook').addEventListener('click', async () => {
+        const book = getBook(sharingBookId);
+        if (!book) return;
+        const fb = document.getElementById('shareFeedback');
+        fb.textContent = 'Generating EPUB3...';
+        const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'book';
+        const blob = await buildBookEpub3Blob(book);
+        downloadBlobFile(`${slug}.epub`, blob);
+        fb.textContent = 'Downloaded EPUB3 (.epub) ebook!';
+      });
+      document.getElementById('btnDownloadHtmlBook').addEventListener('click', () => {
+        const book = getBook(sharingBookId);
+        if (!book) return;
+        downloadFile(`${safeFileName(book.title)}.html`, buildBookStandaloneHtml(book), 'text/
