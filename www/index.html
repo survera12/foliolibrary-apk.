@@ -412,7 +412,53 @@
       scroll-snap-align: center;
     }
     .album-grid.scroll-layout .album-card-img-wrap { aspect-ratio: 4 / 3; }
-    .album-grid.story-layout { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; width: 100%; }
+    .story-scroll-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 32px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .story-scroll-bar.active { display: flex; }
+
+    .album-grid.story-layout {
+      grid-template-columns: 1fr;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+      max-height: 66dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: y proximity;
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding-bottom: 36px;
+    }
+    .album-grid.story-layout .album-card {
+      scroll-snap-align: start;
+    }
+    .album-grid.story-layout.side-scroll {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      max-width: 100%;
+      max-height: none;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      gap: 18px;
+      padding: 20px 28px 30px;
+    }
+    .album-grid.story-layout.side-scroll .album-card {
+      flex: 0 0 88%;
+      max-width: 500px;
+      scroll-snap-align: center;
+    }
     .album-card { background: #fff; color: #2a241e; border: 1px solid #e2d9c8; border-radius: 4px; padding: 10px 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: flex; flex-direction: column; gap: 8px; position: relative; transition: transform 0.18s ease; }
     [data-theme="dark"] .album-card { background: #2b2622; color: #ebe5dc; border-color: #3d362f; }
     .album-grid.polaroid-layout .album-card:nth-child(odd) { transform: rotate(-1.3deg); }
@@ -849,6 +895,18 @@
                     <button class="mode-btn" data-album-layout="grid">Grid</button>
                     <button class="mode-btn" data-album-layout="story">Story</button>
                     <button class="mode-btn" data-album-layout="scroll">Scroll</button>
+                  </div>
+                </div>
+                <div id="storyScrollControls" class="story-scroll-bar">
+                  <div class="mode-switch" id="storyDirSwitch">
+                    <button type="button" class="mode-btn active" data-story-dir="vertical">↕ Down Scroll</button>
+                    <button type="button" class="mode-btn" data-story-dir="horizontal">↔ Side Scroll</button>
+                  </div>
+                  <div style="display:flex; gap:5px;">
+                    <button type="button" class="btn btn-sm" data-story-jump="start" title="Scroll to Start">⏮</button>
+                    <button type="button" class="btn btn-sm" data-story-jump="prev" title="Previous Photo">‹</button>
+                    <button type="button" class="btn btn-sm" data-story-jump="next" title="Next Photo">›</button>
+                    <button type="button" class="btn btn-sm" data-story-jump="end" title="Scroll to End">⏭</button>
                   </div>
                 </div>
                 <div id="albumGrid" class="album-grid polaroid-layout"></div>
@@ -2849,9 +2907,15 @@
       }
 
       function renderAlbum(note) {
-        const grid = document.getElementById('albumGrid'), album = note.album || { layout: 'polaroid', items: [] }, layout = album.layout || 'polaroid';
-        grid.className = `album-grid ${layout}-layout`;
+       const grid = document.getElementById('albumGrid'), album = note.album || { layout: 'polaroid', items: [] }, layout = album.layout || 'polaroid';
+        const storyDir = album.storyDir || 'vertical';
+        grid.className = `album-grid ${layout}-layout${layout === 'story' && storyDir === 'horizontal' ? ' side-scroll' : ''}`;
         document.querySelectorAll('#albumLayoutSwitch [data-album-layout]').forEach(btn => btn.classList.toggle('active', btn.dataset.albumLayout === layout));
+        const storyBar = document.getElementById('storyScrollControls');
+        if (storyBar) {
+          storyBar.classList.toggle('active', layout === 'story');
+          storyBar.querySelectorAll('[data-story-dir]').forEach(btn => btn.classList.toggle('active', btn.dataset.storyDir === storyDir));
+        }
         const items = album.items || [];
         if (!items.length) {
           grid.innerHTML = `<div style="grid-column:1 / -1;text-align:center;padding:42px 16px;color:var(--text-muted);"><div style="font-size:2.4rem;margin-bottom:8px;">🖼️</div><p style="margin:0;">Your photo album is empty. Snap a photo or add pictures!</p></div>`;
@@ -3304,8 +3368,30 @@ function openBookModal(bookId = null, defaultShelf = '') {
 
       document.getElementById('btnAlbumCamera').addEventListener('click', async () => { const d = await takePictureDataUrl(); if (d) await attachDataUrlToCurrentNote(d, 'Album Photo'); });
       document.getElementById('btnAlbumAddPhotos').addEventListener('click', () => document.getElementById('imageUploadInput').click());
+      document.getElementById('storyScrollControls').addEventListener('click', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'album') return;
+        const dirBtn = e.target.closest('[data-story-dir]');
+        if (dirBtn) {
+          loc.note.album = loc.note.album || { layout: 'story', items: [] };
+          loc.note.album.storyDir = dirBtn.dataset.storyDir;
+          saveState();
+          renderAlbum(loc.note);
+          return;
+        }
+        const jumpBtn = e.target.closest('[data-story-jump]');
+        if (!jumpBtn) return;
+        const grid = document.getElementById('albumGrid');
+        const isHoriz = grid.classList.contains('side-scroll');
+        const act = jumpBtn.dataset.storyJump;
+        const step = isHoriz ? Math.round(grid.clientWidth * 0.85) : Math.round(grid.clientHeight * 0.8);
+        if (act === 'start') grid.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        else if (act === 'end') grid.scrollTo({ top: grid.scrollHeight, left: grid.scrollWidth, behavior: 'smooth' });
+        else if (act === 'prev') grid.scrollBy({ top: isHoriz ? 0 : -step, left: isHoriz ? -step : 0, behavior: 'smooth' });
+        else if (act === 'next') grid.scrollBy({ top: isHoriz ? 0 : step, left: isHoriz ? step : 0, behavior: 'smooth' });
+      });
       document.getElementById('albumLayoutSwitch').addEventListener('click', e => {
-        const btn = e.target.closest('[data-album-layout]'), loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+       const btn = e.target.closest('[data-album-layout]'), loc = findNoteLocation(getBook(currentBookId), currentNoteId);
         if (btn && loc?.note.type === 'album') { loc.note.album = loc.note.album || { layout: 'polaroid', items: [] }; loc.note.album.layout = btn.dataset.albumLayout; saveState(); renderAlbum(loc.note); }
       });
       document.getElementById('albumGrid').addEventListener('input', e => {
@@ -3852,7 +3938,7 @@ function openBookModal(bookId = null, defaultShelf = '') {
         el.addEventListener('touchstart', e => {
           if (e.touches.length !== 1) return;
           const t = e.target;
-          blocked = Boolean(t.closest('.note-photos-strip, .format-bar, .mood-pills, .sheet-grid-wrap, .album-toolbar, .album-grid.scroll-layout, #scanImageStage'));
+          blocked = Boolean(t.closest('.note-photos-strip, .format-bar, .mood-pills, .sheet-grid-wrap, .album-toolbar, .story-scroll-bar, .album-grid.scroll-layout, .album-grid.side-scroll, #scanImageStage'));
           sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
         }, { passive: true });
         el.addEventListener('touchend', e => {
