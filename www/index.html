@@ -4336,4 +4336,80 @@
       document.getElementById('btnDownloadHtmlBook').addEventListener('click', () => {
         const book = getBook(sharingBookId);
         if (!book) return;
-        downloadFile(`${safeFileName(book.title)}.html`, buildBookStandaloneHtml(book), 'text/
+        downloadFile(`${safeFileName(book.title)}.html`, buildBookStandaloneHtml(book), 'text/html');
+        document.getElementById('shareFeedback').textContent = 'Downloaded HTML file (with photos & budgets)!';
+      });
+
+      document.getElementById('btnDownloadMdBook').addEventListener('click', () => {
+        const book = getBook(sharingBookId);
+        if (!book) return;
+        downloadFile(`${safeFileName(book.title)}.md`, buildBookMarkdown(book), 'text/markdown');
+        document.getElementById('shareFeedback').textContent = 'Downloaded Markdown (.md) file!';
+      });
+
+      document.getElementById('btnCopyShareText').addEventListener('click', async () => {
+        const book = getBook(sharingBookId);
+        if (!book) return;
+        const fmt = document.getElementById('shareFormatSelect').value;
+        const text = fmt === 'markdown' ? buildBookMarkdown(book) : buildBookPlainText(book);
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById('shareFeedback').textContent = 'Copied entire book to clipboard!';
+        } catch {
+          document.getElementById('shareFeedback').textContent = 'Clipboard permission denied.';
+        }
+      });
+
+      function exportBackup() {
+        downloadFile(`foliolibrary-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state), 'application/json');
+      }
+      function triggerRestore() {
+        document.getElementById('importFileInput').click();
+      }
+      document.getElementById('btnExportData').addEventListener('click', exportBackup);
+      document.getElementById('btnMobileBackup').addEventListener('click', exportBackup);
+      document.getElementById('btnImportData').addEventListener('click', triggerRestore);
+      document.getElementById('btnMobileRestore').addEventListener('click', triggerRestore);
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!Array.isArray(imported.books)) throw new Error();
+            if (!confirm(`Restore ${imported.books.length} book(s)? This replaces your current library.`)) return;
+            state = { shelfViewMode: 'covers', ...imported, images: imported.images || {} };
+            await dbSet(DB_KEY, state);
+            applyTheme();
+            showLibraryView();
+          } catch {
+            alert('Invalid FolioLibrary backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      (async () => {
+        try {
+          await initStorage();
+        } catch (e) {
+          console.warn(e);
+        }
+        applyTheme();
+        showLibraryView();
+        setupBackButtonPrevention();
+        if (isMobile()) {
+          document.getElementById('btnMobileBackup').style.display = 'inline-flex';
+          document.getElementById('btnMobileRestore').style.display = 'inline-flex';
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
