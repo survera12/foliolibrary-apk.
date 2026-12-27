@@ -8,15 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FolioLibrary" />
   <link rel="manifest" href="manifest.json" />
-  <title>FolioLibrary — Books, Notes, Budgets & Scanner</title>
+  <title>FolioLibrary — Books, Journals, Albums & EPUB3</title>
   <style>
     :root {
-      --bg-app: #f3ede2;
-      --bg-surface: #fffdf9;
-      --bg-sidebar: #efeae0;
-      --bg-hover: #e7e0d3;
+      --bg-app: #efe9dc;
+      --bg-surface: #fffdf8;
+      --bg-sidebar: #eae3d5;
+      --bg-hover: #e2d9c8;
       --bg-input: #ffffff;
-      --border: #dfd7c8;
+      --border: #dcd2c0;
       --text-main: #2a241e;
       --text-muted: #6f6558;
       --text-faint: #9a8f80;
@@ -27,6 +27,8 @@
       --warn: #b7791f;
       --star: #d99b26;
       --code-bg: #efeae0;
+      --journal-line: rgba(105, 135, 175, 0.20);
+      --journal-margin: rgba(190, 75, 75, 0.28);
 
       --wood-crown: #7c4d28;
       --wood-frame-light: #966137;
@@ -42,7 +44,8 @@
       --plaque-border: #8e6c2b;
 
       --shadow-sm: 0 2px 6px rgba(42, 36, 30, 0.08);
-      --shadow-md: 0 10px 28px rgba(42, 36, 30, 0.16);
+      --shadow-md: 0 10px 28px rgba(42, 36, 30, 0.14);
+      --shadow-sheet: 0 6px 26px rgba(42, 30, 18, 0.10);
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-serif: Georgia, "Times New Roman", Cambria, serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -51,10 +54,10 @@
     }
 
     [data-theme="dark"] {
-      --bg-app: #151210;
-      --bg-surface: #221f1c;
-      --bg-sidebar: #1d1a17;
-      --bg-hover: #2d2823;
+      --bg-app: #141210;
+      --bg-surface: #211e1b;
+      --bg-sidebar: #1b1815;
+      --bg-hover: #2c2722;
       --bg-input: #27231f;
       --border: #36302a;
       --text-main: #ebe5dc;
@@ -67,6 +70,8 @@
       --warn: #fbbf24;
       --star: #eab308;
       --code-bg: #2c2722;
+      --journal-line: rgba(160, 185, 220, 0.12);
+      --journal-margin: rgba(220, 95, 95, 0.25);
 
       --wood-crown: #3c2317;
       --wood-frame-light: #4a2c1d;
@@ -83,6 +88,7 @@
 
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
       --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --shadow-sheet: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -110,7 +116,7 @@
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
     .topbar {
-      min-height: 56px;
+      min-height: 54px;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
       padding: 6px 16px;
@@ -144,16 +150,17 @@
       place-items: center;
       font-size: 1rem;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 500;
       border: 1px solid var(--border);
       background: var(--bg-surface);
@@ -164,18 +171,18 @@
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn-danger { color: var(--danger); }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
-    .btn-icon { width: 36px; height: 36px; padding: 0; }
+    .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
+    .btn-icon { width: 35px; height: 35px; padding: 0; }
 
-    .global-search-wrap { position: relative; flex: 1; min-width: 0; max-width: 380px; }
+    .global-search-wrap { position: relative; flex: 1; min-width: 0; max-width: 360px; }
     .search-input {
       width: 100%;
       min-width: 0;
-      padding: 8px 10px 8px 30px;
+      padding: 7px 10px 7px 30px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-app);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
     }
     .search-input:focus { border-color: var(--accent); background: var(--bg-input); }
@@ -186,7 +193,7 @@
       transform: translateY(-50%);
       color: var(--text-faint);
       pointer-events: none;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
     .search-dropdown {
@@ -239,6 +246,13 @@
 
     .library-title-group h1 { margin: 0; font-family: var(--font-serif); font-size: 1.7rem; }
     .library-title-group p { margin: 3px 0 0; color: var(--text-muted); font-size: 0.88rem; }
+
+    .library-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     .library-controls-row {
       max-width: 1180px;
@@ -381,10 +395,7 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      box-shadow:
-        -3px 0 0 rgba(0, 0, 0, 0.22) inset,
-        -2px 0 6px rgba(0, 0, 0, 0.35),
-        6px 0 12px rgba(0, 0, 0, 0.38);
+      box-shadow: -3px 0 0 rgba(0, 0, 0, 0.22) inset, -2px 0 6px rgba(0, 0, 0, 0.35), 6px 0 12px rgba(0, 0, 0, 0.38);
       transition: transform 0.22s ease, box-shadow 0.22s ease;
       overflow: hidden;
       user-select: none;
@@ -519,7 +530,7 @@
     }
     .cover-preview-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-    /* ================= BOOK WORKSPACE ================= */
+    /* ================= BOOK WORKSPACE & CLEAN BOOK SHEET ================= */
     .book-view { flex: 1; display: none; overflow: hidden; position: relative; min-height: 0; }
     .book-view.active { display: flex; }
 
@@ -576,7 +587,7 @@
 
     .note-nav-item {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
+      padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.86rem;
     }
     .note-nav-item:hover { background: var(--bg-hover); }
     .note-nav-item.active {
@@ -594,9 +605,14 @@
       gap: 6px;
     }
 
+    /* Clean Desk Backdrop Around Book Sheet */
     .note-workspace {
-      flex: 1; display: flex; flex-direction: column; background: var(--bg-surface);
-      overflow: hidden; min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+      overflow: hidden;
+      min-width: 0;
     }
 
     .note-empty-state {
@@ -605,26 +621,158 @@
     }
 
     .note-toolbar-top {
-      padding: 10px 18px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
-    .note-meta-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .note-meta-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .btn-mobile-toc { display: none; }
 
     .chapter-select {
-      padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--bg-app); font-size: 0.82rem; outline: none; max-width: 150px;
+      padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-app); font-size: 0.8rem; outline: none; max-width: 140px;
     }
 
     .mode-switch { display: flex; background: var(--bg-app); border: 1px solid var(--border); border-radius: 7px; padding: 2px; }
-    .mode-btn { padding: 5px 10px; font-size: 0.8rem; border-radius: 5px; color: var(--text-muted); font-weight: 500; }
+    .mode-btn { padding: 4px 10px; font-size: 0.78rem; border-radius: 5px; color: var(--text-muted); font-weight: 600; }
     .mode-btn.active { background: var(--bg-surface); color: var(--text-main); box-shadow: var(--shadow-sm); }
 
-    .note-title-bar { padding: 14px 24px 8px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .format-bar {
+      padding: 6px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .fmt-btn { padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .fmt-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .fmt-sep { width: 1px; height: 15px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
+
+    /* Centered Book Sheet Container */
+    .book-sheet-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .book-sheet {
+      width: 100%;
+      max-width: 780px;
+      min-height: calc(100% - 10px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle left book binding crease on the sheet */
+    .book-sheet::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: linear-gradient(to right, rgba(0,0,0,0.06), transparent);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Journal Lined Paper Styling */
+    .book-sheet.journal-style {
+      padding-left: 16px;
+    }
+    .book-sheet.journal-style::after {
+      content: "";
+      position: absolute;
+      left: 44px;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--journal-margin);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sheet-running-header {
+      padding: 12px 32px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-faint);
+      font-family: var(--font-sans);
+    }
+
+    .journal-meta-bar {
+      display: none;
+      padding: 10px 32px;
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      background: rgba(139, 69, 19, 0.03);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .journal-meta-bar.active { display: flex; }
+
+    .journal-date-input {
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-family: var(--font-serif);
+    }
+
+    .mood-pills { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .mood-btn {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      border: 1px solid transparent;
+      background: var(--bg-app);
+      color: var(--text-muted);
+    }
+    .mood-btn.active {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .note-title-bar { padding: 14px 32px 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .book-sheet.journal-style .note-title-bar,
+    .book-sheet.journal-style .sheet-running-header,
+    .book-sheet.journal-style .journal-meta-bar {
+      padding-left: 58px;
+    }
+
     .note-title-input {
       width: 100%; border: none; background: transparent; font-family: var(--font-serif);
-      font-size: 1.7rem; font-weight: 700; outline: none;
+      font-size: 1.75rem; font-weight: 700; outline: none;
     }
     .note-title-input::placeholder { color: var(--text-faint); }
 
@@ -632,22 +780,14 @@
     .tag-chip {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 9px; border-radius: 999px; background: var(--bg-sidebar);
-      font-size: 0.76rem; color: var(--text-muted);
+      font-size: 0.75rem; color: var(--text-muted);
     }
     .tag-remove { font-size: 0.9rem; color: var(--text-faint); }
     .tag-remove:hover { color: var(--danger); }
-    .tag-input { border: none; background: transparent; font-size: 0.82rem; outline: none; min-width: 100px; }
-
-    .format-bar {
-      padding: 6px 18px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      background: var(--bg-app); display: flex; align-items: center; gap: 4px; overflow-x: auto; flex-shrink: 0;
-    }
-    .fmt-btn { padding: 5px 9px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-    .fmt-btn:hover { background: var(--bg-hover); color: var(--text-main); }
-    .fmt-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
+    .tag-input { border: none; background: transparent; font-size: 0.8rem; outline: none; min-width: 90px; }
 
     .note-photos-strip {
-      display: none; padding: 10px 24px; border-bottom: 1px solid var(--border);
+      display: none; padding: 10px 32px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
       background: var(--bg-app); gap: 10px; overflow-x: auto; align-items: center; flex-shrink: 0;
     }
     .note-photos-strip.has-photos { display: flex; }
@@ -663,27 +803,48 @@
     }
     .photo-card-del:hover { background: var(--danger); }
 
-    .editor-area { flex: 1; display: flex; overflow: hidden; }
-    .editor-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .editor-area { flex: 1; display: flex; min-height: 420px; }
+    .editor-pane { flex: 1; display: flex; flex-direction: column; position: relative; }
     .editor-pane.hidden { display: none; }
 
     .note-textarea {
-      flex: 1; width: 100%; border: none; outline: none; resize: none;
-      padding: 18px 24px 60px; background: transparent;
-      font-family: var(--font-mono); font-size: 0.94rem; line-height: 1.7;
+      flex: 1;
+      width: 100%;
+      min-height: 420px;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px 32px 60px;
+      background: transparent;
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      line-height: 30px;
+    }
+    .book-sheet.journal-style .note-textarea {
+      padding-left: 58px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        var(--journal-line) 29px,
+        var(--journal-line) 30px
+      );
+      background-position: 0 16px;
+      background-attachment: local;
     }
     .editor-pane.drag-over { outline: 2px dashed var(--accent); outline-offset: -8px; background: rgba(139,69,19,0.04); }
 
-    .reader-pane { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 28px 80px; border-left: 1px solid var(--border); background: var(--bg-surface); }
+    .reader-pane { flex: 1; padding: 16px 32px 60px; border-left: 1px solid var(--border); background: transparent; }
     .reader-pane.full { border-left: none; }
     .reader-pane.hidden { display: none; }
+    .book-sheet.journal-style .reader-pane { padding-left: 58px; }
 
-    .reader-content { max-width: 720px; margin: 0 auto; font-family: var(--font-serif); font-size: 1.06rem; line-height: 1.76; }
-    .reader-content h1, .reader-content h2, .reader-content h3 { margin-top: 1.35em; margin-bottom: 0.5em; line-height: 1.25; }
-    .reader-content h1 { font-size: 1.65rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-    .reader-content h2 { font-size: 1.35rem; }
-    .reader-content h3 { font-size: 1.14rem; }
-    .reader-content p { margin: 0.8em 0; }
+    .reader-content { max-width: 100%; margin: 0 auto; font-family: var(--font-serif); font-size: 1.05rem; line-height: 1.78; }
+    .reader-content h1, .reader-content h2, .reader-content h3 { margin-top: 1.25em; margin-bottom: 0.45em; line-height: 1.25; }
+    .reader-content h1 { font-size: 1.6rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .reader-content h2 { font-size: 1.32rem; }
+    .reader-content h3 { font-size: 1.12rem; }
+    .reader-content p { margin: 0.75em 0; }
     .reader-content blockquote {
       margin: 1em 0; padding: 8px 16px; border-left: 4px solid var(--accent);
       background: var(--bg-app); color: var(--text-muted); font-style: italic; border-radius: 0 6px 6px 0;
@@ -698,13 +859,96 @@
 
     .note-figure { margin: 1.2em 0; text-align: center; }
     .note-figure img {
-      max-width: 100%; max-height: 480px; border-radius: 8px;
+      max-width: 100%; max-height: 460px; border-radius: 8px;
       box-shadow: var(--shadow-sm); border: 1px solid var(--border); cursor: zoom-in; object-fit: contain;
     }
     .note-figure figcaption { margin-top: 6px; font-family: var(--font-sans); font-size: 0.8rem; color: var(--text-muted); }
 
     .task-item { list-style: none; margin-left: -20px; display: flex; align-items: baseline; gap: 8px; }
     .task-item input[type="checkbox"] { accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
+
+    /* ================= PHOTO ALBUM ================= */
+    .album-container {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+    .album-container.active { display: flex; }
+
+    .album-toolbar {
+      padding: 10px 32px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .album-grid {
+      padding: 24px 32px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 22px;
+    }
+    .album-grid.story-layout {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .album-card {
+      background: #fff;
+      color: #2a241e;
+      border: 1px solid #e2d9c8;
+      border-radius: 4px;
+      padding: 10px 10px 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      transition: transform 0.18s ease;
+    }
+    [data-theme="dark"] .album-card {
+      background: #2b2622;
+      color: #ebe5dc;
+      border-color: #3d362f;
+    }
+    .album-grid.polaroid-layout .album-card:nth-child(odd) { transform: rotate(-1.3deg); }
+    .album-grid.polaroid-layout .album-card:nth-child(even) { transform: rotate(1.1deg); }
+    .album-grid.polaroid-layout .album-card:hover { transform: rotate(0deg) scale(1.02); z-index: 2; }
+
+    .album-card-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 2px;
+      background: var(--bg-app);
+      position: relative;
+    }
+    .album-grid.story-layout .album-card-img-wrap { aspect-ratio: 16 / 10; }
+    .album-card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block;
+    }
+
+    .album-caption-input {
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-style: italic;
+      outline: none;
+      width: 100%;
+      padding: 2px 4px;
+      border-bottom: 1px solid transparent;
+    }
+    .album-caption-input:focus { border-bottom-color: var(--accent); }
+    .album-date-tag { font-size: 0.7rem; color: var(--text-faint); text-align: center; }
 
     /* ================= SPREADSHEET & MONEY BUDGET ================= */
     .sheet-container { flex: 1; display: none; flex-direction: column; overflow: hidden; }
@@ -716,55 +960,24 @@
     .sheet-hint { margin-left: auto; font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
 
     .budget-summary-bar {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 20px;
-      background: var(--bg-app);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+      display: none; flex-direction: column; gap: 10px;
+      padding: 12px 20px; background: var(--bg-app); border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
     .budget-summary-bar.active { display: flex; }
 
-    .budget-cards {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .budget-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .budget-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 12px; display: flex; flex-direction: column; gap: 2px;
     }
     .budget-card-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
-    .budget-card-val { font-size: 1.08rem; font-weight: 700; font-family: var(--font-sans); }
+    .budget-card-val { font-size: 1.08rem; font-weight: 700; }
     .budget-card-val.pos { color: var(--success); }
     .budget-card-val.neg { color: var(--danger); }
 
-    .budget-meter-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-    .budget-meter-track {
-      flex: 1;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--border);
-      overflow: hidden;
-    }
-    .budget-meter-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--success);
-      transition: width 0.2s, background 0.2s;
-    }
+    .budget-meter-row { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--text-muted); }
+    .budget-meter-track { flex: 1; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .budget-meter-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.2s, background 0.2s; }
 
     .sheet-grid-wrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 20px 60px; }
     .sheet-table { border-collapse: collapse; min-width: 100%; background: var(--bg-surface); font-size: 0.9rem; }
@@ -781,15 +994,15 @@
     }
     .sheet-cell-input:focus { background: var(--bg-input); box-shadow: inset 0 0 0 2px var(--accent); }
     .sheet-row-header .sheet-cell-input { font-weight: 700; background: rgba(139, 69, 19, 0.05); }
-    .sheet-row-income td:first-of-type .sheet-cell-input,
     .sheet-row-income .sheet-cell-input { background: rgba(36, 107, 59, 0.06); }
 
     .note-statusbar {
-      height: 32px; padding: 0 18px; border-top: 1px solid var(--border);
+      height: 30px; padding: 0 18px; border-top: 1px solid var(--border);
       background: var(--bg-sidebar); display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.75rem; color: var(--text-muted); flex-shrink: 0;
+      font-size: 0.74rem; color: var(--text-muted); flex-shrink: 0;
     }
 
+    /* ================= MODALS & NEWSSTAND ================= */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -798,8 +1011,9 @@
 
     .modal {
       background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; box-shadow: var(--shadow-md);
+      width: 100%; max-width: 540px; max-height: 92dvh; overflow-y: auto; box-shadow: var(--shadow-md);
     }
+    .modal-wide { max-width: 720px; }
 
     .modal-header {
       padding: 15px 18px; border-bottom: 1px solid var(--border);
@@ -832,6 +1046,38 @@
       border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; line-height: 1.45;
     }
 
+    .newsstand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 48dvh;
+      overflow-y: auto;
+    }
+    .newsstand-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-app);
+    }
+    .newsstand-item-cover {
+      width: 44px;
+      height: 60px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+    .newsstand-item-info { min-width: 0; flex: 1; }
+    .newsstand-item-title { font-weight: 700; font-size: 0.92rem; }
+    .newsstand-item-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
     .camera-video { width: 100%; max-height: 55dvh; border-radius: 10px; background: #000; object-fit: cover; }
 
     .scan-preview-wrap { display: none; flex-direction: column; gap: 8px; }
@@ -856,17 +1102,25 @@
     .scan-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
 
     .lightbox {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9);
       display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 200;
     }
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 95vw; max-height: 82dvh; border-radius: 8px; object-fit: contain; }
+    .lightbox img { max-width: 94vw; max-height: 80dvh; border-radius: 8px; object-fit: contain; }
     .lightbox-caption { color: #e5e5e5; margin-top: 10px; font-size: 0.9rem; text-align: center; }
     .lightbox-close {
       position: absolute; top: calc(14px + var(--safe-top)); right: 18px;
       width: 38px; height: 38px; border-radius: 50%;
       background: rgba(255,255,255,0.18); color: #fff; font-size: 1.2rem; display: grid; place-items: center;
     }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,0.18); color: #fff; font-size: 1.3rem; display: none; place-items: center;
+    }
+    .lightbox-nav.visible { display: grid; }
+    .lightbox-prev { left: 14px; }
+    .lightbox-next { right: 14px; }
 
     .app-toast {
       position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom));
@@ -884,7 +1138,7 @@
       .brand span { display: none; }
       .hide-mobile { display: none !important; }
       .library-view { padding: 12px 10px 44px; }
-      .library-title-group h1 { font-size: 1.4rem; }
+      .library-title-group h1 { font-size: 1.38rem; }
 
       .shelf-bay { border-left-width: 10px; border-right-width: 10px; }
       .shelf-bay::before { left: -10px; }
@@ -907,12 +1161,24 @@
       }
       .book-sidebar.drawer-open { transform: translateX(0); }
 
-      .note-toolbar-top { padding: 8px 12px; }
-      .note-title-bar { padding: 12px 16px 6px; }
-      .note-title-input { font-size: 1.45rem !important; }
-      .note-textarea { padding: 14px 16px 60px; }
-      .note-photos-strip { padding: 8px 14px; }
-      .reader-pane { padding: 16px 18px 70px; border-left: none; }
+      .note-toolbar-top { padding: 8px 10px; }
+      .book-sheet-scroll { padding: 10px 8px 32px; }
+      .sheet-running-header { padding: 10px 18px 0; }
+      .note-title-bar { padding: 10px 18px 8px; }
+      .note-title-input { font-size: 1.4rem !important; }
+      .note-textarea { padding: 12px 18px 50px; }
+      .reader-pane { padding: 12px 18px 50px; border-left: none; }
+      .book-sheet.journal-style { padding-left: 8px; }
+      .book-sheet.journal-style::after { left: 26px; }
+      .book-sheet.journal-style .note-title-bar,
+      .book-sheet.journal-style .sheet-running-header,
+      .book-sheet.journal-style .journal-meta-bar,
+      .book-sheet.journal-style .note-textarea,
+      .book-sheet.journal-style .reader-pane { padding-left: 36px; }
+      .journal-meta-bar { padding: 8px 18px; }
+      .note-photos-strip { padding: 8px 16px; }
+      .album-toolbar { padding: 8px 14px; }
+      .album-grid { padding: 16px 14px 36px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .format-bar, .sheet-toolbar { padding: 6px 12px; }
       .budget-summary-bar { padding: 10px 12px; }
       .budget-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -927,7 +1193,7 @@
     <div class="topbar-left">
       <button id="btnBackToLibrary" class="btn btn-sm" style="display:none;">← Library</button>
       <div class="brand" id="brandHome">
-        <div class="brand-icon" style="overflow:hidden;"><img src="./app-icon.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.textContent='📚'" /></div>
+        <div class="brand-icon"><img src="./app-icon.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.textContent='📚'" /></div>
         <span>FolioLibrary</span>
       </div>
     </div>
@@ -948,15 +1214,19 @@
   </header>
 
   <main class="app-body">
+    <!-- ================= LIBRARY VIEW ================= -->
     <section id="libraryView" class="library-view">
       <div class="library-header">
         <div class="library-title-group">
           <h1>The Grand Library</h1>
           <p id="libraryStats">Loading shelves...</p>
         </div>
-        <div id="mobileBackupControls" style="display:none; gap:8px;">
-          <button id="btnMobileBackup" class="btn btn-sm">Backup</button>
-          <button id="btnMobileRestore" class="btn btn-sm">Restore</button>
+        <div class="library-action-bar">
+          <button id="btnOpenNewsstand" class="btn btn-primary btn-sm">📰 Newspapers & Books</button>
+          <button id="btnImportEpub" class="btn btn-sm">📘 Import EPUB</button>
+          <input type="file" id="importEpubInput" accept=".epub,application/epub+zip" style="display:none;" />
+          <button id="btnMobileBackup" class="btn btn-sm" style="display:none;">Backup</button>
+          <button id="btnMobileRestore" class="btn btn-sm" style="display:none;">Restore</button>
         </div>
       </div>
 
@@ -971,6 +1241,7 @@
       <div id="shelvesContainer" class="shelves-container"></div>
     </section>
 
+    <!-- ================= BOOK WORKSPACE VIEW ================= -->
     <section id="bookView" class="book-view">
       <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
@@ -992,15 +1263,17 @@
         </div>
 
         <div class="book-search-box">
-          <input type="text" id="bookSearchInput" class="book-search-input" placeholder="Filter pages & sheets..." />
+          <input type="text" id="bookSearchInput" class="book-search-input" placeholder="Filter pages, journals & albums..." />
         </div>
 
         <div id="tocList" class="toc-list"></div>
 
         <div class="sidebar-footer">
           <button id="btnAddChapter" class="btn btn-sm">+ Chapter</button>
-          <button id="btnAddNote" class="btn btn-primary btn-sm">+ Page</button>
-          <button id="btnAddSheet" class="btn btn-sm">📊 + Sheet</button>
+          <button id="btnAddNote" class="btn btn-primary btn-sm">📄 + Sheet</button>
+          <button id="btnAddJournal" class="btn btn-sm">📔 + Journal</button>
+          <button id="btnAddAlbum" class="btn btn-sm">🖼️ + Album</button>
+          <button id="btnAddSheet" class="btn btn-sm">📊 + Table</button>
           <button id="btnAddBudget" class="btn btn-sm">💰 + Budget</button>
         </div>
       </aside>
@@ -1008,13 +1281,14 @@
       <section class="note-workspace">
         <div id="noteEmptyState" class="note-empty-state">
           <div style="font-size:2.6rem;">📖</div>
-          <h2 style="margin:0; font-family:var(--font-serif);">Open a page or start a new one</h2>
-          <p style="margin:0; max-width:340px;">Take photos, scan documents & charts into organized notes, track money budgets, and share notebooks.</p>
+          <h2 style="margin:0; font-family:var(--font-serif);">Start a page in this book</h2>
+          <p style="margin:0; max-width:360px;">Write on a clean Book Sheet, keep a lined Journal, build a Polaroid Photo Album, or track a Money Budget.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
             <button id="btnEmptyOpenToc" class="btn btn-mobile-toc">📑 Contents</button>
-            <button id="btnEmptyNewNote" class="btn btn-primary">+ New Page</button>
-            <button id="btnEmptyNewSheet" class="btn">📊 + Sheet</button>
-            <button id="btnEmptyNewBudget" class="btn">💰 + Money Budget</button>
+            <button id="btnEmptyNewNote" class="btn btn-primary">📄 Book Sheet</button>
+            <button id="btnEmptyNewJournal" class="btn">📔 Journal</button>
+            <button id="btnEmptyNewAlbum" class="btn">🖼️ Photo Album</button>
+            <button id="btnEmptyNewBudget" class="btn">💰 Money Budget</button>
           </div>
         </div>
 
@@ -1024,64 +1298,99 @@
               <button id="btnMobileToc" class="btn btn-sm btn-mobile-toc">📑 Contents</button>
               <select id="noteChapterSelect" class="chapter-select" title="Move to chapter"></select>
               <button id="btnToggleBookmark" class="btn btn-sm" title="Bookmark">☆</button>
-              <button id="btnOpenScanModal" class="btn btn-sm" title="Scan Document or Import File">📄 Scan / Import</button>
-              <button id="btnQuickNewSheet" class="btn btn-sm" title="Add Spreadsheet">📊 + Sheet</button>
-              <button id="btnQuickNewBudget" class="btn btn-sm" title="Add Money Budget">💰 + Budget</button>
-              <button id="btnShareCurrentBook" class="btn btn-sm" title="Share Notebook via Email">✉️ Share</button>
+              <button id="btnToggleJournalStyle" class="btn btn-sm" title="Switch between Book Sheet & Lined Journal">📔 Journal Style</button>
+              <button id="btnOpenScanModal" class="btn btn-sm" title="Scan Document or Import File">📄 Scan</button>
+              <button id="btnShareCurrentBook" class="btn btn-sm" title="Share / Export EPUB3 & Email">✉️ Share / EPUB3</button>
             </div>
 
             <div class="note-meta-controls">
               <div id="noteModeSwitch" class="mode-switch">
-                <button class="mode-btn" data-mode="write">Write</button>
-                <button class="mode-btn active" data-mode="split">Split</button>
+                <button class="mode-btn active" data-mode="write">Write</button>
+                <button class="mode-btn" data-mode="split">Split</button>
                 <button class="mode-btn" data-mode="read">Read</button>
               </div>
-              <button id="btnDeleteNote" class="btn btn-sm btn-danger" title="Delete">🗑️</button>
+              <button id="btnDeleteNote" class="btn btn-sm btn-danger" title="Delete Page">🗑️</button>
             </div>
           </div>
 
-          <div class="note-title-bar">
-            <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Untitled..." />
-            <div class="tags-row" id="tagsRow"></div>
-          </div>
-
+          <!-- Clean Text / Journal Format Bar -->
           <div class="format-bar" id="formatBar">
-            <button class="fmt-btn" data-fmt="camera" title="Take a Picture Now">📷 Take Photo</button>
-            <button class="fmt-btn" data-fmt="photo" title="Choose Picture from Gallery">🖼️ Gallery</button>
-            <button class="fmt-btn" data-fmt="scan" title="Scan Document & Extract Organized Text + Charts">📄 Scan Doc</button>
+            <button class="fmt-btn" data-fmt="camera">📷 Camera</button>
+            <button class="fmt-btn" data-fmt="photo">🖼️ Photo</button>
+            <button class="fmt-btn" data-fmt="scan">📄 Scan Doc</button>
             <span class="fmt-sep"></span>
-            <button class="fmt-btn" data-fmt="ol" title="Numbered List (Going Down)">1. List</button>
-            <button class="fmt-btn" data-fmt="task" title="Checklist">☑ Task</button>
+            <button class="fmt-btn" data-fmt="ol">1. List</button>
+            <button class="fmt-btn" data-fmt="task">☑ Task</button>
             <span class="fmt-sep"></span>
             <button class="fmt-btn" data-fmt="h1">H1</button>
             <button class="fmt-btn" data-fmt="h2">H2</button>
             <button class="fmt-btn" data-fmt="bold"><b>B</b></button>
             <button class="fmt-btn" data-fmt="italic"><i>I</i></button>
             <button class="fmt-btn" data-fmt="quote">❝ Quote</button>
-            <button class="fmt-btn" data-fmt="code">&lt;/&gt;</button>
           </div>
 
           <input type="file" id="imageUploadInput" accept="image/*" multiple style="display:none;" />
           <input type="file" id="cameraCaptureFallbackInput" accept="image/*" capture="environment" style="display:none;" />
 
-          <div id="notePhotosStrip" class="note-photos-strip"></div>
+          <!-- Clean Book Sheet Area (for Book Sheet, Journal, and Photo Album) -->
+          <div id="bookSheetScroll" class="book-sheet-scroll">
+            <div id="bookSheet" class="book-sheet">
+              <div class="sheet-running-header">
+                <span id="sheetChapterRunning">Chapter 1</span>
+                <span id="sheetPageTypeLabel">Book Sheet</span>
+              </div>
 
-          <div id="noteEditorArea" class="editor-area">
-            <div id="editorPane" class="editor-pane">
-              <textarea id="noteTextarea" class="note-textarea" placeholder="Write your notes here... Tap 📷 Take Photo, 🖼️ Gallery, 📄 Scan Doc, or 1. List."></textarea>
-            </div>
-            <div id="readerPane" class="reader-pane">
-              <div id="readerContent" class="reader-content"></div>
+              <!-- Journal Date, Mood & Daily Prompt -->
+              <div id="journalMetaBar" class="journal-meta-bar">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <input type="date" id="journalDateInput" class="journal-date-input" />
+                  <button id="btnJournalPrompt" type="button" class="btn btn-sm" style="padding:3px 9px;">✨ Prompt</button>
+                </div>
+                <div id="moodPills" class="mood-pills"></div>
+              </div>
+
+              <div class="note-title-bar">
+                <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Page Title..." />
+                <div class="tags-row" id="tagsRow"></div>
+              </div>
+
+              <div id="notePhotosStrip" class="note-photos-strip"></div>
+
+              <!-- Text / Journal Editor & Reader -->
+              <div id="noteEditorArea" class="editor-area">
+                <div id="editorPane" class="editor-pane">
+                  <textarea id="noteTextarea" class="note-textarea" placeholder="Begin writing on this book sheet..."></textarea>
+                </div>
+                <div id="readerPane" class="reader-pane">
+                  <div id="readerContent" class="reader-content"></div>
+                </div>
+              </div>
+
+              <!-- Photo Album Workspace -->
+              <div id="albumContainer" class="album-container">
+                <div class="album-toolbar">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button id="btnAlbumCamera" class="btn btn-primary btn-sm">📷 Take Photo</button>
+                    <button id="btnAlbumAddPhotos" class="btn btn-sm">🖼️ Add Photos</button>
+                  </div>
+                  <div class="mode-switch" id="albumLayoutSwitch">
+                    <button class="mode-btn active" data-album-layout="polaroid">Polaroid</button>
+                    <button class="mode-btn" data-album-layout="grid">Grid</button>
+                    <button class="mode-btn" data-album-layout="story">Story</button>
+                  </div>
+                </div>
+                <div id="albumGrid" class="album-grid polaroid-layout"></div>
+              </div>
             </div>
           </div>
 
           <!-- Spreadsheet & Money Budget Editor -->
           <div id="sheetContainer" class="sheet-container">
             <div class="sheet-toolbar">
-              <button id="btnToggleBudgetMode" class="btn btn-sm" title="Turn Money Budget Mode On/Off">💰 Money Budget</button>
+              <button id="btnToggleBudgetMode" class="btn btn-sm">💰 Money Budget</button>
               <button id="btnBudgetAddIncome" class="btn btn-sm" style="display:none;">+ Income</button>
               <button id="btnBudgetAddExpense" class="btn btn-sm" style="display:none;">+ Expense</button>
-              <select id="budgetCurrencySelect" class="chapter-select" style="display:none; width:auto;" title="Currency">
+              <select id="budgetCurrencySelect" class="chapter-select" style="display:none; width:auto;">
                 <option value="$">$ USD</option>
                 <option value="€">€ EUR</option>
                 <option value="£">£ GBP</option>
@@ -1097,7 +1406,6 @@
               <span class="sheet-hint">Formulas: =SUM(B2:B4), =C2-D2</span>
             </div>
 
-            <!-- Live Money Budget Summary Cards -->
             <div id="budgetSummaryBar" class="budget-summary-bar">
               <div class="budget-cards">
                 <div class="budget-card">
@@ -1139,6 +1447,51 @@
     </section>
   </main>
 
+  <!-- NEWSSTAND & FREE BOOKS DOWNLOADER MODAL -->
+  <div id="newsstandModalBackdrop" class="modal-backdrop">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📰 Newsstand & Free EPUB3 Books</h3>
+        <button id="btnCloseNewsstand" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sidebar-tabs" id="newsstandTabs">
+          <button class="sidebar-tab active" data-news-tab="newspapers">📰 Newspapers</button>
+          <button class="sidebar-tab" data-news-tab="books">📚 Free Books</button>
+        </div>
+
+        <!-- Newspapers Tab -->
+        <div id="newsstandNewspapersPane" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="info-banner">
+            Download today's live edition of any newspaper onto your <strong>Newspapers</strong> bookshelf for offline reading or EPUB3 export.
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="url" id="customRssInput" placeholder="Paste any newspaper RSS URL (optional)..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input);" />
+            <button id="btnFetchCustomRss" class="btn btn-primary btn-sm">Download</button>
+          </div>
+          <div id="newspapersList" class="newsstand-list"></div>
+        </div>
+
+        <!-- Free Books Tab -->
+        <div id="newsstandBooksPane" style="display:none; flex-direction:column; gap:10px;">
+          <div class="info-banner">
+            Search and download <strong>70,000+ free public-domain EPUB books</strong> straight onto your library shelf!
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="bookCatalogSearchInput" placeholder="Search title or author (e.g. Sherlock Holmes, Dickens)..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input);" />
+            <button id="btnSearchCatalogBooks" class="btn btn-primary btn-sm">Search</button>
+          </div>
+          <div id="freeBooksList" class="newsstand-list"></div>
+        </div>
+
+        <div id="newsstandStatus" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnDoneNewsstand" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BOOK COVER & DETAILS MODAL -->
   <div id="bookModalBackdrop" class="modal-backdrop">
     <div class="modal">
@@ -1153,11 +1506,11 @@
         </div>
         <div class="field">
           <label>Subtitle / Description</label>
-          <input type="text" id="inputBookSubtitle" placeholder="e.g. Notes, budgets & photos" />
+          <input type="text" id="inputBookSubtitle" placeholder="e.g. Notes, journals & photos" />
         </div>
         <div class="field">
           <label>Library Shelf (Category)</label>
-          <input type="text" id="inputBookShelf" list="shelfSuggestions" placeholder="e.g. Knowledge, Personal, Budget" />
+          <input type="text" id="inputBookShelf" list="shelfSuggestions" placeholder="e.g. Knowledge, Personal, Journals" />
           <datalist id="shelfSuggestions"></datalist>
         </div>
 
@@ -1281,11 +1634,11 @@
     </div>
   </div>
 
-  <!-- SHARE VIA EMAIL MODAL -->
+  <!-- SHARE & EPUB3 EXPORT MODAL -->
   <div id="shareModalBackdrop" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3>Share Notebook via Email</h3>
+        <h3>Share & Export Book (Email / EPUB3)</h3>
         <button id="btnCloseShareModal" class="tiny-btn">✕</button>
       </div>
       <div class="modal-body">
@@ -1304,6 +1657,7 @@
         <div class="field">
           <label>Include Format</label>
           <select id="shareFormatSelect">
+            <option value="epub">EPUB3 Ebook (.epub) — Apple/Google/Kindle Compatible!</option>
             <option value="html">HTML Notebook File (Includes Pictures & Budgets!)</option>
             <option value="markdown">Markdown (.md) Text</option>
             <option value="plain">Plain Readable Text</option>
@@ -1317,10 +1671,11 @@
           <button id="btnOpenMailto" class="btn" style="padding:10px;">
             ✉️ Open Default Email App (mailto:)
           </button>
-          <div style="display:flex; gap:8px;">
-            <button id="btnDownloadHtmlBook" class="btn btn-sm" style="flex:1;">⬇ Download .html</button>
-            <button id="btnDownloadMdBook" class="btn btn-sm" style="flex:1;">⬇ Download .md</button>
-            <button id="btnCopyShareText" class="btn btn-sm" style="flex:1;">📋 Copy Text</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnDownloadEpubBook" class="btn btn-sm" style="flex:1;">📘 EPUB3 (.epub)</button>
+            <button id="btnDownloadHtmlBook" class="btn btn-sm" style="flex:1;">⬇ .html</button>
+            <button id="btnDownloadMdBook" class="btn btn-sm" style="flex:1;">⬇ .md</button>
+            <button id="btnCopyShareText" class="btn btn-sm" style="flex:1;">📋 Copy</button>
           </div>
         </div>
 
@@ -1332,10 +1687,12 @@
     </div>
   </div>
 
-  <!-- IMAGE LIGHTBOX -->
+  <!-- IMAGE LIGHTBOX (With Prev/Next for Albums) -->
   <div id="lightbox" class="lightbox">
     <button id="btnCloseLightbox" class="lightbox-close">✕</button>
+    <button id="btnLightboxPrev" class="lightbox-nav lightbox-prev">‹</button>
     <img id="lightboxImg" src="" alt="" />
+    <button id="btnLightboxNext" class="lightbox-nav lightbox-next">›</button>
     <div id="lightboxCaption" class="lightbox-caption"></div>
   </div>
 
@@ -1352,6 +1709,33 @@
         '#2c4a6b', '#7c3626', '#2e5e4e', '#58416e',
         '#8b5a2b', '#36454f', '#9b2c43', '#3b6275',
         '#5a6e38', '#423832'
+      ];
+
+      const JOURNAL_MOODS = ['☀️ Sunny', '😌 Calm', '💡 Inspired', '🌧️ Reflective', '🔥 Busy', '😊 Grateful'];
+      const JOURNAL_PROMPTS = [
+        'What is one small win from today that I want to remember?',
+        'What is taking up most of my mental space right now, and how can I simplify it?',
+        'Three things I am grateful for today:',
+        'What did I learn today that changed how I think?',
+        'If tomorrow goes smoothly, what will I have accomplished?'
+      ];
+
+      const NEWSPAPER_SOURCES = [
+        { name: 'BBC World News', desc: 'Global headlines & analysis', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', color: '#8f2424' },
+        { name: 'NPR News', desc: 'US & world news stories', url: 'https://feeds.npr.org/1001/rss.xml', color: '#2b4c7e' },
+        { name: 'The New York Times (Home)', desc: 'Top stories & breaking news', url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', color: '#2b2b2b' },
+        { name: 'The Guardian World', desc: 'International journalism', url: 'https://www.theguardian.com/world/rss', color: '#1b3b6f' },
+        { name: 'NASA Breaking News', desc: 'Space, science & discovery', url: 'https://www.nasa.gov/rss/dyn/breaking_news.rss', color: '#1e3a5f' },
+        { name: 'Hacker News (Tech)', desc: 'Top technology & startup stories', url: 'https://hnrss.org/frontpage', color: '#9c4221' }
+      ];
+
+      const FEATURED_FREE_BOOKS = [
+        { id: 1342, title: 'Pride and Prejudice', author: 'Jane Austen', epub: 'https://www.gutenberg.org/ebooks/1342.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg' },
+        { id: 1661, title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', epub: 'https://www.gutenberg.org/ebooks/1661.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/1661/pg1661.cover.medium.jpg' },
+        { id: 84, title: 'Frankenstein', author: 'Mary Shelley', epub: 'https://www.gutenberg.org/ebooks/84.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg' },
+        { id: 11, title: "Alice's Adventures in Wonderland", author: 'Lewis Carroll', epub: 'https://www.gutenberg.org/ebooks/11.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/11/pg11.cover.medium.jpg' },
+        { id: 132, title: 'The Art of War', author: 'Sun Tzu', epub: 'https://www.gutenberg.org/ebooks/132.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/132/pg132.cover.medium.jpg' },
+        { id: 2680, title: 'Meditations', author: 'Marcus Aurelius', epub: 'https://www.gutenberg.org/ebooks/2680.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/2680/pg2680.cover.medium.jpg' }
       ];
 
       function createBudgetTemplateSheet() {
@@ -1404,6 +1788,7 @@
 
       function createSampleState() {
         const now = Date.now();
+        const today = new Date().toISOString().slice(0, 10);
         return {
           theme: 'light',
           activeShelfFilter: 'ALL',
@@ -1413,7 +1798,7 @@
             {
               id: 'b_models',
               title: 'Mental Models & Thinking',
-              subtitle: 'Frameworks for clear decisions',
+              subtitle: 'Book sheets, journals & photo albums',
               shelf: 'Knowledge',
               color: '#2c4a6b',
               coverImage: '',
@@ -1428,13 +1813,25 @@
                     {
                       id: 'n_first_principles',
                       type: 'note',
-                      title: 'First Principles & Visual Notes',
-                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **📷 Take Photo** to snap a picture, **🖼️ Gallery** to pick photos, or **📄 Scan Doc** to scan documents and automatically organize notes while keeping charts & graphs!`,
+                      title: 'First Principles Reasoning',
+                      content: `# First Principles Reasoning\n\n1. Identify current assumptions\n2. Break down into fundamental truths\n3. Rebuild a fresh solution\n\n> "Boil things down to their fundamental truths and reason up from there."\n\nTap **📔 Journal Style** above to write on lined journal paper, or **🖼️ + Album** in the sidebar to build a Polaroid Photo Album!`,
                       photos: [],
                       bookmarked: true,
                       tags: ['thinking', 'guide'],
                       createdAt: now - 86400000 * 2,
                       updatedAt: now - 3600000
+                    },
+                    {
+                      id: 'n_daily_journal',
+                      type: 'journal',
+                      title: 'Evening Reflections',
+                      journal: { date: today, mood: '😌 Calm' },
+                      content: `1. Organized my notes into a proper library.\n2. Captured a quick sketch from today's meeting.\n\nKeep focusing on clarity over clutter.`,
+                      photos: [],
+                      bookmarked: false,
+                      tags: ['journal'],
+                      createdAt: now - 5000000,
+                      updatedAt: now - 5000000
                     }
                   ]
                 }
@@ -1470,9 +1867,9 @@
               ]
             },
             {
-              id: 'b_journal',
-              title: 'Commonplace Journal',
-              subtitle: 'Quotes, sketches & reflections',
+              id: 'b_album_demo',
+              title: 'Memories & Travel Album',
+              subtitle: 'Polaroid photo albums & stories',
               shelf: 'Personal',
               color: '#7c3626',
               coverImage: '',
@@ -1480,18 +1877,17 @@
               updatedAt: now - 700000,
               chapters: [
                 {
-                  id: 'c_quotes',
-                  title: 'Quotes',
+                  id: 'c_albums',
+                  title: 'Albums',
                   collapsed: false,
                   notes: [
                     {
-                      id: 'n_cicero',
-                      type: 'note',
-                      title: 'On Libraries',
-                      content: `# On Libraries\n\n> "A room without books is like a body without a soul." — Marcus Tullius Cicero`,
-                      photos: [],
+                      id: 'n_sample_album',
+                      type: 'album',
+                      title: 'My First Photo Album',
+                      album: { layout: 'polaroid', items: [] },
                       bookmarked: false,
-                      tags: ['quotes'],
+                      tags: ['photos'],
                       createdAt: now - 700000,
                       updatedAt: now - 700000
                     }
@@ -1506,7 +1902,7 @@
       let state = createSampleState();
       let currentBookId = null;
       let currentNoteId = null;
-      let currentMode = window.innerWidth <= 768 ? 'write' : 'split';
+      let currentMode = 'write';
       let currentSideTab = 'contents';
       let editingBookId = null;
       let sharingBookId = null;
@@ -1523,13 +1919,16 @@
       let isCroppingChart = false;
       let cropStartPt = null;
 
+      let lightboxItems = [];
+      let lightboxIdx = 0;
+
       function showToast(msg) {
         const el = document.getElementById('appToast');
         if (!el) return;
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
       }
 
       function uid(prefix = 'id') {
@@ -1585,6 +1984,10 @@
           .replace(/'/g, '&#39;');
       }
 
+      function escapeXml(str = '') {
+        return escapeHtml(str);
+      }
+
       function getBook(id) { return state.books.find(b => b.id === id) || null; }
       function countBookNotes(book) { return (book.chapters || []).reduce((acc, ch) => acc + (ch.notes || []).length, 0); }
       function findNoteLocation(book, noteId) {
@@ -1601,6 +2004,24 @@
         return Array.from(set).sort((a, b) => a.localeCompare(b));
       }
       function isMobile() { return window.innerWidth <= 768; }
+
+      // ---------------- BINARY / BASE64 / IMAGE HELPERS ----------------
+      function uint8ToBase64(u8) {
+        let bin = '';
+        const chunk = 8192;
+        for (let i = 0; i < u8.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToUint8(b64) {
+        const clean = b64.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
+        const bin = atob(clean);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return u8;
+      }
 
       function compressDataUrl(dataUrl, maxDim = 1280, quality = 0.84, outType = 'image/jpeg') {
         return new Promise((resolve, reject) => {
@@ -1651,6 +2072,7 @@
         return compressDataUrl(raw, maxDim, quality, outType);
       }
 
+      // ---------------- CAMERA & IMAGE ATTACHMENT ----------------
       function stopWebCamera() {
         if (cameraStream) {
           cameraStream.getTracks().forEach(t => t.stop());
@@ -1680,8 +2102,7 @@
           cameraResolve = resolve;
           const modal = document.getElementById('cameraModalBackdrop');
           const video = document.getElementById('cameraVideo');
-          const errEl = document.getElementById('cameraErrorMsg');
-          errEl.textContent = '';
+          document.getElementById('cameraErrorMsg').textContent = '';
 
           try {
             cameraStream = await navigator.mediaDevices.getUserMedia({
@@ -1713,9 +2134,7 @@
             if (String(err).toLowerCase().includes('cancel')) return null;
           }
         }
-        if (navigator.mediaDevices?.getUserMedia) {
-          return await openWebCameraModal();
-        }
+        if (navigator.mediaDevices?.getUserMedia) return await openWebCameraModal();
         return await pickFileWithCapture();
       }
 
@@ -1726,6 +2145,16 @@
         const compressed = await compressDataUrl(rawDataUrl, 1200, 0.84);
         const imgId = uid('img');
         state.images[imgId] = compressed;
+
+        if (loc.note.type === 'album') {
+          loc.note.album = loc.note.album || { layout: 'polaroid', items: [] };
+          loc.note.album.items.push({ id: imgId, caption, date: new Date().toLocaleDateString() });
+          loc.note.updatedAt = Date.now();
+          saveState();
+          renderAlbum(loc.note);
+          return;
+        }
+
         loc.note.photos = loc.note.photos || [];
         loc.note.photos.push({ id: imgId, caption });
         loc.note.updatedAt = Date.now();
@@ -1745,14 +2174,19 @@
         const statusEl = document.getElementById('noteSavedStatus');
         if (statusEl) statusEl.textContent = 'Adding picture...';
 
-        loc.note.photos = loc.note.photos || [];
         for (const file of files) {
           try {
             const dataUrl = await compressImageFile(file);
             const imgId = uid('img');
             state.images[imgId] = dataUrl;
             const caption = (file.name || 'Photo').replace(/\.[^.]+$/, '');
-            loc.note.photos.push({ id: imgId, caption });
+            if (loc.note.type === 'album') {
+              loc.note.album = loc.note.album || { layout: 'polaroid', items: [] };
+              loc.note.album.items.push({ id: imgId, caption, date: new Date().toLocaleDateString() });
+            } else {
+              loc.note.photos = loc.note.photos || [];
+              loc.note.photos.push({ id: imgId, caption });
+            }
           } catch (err) {
             alert(`Could not add "${file.name}": ${err.message}`);
           }
@@ -1760,8 +2194,661 @@
 
         loc.note.updatedAt = Date.now();
         saveState();
-        renderPhotosStrip(loc.note);
-        updateReaderAndStats(loc.note);
+        if (loc.note.type === 'album') renderAlbum(loc.note);
+        else {
+          renderPhotosStrip(loc.note);
+          updateReaderAndStats(loc.note);
+        }
+      }
+
+      // ---------------- PURE-JS EPUB3 ZIP ENGINE (IMPORT & EXPORT) ----------------
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(u8) {
+        let c = 0xffffffff;
+        for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      async function deflateRaw(u8) {
+        if (typeof CompressionStream === 'undefined') return { method: 0, data: u8 };
+        try {
+          const cs = new CompressionStream('deflate-raw');
+          const ab = await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer();
+          return { method: 8, data: new Uint8Array(ab) };
+        } catch {
+          return { method: 0, data: u8 };
+        }
+      }
+
+      async function inflateRaw(u8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('Deflate unsupported in this browser.');
+        const ds = new DecompressionStream('deflate-raw');
+        const ab = await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+
+      async function packZipBlob(entries, mime = 'application/epub+zip') {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = enc.encode(entry.name);
+          const rawBytes = typeof entry.data === 'string' ? enc.encode(entry.data) : entry.data;
+          const crc = crc32(rawBytes);
+          const packed = entry.compress ? await deflateRaw(rawBytes) : { method: 0, data: rawBytes };
+
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lfh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8
+          lv.setUint16(8, packed.method, true);
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, packed.data.length, true);
+          lv.setUint32(22, rawBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+
+          const cdh = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cdh.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, packed.method, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, packed.data.length, true);
+          cv.setUint32(24, rawBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          cdh.set(nameBytes, 46);
+
+          localParts.push(lfh, packed.data);
+          centralParts.push(cdh);
+          offset += lfh.length + packed.data.length;
+        }
+
+        const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: mime });
+      }
+
+      async function unpackZipEntries(arrayBuffer) {
+        const u8 = new Uint8Array(arrayBuffer);
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        const dec = new TextDecoder();
+
+        let eocdPos = -1;
+        for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65560); i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+        }
+        if (eocdPos === -1) throw new Error('Not a valid EPUB / ZIP file.');
+
+        const totalEntries = dv.getUint16(eocdPos + 10, true);
+        const cdOffset = dv.getUint32(eocdPos + 16, true);
+        const map = new Map();
+        let ptr = cdOffset;
+
+        for (let i = 0; i < totalEntries; i++) {
+          if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+          const method = dv.getUint16(ptr + 10, true);
+          const compSize = dv.getUint32(ptr + 20, true);
+          const uncompSize = dv.getUint32(ptr + 24, true);
+          const nameLen = dv.getUint16(ptr + 28, true);
+          const extraLen = dv.getUint16(ptr + 30, true);
+          const commentLen = dv.getUint16(ptr + 32, true);
+          const localOffset = dv.getUint32(ptr + 42, true);
+          const filename = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+          ptr += 46 + nameLen + extraLen + commentLen;
+
+          if (!filename.endsWith('/')) {
+            map.set(filename, { filename, method, compSize, uncompSize, localOffset });
+          }
+        }
+
+        const readBytes = async (name) => {
+          const info = map.get(name);
+          if (!info) return null;
+          if (dv.getUint32(info.localOffset, true) !== 0x04034b50) return null;
+          const ln = dv.getUint16(info.localOffset + 26, true);
+          const le = dv.getUint16(info.localOffset + 28, true);
+          const start = info.localOffset + 30 + ln + le;
+          const compBytes = u8.subarray(start, start + info.compSize);
+          if (info.method === 0) return compBytes;
+          if (info.method === 8) return await inflateRaw(compBytes);
+          throw new Error(`Unsupported ZIP method ${info.method}`);
+        };
+
+        const readText = async (name) => {
+          const b = await readBytes(name);
+          return b ? dec.decode(b) : null;
+        };
+
+        return { map, readBytes, readText };
+      }
+
+      function resolveZipPath(baseDir, relPath) {
+        const clean = decodeURIComponent(relPath.split('#')[0].split('?')[0]);
+        if (!baseDir) return clean.replace(/^\/+/, '');
+        const parts = baseDir.split('/').filter(Boolean);
+        clean.split('/').forEach(seg => {
+          if (!seg || seg === '.') return;
+          if (seg === '..') parts.pop();
+          else parts.push(seg);
+        });
+        return parts.join('/');
+      }
+
+      async function buildBookEpub3Blob(book) {
+        const entries = [];
+        entries.push({ name: 'mimetype', data: 'application/epub+zip', compress: false });
+        entries.push({
+          name: 'META-INF/container.xml',
+          compress: true,
+          data: `<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">\n  <rootfiles>\n    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>\n  </rootfiles>\n</container>`
+        });
+
+        const css = `
+          body { font-family: Georgia, serif; line-height: 1.72; color: #222; margin: 1.5em; }
+          h1, h2, h3 { font-family: Georgia, serif; line-height: 1.25; }
+          blockquote { border-left: 3px solid #8b4513; padding-left: 1em; color: #555; font-style: italic; }
+          figure { text-align: center; margin: 1.2em 0; }
+          img { max-width: 100%; height: auto; border-radius: 6px; }
+          figcaption { font-size: 0.85em; color: #666; margin-top: 0.4em; }
+          table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.9em; }
+          th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+          th { background: #efeae0; }
+          .journal-meta { color: #6f6558; font-size: 0.9em; border-bottom: 1px dashed #ccc; padding-bottom: 6px; margin-bottom: 1em; }
+        `;
+        entries.push({ name: 'OEBPS/style.css', data: css, compress: true });
+
+        const manifestItems = [
+          `<item id="style" href="style.css" media-type="text/css"/>`,
+          `<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>`
+        ];
+        const spineItems = [];
+        const tocLinks = [];
+        const addedImageMap = new Map();
+        let imgCounter = 0;
+
+        const addImageAsset = (imgIdOrDataUrl, isRaw = false) => {
+          const dataUrl = isRaw ? imgIdOrDataUrl : state.images[imgIdOrDataUrl];
+          if (!dataUrl || !dataUrl.startsWith('data:image/')) return null;
+          const cacheKey = isRaw ? dataUrl.slice(0, 64) + dataUrl.length : imgIdOrDataUrl;
+          if (addedImageMap.has(cacheKey)) return addedImageMap.get(cacheKey);
+          const isPng = dataUrl.startsWith('data:image/png');
+          const ext = isPng ? 'png' : 'jpg';
+          const mime = isPng ? 'image/png' : 'image/jpeg';
+          imgCounter++;
+          const href = `images/img_${imgCounter}.${ext}`;
+          const itemId = `img_${imgCounter}`;
+          entries.push({ name: `OEBPS/${href}`, data: base64ToUint8(dataUrl), compress: false });
+          manifestItems.push(`<item id="${itemId}" href="${href}" media-type="${mime}"/>`);
+          addedImageMap.set(cacheKey, href);
+          return href;
+        };
+
+        // Cover image
+        if (book.coverImage && state.images[book.coverImage]) {
+          const dataUrl = state.images[book.coverImage];
+          const isPng = dataUrl.startsWith('data:image/png');
+          const coverHref = `images/cover.${isPng ? 'png' : 'jpg'}`;
+          entries.push({ name: `OEBPS/${coverHref}`, data: base64ToUint8(dataUrl), compress: false });
+          manifestItems.push(`<item id="cover-image" href="${coverHref}" media-type="${isPng ? 'image/png' : 'image/jpeg'}" properties="cover-image"/>`);
+        }
+
+        let pageNum = 0;
+        for (const ch of (book.chapters || [])) {
+          const chChildren = [];
+          for (const n of (ch.notes || [])) {
+            pageNum++;
+            const pageHref = `page_${pageNum}.xhtml`;
+            const pageId = `page_${pageNum}`;
+            let bodyHtml = '';
+
+            if (n.type === 'sheet') {
+              bodyHtml = sheetToHtmlTable(n.sheet);
+            } else if (n.type === 'album') {
+              const items = n.album?.items || [];
+              bodyHtml = items.map(it => {
+                const href = addImageAsset(it.id);
+                return href ? `<figure><img src="${href}" alt="${escapeXml(it.caption || 'Photo')}"/><figcaption>${escapeXml(it.caption || '')}${it.date ? ` (${escapeXml(it.date)})` : ''}</figcaption></figure>` : '';
+              }).join('\n') || '<p>Empty photo album.</p>';
+            } else {
+              // Convert markdown + photos with local EPUB image paths
+              let md = n.content || '';
+              md = md.replace(/!\[([^\]]*)\]\((img:\/\/([^)\s]+))\)/g, (_, alt, _full, id) => {
+                const href = addImageAsset(id);
+                return href ? `![${alt}](${href})` : '';
+              });
+              bodyHtml = renderMarkdownForEpub(md);
+              if (n.type === 'journal' && n.journal) {
+                bodyHtml = `<div class="journal-meta">${escapeXml(n.journal.date || '')} ${escapeXml(n.journal.mood || '')}</div>` + bodyHtml;
+              }
+              (n.photos || []).forEach(p => {
+                const href = addImageAsset(p.id);
+                if (href) bodyHtml += `<figure><img src="${href}" alt="${escapeXml(p.caption || 'Photo')}"/><figcaption>${escapeXml(p.caption || '')}</figcaption></figure>`;
+              });
+            }
+
+            const xhtml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en">\n<head>\n  <title>${escapeXml(n.title || 'Untitled')}</title>\n  <link rel="stylesheet" type="text/css" href="style.css"/>\n</head>\n<body>\n  <h1>${escapeXml(n.title || 'Untitled')}</h1>\n  ${bodyHtml}\n</body>\n</html>`;
+            entries.push({ name: `OEBPS/${pageHref}`, data: xhtml, compress: true });
+            manifestItems.push(`<item id="${pageId}" href="${pageHref}" media-type="application/xhtml+xml"/>`);
+            spineItems.push(`<itemref idref="${pageId}"/>`);
+            chChildren.push(`<li><a href="${pageHref}">${escapeXml(n.title || 'Untitled')}</a></li>`);
+          }
+          if (chChildren.length) {
+            tocLinks.push(`<li><span>${escapeXml(ch.title)}</span><ol>${chChildren.join('')}</ol></li>`);
+          }
+        }
+
+        if (!spineItems.length) {
+          entries.push({
+            name: 'OEBPS/page_1.xhtml',
+            compress: true,
+            data: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><title>${escapeXml(book.title)}</title></head><body><h1>${escapeXml(book.title)}</h1><p>${escapeXml(book.subtitle || '')}</p></body></html>`
+          });
+          manifestItems.push(`<item id="page_1" href="page_1.xhtml" media-type="application/xhtml+xml"/>`);
+          spineItems.push(`<itemref idref="page_1"/>`);
+          tocLinks.push(`<li><a href="page_1.xhtml">${escapeXml(book.title)}</a></li>`);
+        }
+
+        const navXhtml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en">\n<head><title>Table of Contents</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body>\n  <nav epub:type="toc" id="toc">\n    <h1>Table of Contents</h1>\n    <ol>${tocLinks.join('\n')}</ol>\n  </nav>\n</body>\n</html>`;
+        entries.push({ name: 'OEBPS/nav.xhtml', data: navXhtml, compress: true });
+
+        const modifiedIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+        const opf = `<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="en">\n  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n    <dc:identifier id="pub-id">urn:uuid:${escapeXml(book.id)}</dc:identifier>\n    <dc:title>${escapeXml(book.title)}</dc:title>\n    <dc:language>en</dc:language>\n    <dc:description>${escapeXml(book.subtitle || '')}</dc:description>\n    <meta property="dcterms:modified">${modifiedIso}</meta>\n  </metadata>\n  <manifest>\n    ${manifestItems.join('\n    ')}\n  </manifest>\n  <spine>\n    ${spineItems.join('\n    ')}\n  </spine>\n</package>`;
+        entries.push({ name: 'OEBPS/content.opf', data: opf, compress: true });
+
+        return await packZipBlob(entries, 'application/epub+zip');
+      }
+
+      function renderMarkdownForEpub(md) {
+        let html = renderMarkdown(md, []);
+        // Fix any relative EPUB image paths that resolveImageSrc skipped
+        md.split('\n').forEach(line => {
+          const m = line.match(/!\[([^\]]*)\]\((images\/[^)\s]+)\)/);
+          if (m) {
+            html += `<figure><img src="${escapeXml(m[2])}" alt="${escapeXml(m[1] || 'Photo')}"/><figcaption>${escapeXml(m[1] || '')}</figcaption></figure>`;
+          }
+        });
+        return html;
+      }
+
+      function htmlNodeToMarkdown(rootNode) {
+        const blocks = [];
+        const walkInline = (el) => {
+          if (el.nodeType === 3) return el.textContent.replace(/\s+/g, ' ');
+          if (el.nodeType !== 1) return '';
+          const tag = el.tagName.toLowerCase();
+          if (tag === 'br') return '\n';
+          const inner = Array.from(el.childNodes).map(walkInline).join('');
+          if (tag === 'strong' || tag === 'b') return inner.trim() ? `**${inner.trim()}**` : '';
+          if (tag === 'em' || tag === 'i') return inner.trim() ? `*${inner.trim()}*` : '';
+          if (tag === 'code') return inner.trim() ? `\`${inner.trim()}\`` : '';
+          if (tag === 'a') {
+            const href = el.getAttribute('href') || '';
+            return /^https?:\/\//i.test(href) ? `[${inner.trim() || href}](${href})` : inner;
+          }
+          return inner;
+        };
+
+        const walkBlock = (node) => {
+          if (node.nodeType === 3) {
+            const t = node.textContent.trim();
+            if (t) blocks.push(t);
+            return;
+          }
+          if (node.nodeType !== 1) return;
+          const tag = node.tagName.toLowerCase();
+          if (['script', 'style', 'nav'].includes(tag)) return;
+          if (/^h[1-6]$/.test(tag)) {
+            const lvl = Math.min(3, Number(tag[1]));
+            const txt = walkInline(node).trim();
+            if (txt) blocks.push(`${'#'.repeat(lvl)} ${txt}`);
+            return;
+          }
+          if (tag === 'p') {
+            const txt = walkInline(node).trim();
+            if (txt) blocks.push(txt);
+            return;
+          }
+          if (tag === 'blockquote') {
+            const txt = walkInline(node).trim();
+            if (txt) blocks.push(`> ${txt}`);
+            return;
+          }
+          if (tag === 'pre') {
+            blocks.push('```\n' + (node.textContent || '').trim() + '\n```');
+            return;
+          }
+          if (tag === 'ol' || tag === 'ul') {
+            let num = 1;
+            Array.from(node.children).forEach(li => {
+              if (li.tagName.toLowerCase() === 'li') {
+                const t = walkInline(li).trim();
+                if (t) blocks.push(`${num++}. ${t}`);
+              }
+            });
+            return;
+          }
+          Array.from(node.childNodes).forEach(walkBlock);
+        };
+
+        Array.from(rootNode.childNodes).forEach(walkBlock);
+        return blocks.join('\n\n').trim();
+      }
+
+      async function importEpubArrayBuffer(arrayBuffer, defaultShelf = 'Books', fallbackTitle = 'Imported Book', fallbackAuthor = '') {
+        const zip = await unpackZipEntries(arrayBuffer);
+        const parser = new DOMParser();
+
+        let opfPath = '';
+        const containerXml = await zip.readText('META-INF/container.xml');
+        if (containerXml) {
+          const cDoc = parser.parseFromString(containerXml, 'application/xml');
+          opfPath = cDoc.querySelector('rootfile')?.getAttribute('full-path') || '';
+        }
+        if (!opfPath) {
+          for (const k of zip.map.keys()) {
+            if (k.toLowerCase().endsWith('.opf')) { opfPath = k; break; }
+          }
+        }
+        if (!opfPath) throw new Error('Could not locate OPF package inside EPUB.');
+
+        const opfXml = await zip.readText(opfPath);
+        if (!opfXml) throw new Error('Could not read EPUB metadata.');
+        const opfDoc = parser.parseFromString(opfXml, 'application/xml');
+        const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/')) : '';
+
+        const title = opfDoc.getElementsByTagName('dc:title')[0]?.textContent?.trim()
+          || opfDoc.querySelector('title')?.textContent?.trim()
+          || fallbackTitle;
+        const author = opfDoc.getElementsByTagName('dc:creator')[0]?.textContent?.trim() || fallbackAuthor;
+
+        const manifest = new Map();
+        let coverHref = '';
+        let navHref = '';
+        let ncxHref = '';
+
+        Array.from(opfDoc.querySelectorAll('manifest > item')).forEach(item => {
+          const id = item.getAttribute('id') || '';
+          const href = item.getAttribute('href') || '';
+          const mt = item.getAttribute('media-type') || '';
+          const props = item.getAttribute('properties') || '';
+          const fullHref = resolveZipPath(opfDir, href);
+          manifest.set(id, { id, href: fullHref, mt, props });
+          if (props.includes('cover-image')) coverHref = fullHref;
+          if (props.includes('nav')) navHref = fullHref;
+          if (mt.includes('dtbncx') || fullHref.toLowerCase().endsWith('.ncx')) ncxHref = fullHref;
+        });
+
+        if (!coverHref) {
+          const coverMeta = Array.from(opfDoc.querySelectorAll('metadata > meta')).find(m => m.getAttribute('name') === 'cover');
+          const coverId = coverMeta?.getAttribute('content');
+          if (coverId && manifest.has(coverId)) coverHref = manifest.get(coverId).href;
+        }
+
+        // Map href -> TOC title from EPUB3 nav.xhtml or EPUB2 toc.ncx
+        const tocTitles = new Map();
+        if (navHref) {
+          const navHtml = await zip.readText(navHref);
+          if (navHtml) {
+            const navDir = navHref.includes('/') ? navHref.slice(0, navHref.lastIndexOf('/')) : '';
+            const nDoc = parser.parseFromString(navHtml, 'text/html');
+            nDoc.querySelectorAll('nav a[href]').forEach(a => {
+              const target = resolveZipPath(navDir, a.getAttribute('href'));
+              if (!tocTitles.has(target) && a.textContent.trim()) tocTitles.set(target, a.textContent.trim());
+            });
+          }
+        } else if (ncxHref) {
+          const ncxXml = await zip.readText(ncxHref);
+          if (ncxXml) {
+            const ncxDir = ncxHref.includes('/') ? ncxHref.slice(0, ncxHref.lastIndexOf('/')) : '';
+            const xDoc = parser.parseFromString(ncxXml, 'application/xml');
+            xDoc.querySelectorAll('navPoint').forEach(np => {
+              const lbl = np.querySelector('navLabel > text')?.textContent?.trim();
+              const src = np.querySelector('content')?.getAttribute('src');
+              if (lbl && src) tocTitles.set(resolveZipPath(ncxDir, src), lbl);
+            });
+          }
+        }
+
+        // Save cover image
+        let savedCoverId = '';
+        if (coverHref) {
+          const cBytes = await zip.readBytes(coverHref);
+          if (cBytes) {
+            const isPng = coverHref.toLowerCase().endsWith('.png');
+            const rawUrl = `data:image/${isPng ? 'png' : 'jpeg'};base64,${uint8ToBase64(cBytes)}`;
+            try {
+              savedCoverId = uid('cover');
+              state.images[savedCoverId] = await compressDataUrl(rawUrl, 900, 0.82);
+            } catch { savedCoverId = ''; }
+          }
+        }
+
+        const spineRefs = Array.from(opfDoc.querySelectorAll('spine > itemref')).map(r => r.getAttribute('idref'));
+        const spineItems = spineRefs.map(id => manifest.get(id)).filter(Boolean);
+        const pagesList = spineItems.length
+          ? spineItems
+          : Array.from(manifest.values()).filter(m => m.mt.includes('html'));
+
+        const importedNotes = [];
+        const maxChapters = Math.min(pagesList.length, 100);
+
+        for (let i = 0; i < maxChapters; i++) {
+          const item = pagesList[i];
+          if (item.href === navHref) continue;
+          const xhtml = await zip.readText(item.href);
+          if (!xhtml) continue;
+
+          const doc = parser.parseFromString(xhtml, 'text/html');
+          const body = doc.body || doc.documentElement;
+          const itemDir = item.href.includes('/') ? item.href.slice(0, item.href.lastIndexOf('/')) : '';
+
+          // Extract embedded images in this chapter
+          const photos = [];
+          const imgs = Array.from(body.querySelectorAll('img, image')).slice(0, 8);
+          for (const imgEl of imgs) {
+            const srcAttr = imgEl.getAttribute('src') || imgEl.getAttribute('xlink:href') || imgEl.getAttribute('href');
+            if (!srcAttr) continue;
+            const imgZipPath = resolveZipPath(itemDir, srcAttr);
+            const iBytes = await zip.readBytes(imgZipPath);
+            if (iBytes && iBytes.length > 200) {
+              const isPng = imgZipPath.toLowerCase().endsWith('.png');
+              const rawUrl = `data:image/${isPng ? 'png' : 'jpeg'};base64,${uint8ToBase64(iBytes)}`;
+              try {
+                const compressed = await compressDataUrl(rawUrl, 1000, 0.8);
+                const imgId = uid('img');
+                state.images[imgId] = compressed;
+                photos.push({ id: imgId, caption: imgEl.getAttribute('alt') || 'Illustration' });
+              } catch {}
+            }
+          }
+
+          const md = htmlNodeToMarkdown(body);
+          if (!md.trim() && !photos.length) continue;
+
+          const chTitle = tocTitles.get(item.href)
+            || body.querySelector('h1,h2,h3')?.textContent?.trim()
+            || `Section ${importedNotes.length + 1}`;
+
+          importedNotes.push({
+            id: uid('note'),
+            type: 'note',
+            title: chTitle.slice(0, 65),
+            content: md,
+            photos,
+            bookmarked: false,
+            tags: ['epub'],
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+
+        if (!importedNotes.length) throw new Error('No readable chapters found inside EPUB.');
+
+        const now = Date.now();
+        const newBook = {
+          id: uid('book'),
+          title,
+          subtitle: author || 'Imported EPUB3 Ebook',
+          shelf: defaultShelf,
+          color: COVER_COLORS[Math.floor(Math.random() * COVER_COLORS.length)],
+          coverImage: savedCoverId,
+          createdAt: now,
+          updatedAt: now,
+          chapters: [{
+            id: uid('ch'),
+            title: 'Chapters',
+            collapsed: false,
+            notes: importedNotes
+          }]
+        };
+        state.books.unshift(newBook);
+        saveState();
+        return newBook;
+      }
+
+      // ---------------- NETWORK FETCH FOR NEWSPAPERS & FREE BOOKS ----------------
+      async function nativeOrWebGetText(url) {
+        const cap = window.Capacitor;
+        if (cap?.isNativePlatform?.() && cap?.Plugins?.CapacitorHttp) {
+          const res = await cap.Plugins.CapacitorHttp.get({ url, responseType: 'text' });
+          if (res.status >= 400) throw new Error(`HTTP ${res.status}`);
+          return typeof res.data === 'string' ? res.data : JSON.stringify(res.data);
+        }
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return await r.text();
+      }
+
+      async function nativeOrWebGetArrayBuffer(url) {
+        const cap = window.Capacitor;
+        if (cap?.isNativePlatform?.() && cap?.Plugins?.CapacitorHttp) {
+          const res = await cap.Plugins.CapacitorHttp.get({ url, responseType: 'arraybuffer' });
+          if (res.status >= 400) throw new Error(`HTTP ${res.status}`);
+          if (typeof res.data === 'string') return base64ToUint8(res.data).buffer;
+          return res.data;
+        }
+        // Web browser fallback with CORS proxy chain
+        const attempts = [
+          url,
+          `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+        ];
+        for (const u of attempts) {
+          try {
+            const r = await fetch(u);
+            if (r.ok) return await r.arrayBuffer();
+          } catch {}
+        }
+        throw new Error('Could not download EPUB due to browser CORS. Use the Android APK or download the .epub and click Import EPUB.');
+      }
+
+      async function fetchNewspaperRss(rssUrl, paperName, coverColor = '#2c3e50') {
+        const cap = window.Capacitor;
+        let articles = [];
+
+        if (cap?.isNativePlatform?.() && cap?.Plugins?.CapacitorHttp) {
+          const xmlText = await nativeOrWebGetText(rssUrl);
+          const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+          const items = Array.from(doc.querySelectorAll('item, entry')).slice(0, 18);
+          articles = items.map(it => {
+            const title = it.querySelector('title')?.textContent?.trim() || 'Headline';
+            const link = it.querySelector('link')?.textContent?.trim() || it.querySelector('link')?.getAttribute('href') || '';
+            const pub = it.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
+            const rawDesc = it.querySelector('description, summary, content')?.textContent || '';
+            const tmp = document.createElement('div');
+            tmp.innerHTML = rawDesc;
+            const summary = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+            return { title, link, pub, summary };
+          });
+        } else {
+          // Use rss2json in browser Chrome
+          const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+          const txt = await nativeOrWebGetText(apiUrl);
+          const json = JSON.parse(txt);
+          if (json.status !== 'ok' || !Array.isArray(json.items)) throw new Error('Could not parse newspaper feed.');
+          articles = json.items.slice(0, 18).map(it => {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = it.description || it.content || '';
+            return {
+              title: it.title || 'Headline',
+              link: it.link || '',
+              pub: it.pubDate || '',
+              summary: (tmp.textContent || '').replace(/\s+/g, ' ').trim()
+            };
+          });
+        }
+
+        if (!articles.length) throw new Error('No articles found in that newspaper feed.');
+
+        const todayStr = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const now = Date.now();
+        const notes = articles.map((a, idx) => ({
+          id: uid('news'),
+          type: 'note',
+          title: a.title.slice(0, 72),
+          content: `# ${a.title}\n\n${a.pub ? `**Published:** ${a.pub}\n\n` : ''}${a.summary || 'Tap link below to read full article.'}\n\n${a.link ? `**Source Link:** [${a.link}](${a.link})` : ''}`,
+          photos: [],
+          bookmarked: idx === 0,
+          tags: ['newspaper'],
+          createdAt: now,
+          updatedAt: now
+        }));
+
+        const book = {
+          id: uid('book'),
+          title: `${paperName} — ${todayStr}`,
+          subtitle: `${articles.length} News Articles`,
+          shelf: 'Newspapers',
+          color: coverColor,
+          coverImage: '',
+          createdAt: now,
+          updatedAt: now,
+          chapters: [{
+            id: uid('ch'),
+            title: "Today's Headlines",
+            collapsed: false,
+            notes
+          }]
+        };
+        state.books.unshift(book);
+        saveState();
+        return book;
       }
 
       // ---------------- SMART CHART DETECTOR & ORGANIZER ----------------
@@ -1822,8 +2909,7 @@
 
         const scaleX = aW / origW;
         const scaleY = aH / origH;
-        const ocrLines = ocrData?.lines || [];
-        ocrLines.forEach(line => {
+        (ocrData?.lines || []).forEach(line => {
           const txt = (line.text || '').trim();
           const words = txt.split(/\s+/).filter(w => /[A-Za-z]{2,}/.test(w));
           if ((line.confidence || 0) >= 52 && words.length >= 2 && line.bbox) {
@@ -1860,9 +2946,7 @@
 
         const cand = Array.from({ length: rows }, (_, gy) =>
           Array.from({ length: cols }, (_, gx) => {
-            const isColorGraphic = colorGrid[gy][gx] > 0.045;
-            const isNonProseGraphic = !proseGrid[gy][gx] && inkGrid[gy][gx] > 0.055 && inkGrid[gy][gx] < 0.88;
-            return isColorGraphic || isNonProseGraphic;
+            return colorGrid[gy][gx] > 0.045 || (!proseGrid[gy][gx] && inkGrid[gy][gx] > 0.055 && inkGrid[gy][gx] < 0.88);
           })
         );
 
@@ -1911,9 +2995,7 @@
               const bx1 = Math.min(origW, Math.round(((maxX + 1) * cellSize) / scaleX) + padX);
               const by1 = Math.min(origH, Math.round(((maxY + 1) * cellSize) / scaleY) + padY);
               const areaRatio = ((bx1 - bx0) * (by1 - by0)) / (origW * origH);
-              if (areaRatio < 0.88 || avgColor > 0.08) {
-                chartBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
-              }
+              if (areaRatio < 0.88 || avgColor > 0.08) chartBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
             }
           }
         }
@@ -1947,48 +3029,32 @@
         let titleUsed = false;
 
         const flushParagraph = () => {
-          if (paragraphBuf.length) {
-            out.push(paragraphBuf.join(' '));
-            paragraphBuf = [];
-          }
+          if (paragraphBuf.length) { out.push(paragraphBuf.join(' ')); paragraphBuf = []; }
         };
 
         for (let i = 0; i < lineObjs.length; i++) {
-          let line = (lineObjs[i].text || '')
-            .replace(/[|~]{2,}/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-
+          let line = (lineObjs[i].text || '').replace(/[|~]{2,}/g, ' ').replace(/\s+/g, ' ').trim();
           if (!line || (/^[^A-Za-z0-9]$/.test(line))) {
-            flushParagraph();
-            listCounter = 0;
-            inKeyValues = false;
-            continue;
+            flushParagraph(); listCounter = 0; inKeyValues = false; continue;
           }
 
           const cbMatch = line.match(/^(\[\s?\]|\[[xX]\]|☐|☑)\s+(.*)$/);
           if (cbMatch) {
-            flushParagraph();
-            listCounter = 0;
-            inKeyValues = false;
-            const checked = /x|☑/i.test(cbMatch[1]);
-            out.push(`- [${checked ? 'x' : ' '}] ${cbMatch[2].trim()}`);
+            flushParagraph(); listCounter = 0; inKeyValues = false;
+            out.push(`- [${/x|☑/i.test(cbMatch[1]) ? 'x' : ' '}] ${cbMatch[2].trim()}`);
             continue;
           }
 
           const listMatch = line.match(/^([•·‣◦\-\*]|\d+[\.\)])\s+(.+)$/);
           if (listMatch) {
-            flushParagraph();
-            inKeyValues = false;
-            listCounter++;
+            flushParagraph(); inKeyValues = false; listCounter++;
             out.push(`${listCounter}. ${listMatch[2].trim()}`);
             continue;
           }
 
           const kvMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\/&\-]{1,26}):\s+(.+)$/);
           if (kvMatch && !/^https?$/i.test(kvMatch[1])) {
-            flushParagraph();
-            listCounter = 0;
+            flushParagraph(); listCounter = 0;
             if (!inKeyValues && out.length && !out[out.length - 1].startsWith('#')) out.push('');
             inKeyValues = true;
             out.push(`**${kvMatch[1].trim()}:** ${kvMatch[2].trim()}`);
@@ -2001,21 +3067,14 @@
           const isFirstShortLine = !titleUsed && i === 0 && line.length <= 58 && !/[.!?]$/.test(line);
 
           if (isLargerFont || isAllCaps || isFirstShortLine || /^#{1,3}\s+/.test(line)) {
-            flushParagraph();
-            listCounter = 0;
-            inKeyValues = false;
+            flushParagraph(); listCounter = 0; inKeyValues = false;
             const cleanTitle = line.replace(/^#{1,3}\s+/, '');
-            if (!titleUsed) {
-              out.push(`# ${cleanTitle}`);
-              titleUsed = true;
-            } else {
-              out.push(`\n## ${cleanTitle}`);
-            }
+            if (!titleUsed) { out.push(`# ${cleanTitle}`); titleUsed = true; }
+            else out.push(`\n## ${cleanTitle}`);
             continue;
           }
 
-          listCounter = 0;
-          inKeyValues = false;
+          listCounter = 0; inKeyValues = false;
           if (paragraphBuf.length) {
             const prev = paragraphBuf[paragraphBuf.length - 1];
             if (/[.!?]$/.test(prev) && /^[A-Z]/.test(line) && prev.length < 48) flushParagraph();
@@ -2029,46 +3088,32 @@
       }
 
       function organizePlainText(rawText) {
-        const lines = (rawText || '').split(/\r?\n/).map(t => ({ text: t, h: 0 }));
-        return organizeLinesToMarkdown(lines);
+        return organizeLinesToMarkdown((rawText || '').split(/\r?\n/).map(t => ({ text: t, h: 0 })));
       }
 
       function organizeTesseractResult(ocrData, chartBoxes = []) {
         const ocrLines = ocrData?.lines || [];
         if (!ocrLines.length) return organizePlainText(ocrData?.text || '');
-
         const filtered = ocrLines.filter(line => {
           const txt = (line.text || '').trim();
           if (!txt) return false;
           if ((line.confidence || 0) < 30 && txt.length < 4) return false;
-
           if (chartBoxes.length && line.bbox) {
             const cx = (line.bbox.x0 + line.bbox.x1) / 2;
             const cy = (line.bbox.y0 + line.bbox.y1) / 2;
-            const insideChart = chartBoxes.some(b => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1);
-            if (insideChart) {
-              const realWords = txt.split(/\s+/).filter(w => /^[A-Za-z]{3,}$/.test(w));
-              if (realWords.length < 3) return false;
+            if (chartBoxes.some(b => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1)) {
+              if (txt.split(/\s+/).filter(w => /^[A-Za-z]{3,}$/.test(w)).length < 3) return false;
             }
           }
           return true;
         });
-
-        const lineObjs = filtered.map(l => ({
-          text: l.text || '',
-          h: l.bbox ? Math.max(0, l.bbox.y1 - l.bbox.y0) : 0
-        }));
-        return organizeLinesToMarkdown(lineObjs);
+        return organizeLinesToMarkdown(filtered.map(l => ({ text: l.text || '', h: l.bbox ? Math.max(0, l.bbox.y1 - l.bbox.y0) : 0 })));
       }
 
       function renderScanChartsStrip() {
         const wrap = document.getElementById('scanChartsWrap');
         const strip = document.getElementById('scanChartsStrip');
-        if (!scanKeptCharts.length) {
-          wrap.classList.remove('has-charts');
-          strip.innerHTML = '';
-          return;
-        }
+        if (!scanKeptCharts.length) { wrap.classList.remove('has-charts'); strip.innerHTML = ''; return; }
         strip.innerHTML = scanKeptCharts.map((ch, idx) => `
           <div class="photo-card-mini" style="width:110px; height:84px;">
             <img src="${escapeHtml(ch.dataUrl)}" alt="${escapeHtml(ch.caption)}" data-zoom-img="true" />
@@ -2154,13 +3199,10 @@
           document.getElementById('scanExtractedText').value = organized;
           pFill.style.width = '100%';
 
-          if (charts.length && organized) {
-            statusEl.textContent = `Organized text + kept ${charts.length} detected graph/chart!`;
-          } else if (charts.length) {
-            statusEl.textContent = `Kept ${charts.length} graph/chart from the document!`;
-          } else if (organized) {
-            statusEl.textContent = 'Document text organized! Use "✂️ Crop Chart" if you want to keep any diagram.';
-          } else {
+          if (charts.length && organized) statusEl.textContent = `Organized text + kept ${charts.length} detected graph/chart!`;
+          else if (charts.length) statusEl.textContent = `Kept ${charts.length} graph/chart from the document!`;
+          else if (organized) statusEl.textContent = 'Document text organized! Use "✂️ Crop Chart" if you want to keep any diagram.';
+          else {
             scanKeptCharts = [{ dataUrl: scanOriginalDataUrl, caption: 'Scanned Chart / Document' }];
             renderScanChartsStrip();
             statusEl.textContent = 'Kept the visual chart/document image (no text found).';
@@ -2174,12 +3216,8 @@
 
       // ---------------- SPREADSHEET & MONEY BUDGET ENGINE ----------------
       function colIndexToLetter(idx) {
-        let s = '';
-        let n = idx;
-        while (n >= 0) {
-          s = String.fromCharCode((n % 26) + 65) + s;
-          n = Math.floor(n / 26) - 1;
-        }
+        let s = '', n = idx;
+        while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
         return s;
       }
 
@@ -2192,27 +3230,23 @@
       }
 
       function parseMoney(val) {
-        const cleaned = String(val ?? '').replace(/[^0-9.\-]/g, '');
-        const n = parseFloat(cleaned);
+        const n = parseFloat(String(val ?? '').replace(/[^0-9.\-]/g, ''));
         return isNaN(n) ? 0 : n;
       }
 
       function formatMoney(num, currency = '$') {
         const sign = num < 0 ? '-' : '';
-        const abs = Math.abs(num);
-        return `${sign}${currency}${abs.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        return `${sign}${currency}${Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
 
       function safeMathEval(expr) {
         let pos = 0;
         const clean = expr.replace(/\s+/g, '');
         if (!/^[0-9+\-*/().eE]+$/.test(clean)) return NaN;
-
         function parseExpr() {
           let val = parseTerm();
           while (pos < clean.length && (clean[pos] === '+' || clean[pos] === '-')) {
-            const op = clean[pos++];
-            const right = parseTerm();
+            const op = clean[pos++], right = parseTerm();
             val = op === '+' ? val + right : val - right;
           }
           return val;
@@ -2220,8 +3254,7 @@
         function parseTerm() {
           let val = parseFactor();
           while (pos < clean.length && (clean[pos] === '*' || clean[pos] === '/')) {
-            const op = clean[pos++];
-            const right = parseFactor();
+            const op = clean[pos++], right = parseFactor();
             val = op === '*' ? val * right : (right === 0 ? NaN : val / right);
           }
           return val;
@@ -2229,17 +3262,11 @@
         function parseFactor() {
           if (clean[pos] === '+') { pos++; return parseFactor(); }
           if (clean[pos] === '-') { pos++; return -parseFactor(); }
-          if (clean[pos] === '(') {
-            pos++;
-            const val = parseExpr();
-            if (clean[pos] === ')') pos++;
-            return val;
-          }
+          if (clean[pos] === '(') { pos++; const val = parseExpr(); if (clean[pos] === ')') pos++; return val; }
           const start = pos;
           while (pos < clean.length && /[0-9.]/.test(clean[pos])) pos++;
           return start === pos ? NaN : parseFloat(clean.slice(start, pos));
         }
-
         const out = parseExpr();
         return pos === clean.length ? out : NaN;
       }
@@ -2247,7 +3274,6 @@
       function evalSheetCell(rows, r, c, visited = new Set()) {
         const raw = (rows[r]?.[c] ?? '').toString();
         if (!raw.startsWith('=')) return raw;
-
         const key = `${r},${c}`;
         if (visited.has(key)) return '#REF!';
         visited.add(key);
@@ -2310,41 +3336,28 @@
 
       function computeBudgetSummary(sheet) {
         const rows = sheet?.rows || [];
-        if (rows.length < 2) {
-          return { incomePlanned: 0, incomeActual: 0, expensePlanned: 0, expenseActual: 0, remaining: 0, pct: 0 };
-        }
+        if (rows.length < 2) return { incomePlanned: 0, incomeActual: 0, expensePlanned: 0, expenseActual: 0, remaining: 0, pct: 0 };
         const headers = rows[0].map(h => String(h || '').toLowerCase());
         let colType = headers.findIndex(h => h.includes('type'));
         let colPlanned = headers.findIndex(h => /plan|budget/.test(h));
         let colActual = headers.findIndex(h => /actual|spent|amount/.test(h));
-
         if (colType === -1) colType = 1;
         if (colPlanned === -1) colPlanned = Math.min(2, rows[0].length - 1);
         if (colActual === -1) colActual = Math.min(3, rows[0].length - 1);
 
         let incomePlanned = 0, incomeActual = 0, expensePlanned = 0, expenseActual = 0;
-
         for (let r = 1; r < rows.length; r++) {
           const cat = String(rows[r][0] || '').trim().toLowerCase();
           if (cat === 'total' || cat === 'grand total') continue;
           const typeVal = String(rows[r][colType] || '').trim().toLowerCase();
           const planned = parseMoney(evalSheetCell(rows, r, colPlanned));
           const actual = parseMoney(evalSheetCell(rows, r, colActual));
-          if (typeVal.includes('income')) {
-            incomePlanned += planned;
-            incomeActual += actual;
-          } else {
-            expensePlanned += planned;
-            expenseActual += actual;
-          }
+          if (typeVal.includes('income')) { incomePlanned += planned; incomeActual += actual; }
+          else { expensePlanned += planned; expenseActual += actual; }
         }
-
         const baseIncome = incomeActual > 0 ? incomeActual : incomePlanned;
         const remaining = baseIncome - expenseActual;
-        const pct = baseIncome > 0
-          ? Math.round((expenseActual / baseIncome) * 100)
-          : (expensePlanned > 0 ? Math.round((expenseActual / expensePlanned) * 100) : 0);
-
+        const pct = baseIncome > 0 ? Math.round((expenseActual / baseIncome) * 100) : (expensePlanned > 0 ? Math.round((expenseActual / expensePlanned) * 100) : 0);
         return { incomePlanned, incomeActual, expensePlanned, expenseActual, remaining, pct };
       }
 
@@ -2361,14 +3374,12 @@
         btnInc.style.display = isBudget ? 'inline-flex' : 'none';
         btnExp.style.display = isBudget ? 'inline-flex' : 'none';
         curSel.style.display = isBudget ? 'inline-flex' : 'none';
-
         if (!isBudget) return;
 
         const cur = sheet.currency || '$';
         curSel.value = cur;
         const s = computeBudgetSummary(sheet);
         const incomeShown = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
-
         document.getElementById('budgetValIncome').textContent = formatMoney(incomeShown, cur);
         document.getElementById('budgetValPlanned').textContent = formatMoney(s.expensePlanned, cur);
         document.getElementById('budgetValSpent').textContent = formatMoney(s.expenseActual, cur);
@@ -2380,14 +3391,8 @@
 
         const fill = document.getElementById('budgetProgressFill');
         fill.style.width = `${Math.max(0, Math.min(100, s.pct))}%`;
-        fill.style.background = s.remaining < 0 || s.pct >= 100
-          ? 'var(--danger)'
-          : (s.pct >= 75 ? 'var(--warn)' : 'var(--success)');
-
-        document.getElementById('budgetProgressLabel').textContent =
-          incomeShown > 0
-            ? `${s.pct}% of income spent`
-            : `${s.pct}% of planned budget spent`;
+        fill.style.background = s.remaining < 0 || s.pct >= 100 ? 'var(--danger)' : (s.pct >= 75 ? 'var(--warn)' : 'var(--success)');
+        document.getElementById('budgetProgressLabel').textContent = incomeShown > 0 ? `${s.pct}% of income spent` : `${s.pct}% of planned budget spent`;
       }
 
       // ---------------- MARKDOWN RENDERER ----------------
@@ -2400,9 +3405,7 @@
       function renderMarkdown(md, photos = []) {
         const hasText = Boolean(md && md.trim());
         const hasPhotos = Array.isArray(photos) && photos.length > 0;
-        if (!hasText && !hasPhotos) {
-          return `<p style="color:var(--text-faint); font-style:italic;">Nothing written on this page yet...</p>`;
-        }
+        if (!hasText && !hasPhotos) return `<p style="color:var(--text-faint); font-style:italic;">Nothing written on this sheet yet...</p>`;
 
         const codeBlocks = [];
         let text = (md || '').replace(/```([\s\S]*?)```/g, (_, code) => {
@@ -2428,9 +3431,7 @@
             const idx = imgTokens.length;
             if (resolved) {
               const safeAlt = escapeHtml(alt || 'Picture');
-              imgTokens.push(
-                `<figure class="note-figure"><img src="${escapeHtml(resolved)}" alt="${safeAlt}" data-zoom-img="true" />${alt ? `<figcaption>${safeAlt}</figcaption>` : ''}</figure>`
-              );
+              imgTokens.push(`<figure class="note-figure"><img src="${escapeHtml(resolved)}" alt="${safeAlt}" data-zoom-img="true" />${alt ? `<figcaption>${safeAlt}</figcaption>` : ''}</figure>`);
             } else {
               imgTokens.push('');
             }
@@ -2443,7 +3444,6 @@
           s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
           s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
           s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
           imgTokens.forEach((tok, idx) => { s = s.replace(`@@IMGTOKEN_${idx}@@`, tok); });
           return s;
         };
@@ -2451,29 +3451,18 @@
         if (hasText) {
           lines.forEach((line, lineIndex) => {
             const trimmed = line.trim();
-
             if (/^@@CODEBLOCK_(\d+)@@$/.test(trimmed)) {
               closeLists();
               html.push(codeBlocks[Number(trimmed.match(/^@@CODEBLOCK_(\d+)@@$/)[1])]);
               return;
             }
-
             if (!trimmed) { closeLists(); return; }
             if (/^(\-{3,}|\*{3,})$/.test(trimmed)) { closeLists(); html.push('<hr />'); return; }
             if (/^!\[([^\]]*)\]\(([^)\s]+)\)$/.test(trimmed)) { closeLists(); html.push(inlineFormat(trimmed)); return; }
 
             const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
-            if (hMatch) {
-              closeLists();
-              html.push(`<h${hMatch[1].length}>${inlineFormat(hMatch[2])}</h${hMatch[1].length}>`);
-              return;
-            }
-
-            if (/^>\s?/.test(trimmed)) {
-              closeLists();
-              html.push(`<blockquote>${inlineFormat(trimmed.replace(/^>\s?/, ''))}</blockquote>`);
-              return;
-            }
+            if (hMatch) { closeLists(); html.push(`<h${hMatch[1].length}>${inlineFormat(hMatch[2])}</h${hMatch[1].length}>`); return; }
+            if (/^>\s?/.test(trimmed)) { closeLists(); html.push(`<blockquote>${inlineFormat(trimmed.replace(/^>\s?/, ''))}</blockquote>`); return; }
 
             const taskMatch = line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/);
             if (taskMatch) {
@@ -2483,7 +3472,6 @@
               html.push(`<li class="task-item"><input type="checkbox" data-task-line="${lineIndex}" ${checked ? 'checked' : ''} /><span>${inlineFormat(taskMatch[2])}</span></li>`);
               return;
             }
-
             const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
             if (ulMatch) {
               if (inOl) { html.push('</ol>'); inOl = false; }
@@ -2491,7 +3479,6 @@
               html.push(`<li>${inlineFormat(ulMatch[1])}</li>`);
               return;
             }
-
             const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
             if (olMatch) {
               if (inUl) { html.push('</ul>'); inUl = false; }
@@ -2499,7 +3486,6 @@
               html.push(`<li>${inlineFormat(olMatch[1])}</li>`);
               return;
             }
-
             closeLists();
             html.push(`<p>${inlineFormat(line)}</p>`);
           });
@@ -2562,6 +3548,21 @@
         renderBookWorkspace();
       }
 
+      // ---------------- LIGHTBOX WITH NEXT/PREV ----------------
+      function openLightbox(items, idx = 0) {
+        lightboxItems = items;
+        lightboxIdx = Math.max(0, Math.min(items.length - 1, idx));
+        const cur = lightboxItems[lightboxIdx];
+        if (!cur) return;
+        document.getElementById('lightboxImg').src = cur.src;
+        document.getElementById('lightboxCaption').textContent = cur.caption || '';
+        const showNav = lightboxItems.length > 1;
+        document.getElementById('btnLightboxPrev').classList.toggle('visible', showNav);
+        document.getElementById('btnLightboxNext').classList.toggle('visible', showNav);
+        document.getElementById('lightbox').classList.add('open');
+      }
+
+      // ---------------- HARDWARE BACK HANDLER ----------------
       function handleBackNavigation() {
         if (document.getElementById('lightbox').classList.contains('open')) {
           document.getElementById('lightbox').classList.remove('open');
@@ -2572,6 +3573,10 @@
           cameraResolve = null;
           stopWebCamera();
           if (res) res(null);
+          return;
+        }
+        if (document.getElementById('newsstandModalBackdrop').classList.contains('open')) {
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
           return;
         }
         if (document.getElementById('scanModalBackdrop').classList.contains('open')) {
@@ -2611,9 +3616,7 @@
       function setupBackButtonPrevention() {
         const cap = window.Capacitor;
         if (cap?.isNativePlatform?.() && cap?.Plugins?.App) {
-          cap.Plugins.App.addListener('backButton', () => {
-            handleBackNavigation();
-          });
+          cap.Plugins.App.addListener('backButton', () => handleBackNavigation());
           return;
         }
         try {
@@ -2626,6 +3629,7 @@
         } catch {}
       }
 
+      // ---------------- RENDER LIBRARY BOOKCASE ----------------
       function renderLibrary() {
         const shelves = getAllShelves();
         const totalBooks = state.books.length;
@@ -2687,9 +3691,7 @@
           items.push({ type: 'add', shelfName });
 
           const chunks = [];
-          for (let i = 0; i < items.length; i += perShelf) {
-            chunks.push(items.slice(i, i + perShelf));
-          }
+          for (let i = 0; i < items.length; i += perShelf) chunks.push(items.slice(i, i + perShelf));
 
           return chunks.map((chunk, chunkIdx) => {
             const itemsHtml = chunk.map((item, idxInChunk) => {
@@ -2726,7 +3728,7 @@
                   ${coverSrc ? `<img class="book-card-bg" src="${escapeHtml(coverSrc)}" alt="" /><div class="book-card-scrim"></div>` : '<div class="book-foil-border"></div>'}
                   <div class="book-card-actions">
                     <button class="book-card-action" data-edit-book="${escapeHtml(book.id)}" title="Edit Book Cover & Details">✎</button>
-                    <button class="book-card-action" data-share-book="${escapeHtml(book.id)}" title="Share Notebook via Email">✉️</button>
+                    <button class="book-card-action" data-share-book="${escapeHtml(book.id)}" title="Share / EPUB3">✉️</button>
                   </div>
                   <div class="book-card-top">
                     <div class="book-card-badge">${escapeHtml(book.shelf || 'General')}</div>
@@ -2803,17 +3805,21 @@
         const tocEl = document.getElementById('tocList');
         const filterText = document.getElementById('bookSearchInput').value.trim().toLowerCase();
 
-        const navRow = (n, subLabel = '') => {
-          const icon = n.type === 'sheet' ? (n.sheet?.isBudget ? '💰 ' : '📊 ') : '';
-          return `
-            <div class="note-nav-item ${n.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(n.id)}">
-              <div style="min-width:0; flex:1;">
-                <div class="note-nav-title">${icon}${escapeHtml(n.title || 'Untitled')}</div>
-                ${subLabel ? `<div style="font-size:0.72rem; color:var(--text-faint);">${escapeHtml(subLabel)}</div>` : ''}
-              </div>
-              ${n.bookmarked ? '<span class="note-star-mini">★</span>' : ''}
-            </div>`;
+        const iconFor = (n) => {
+          if (n.type === 'sheet') return n.sheet?.isBudget ? '💰 ' : '📊 ';
+          if (n.type === 'journal') return '📔 ';
+          if (n.type === 'album') return '🖼️ ';
+          return '📄 ';
         };
+
+        const navRow = (n, subLabel = '') => `
+          <div class="note-nav-item ${n.id === currentNoteId ? 'active' : ''}" data-select-note="${escapeHtml(n.id)}">
+            <div style="min-width:0; flex:1;">
+              <div class="note-nav-title">${iconFor(n)}${escapeHtml(n.title || 'Untitled')}</div>
+              ${subLabel ? `<div style="font-size:0.72rem; color:var(--text-faint);">${escapeHtml(subLabel)}</div>` : ''}
+            </div>
+            ${n.bookmarked ? '<span class="note-star-mini">★</span>' : ''}
+          </div>`;
 
         if (currentSideTab === 'bookmarks') {
           const bookmarked = [];
@@ -2835,8 +3841,10 @@
         tocEl.innerHTML = book.chapters.map(ch => {
           const notes = ch.notes.filter(n => {
             if (!filterText) return true;
-            const sheetHay = n.type === 'sheet' ? (n.sheet?.rows || []).flat().join(' ') : (n.content || '');
-            return `${n.title} ${sheetHay} ${(n.tags || []).join(' ')}`.toLowerCase().includes(filterText);
+            const hay = n.type === 'sheet'
+              ? (n.sheet?.rows || []).flat().join(' ')
+              : (n.type === 'album' ? (n.album?.items || []).map(i => i.caption).join(' ') : (n.content || ''));
+            return `${n.title} ${hay} ${(n.tags || []).join(' ')}`.toLowerCase().includes(filterText);
           });
           if (filterText && !notes.length) return '';
 
@@ -2850,7 +3858,7 @@
                   <span class="chapter-title-text">${escapeHtml(ch.title)}</span>
                 </div>
                 <div class="chapter-actions">
-                  <button class="tiny-btn" data-add-note-ch="${escapeHtml(ch.id)}" title="Add Page">+</button>
+                  <button class="tiny-btn" data-add-note-ch="${escapeHtml(ch.id)}" title="Add Book Sheet">+</button>
                   <button class="tiny-btn" data-rename-ch="${escapeHtml(ch.id)}" title="Rename">✎</button>
                   <button class="tiny-btn" data-delete-ch="${escapeHtml(ch.id)}" title="Delete">✕</button>
                 </div>
@@ -2865,7 +3873,7 @@
       function renderPhotosStrip(note) {
         const strip = document.getElementById('notePhotosStrip');
         const photos = note.photos || [];
-        if (!photos.length || note.type === 'sheet' || currentMode === 'read') {
+        if (!photos.length || note.type === 'sheet' || note.type === 'album' || currentMode === 'read') {
           strip.classList.remove('has-photos');
           strip.innerHTML = '';
           return;
@@ -2875,11 +3883,49 @@
           if (!src) return '';
           return `
             <div class="photo-card-mini">
-              <img src="${escapeHtml(src)}" alt="${escapeHtml(p.caption || 'Photo')}" data-zoom-img="true" />
+              <img src="${escapeHtml(src)}" alt="${escapeHtml(p.caption || 'Photo')}" data-zoom-idx="${idx}" />
               <button class="photo-card-del" data-remove-photo="${idx}" title="Remove photo">✕</button>
             </div>`;
         }).join('');
         strip.classList.toggle('has-photos', strip.innerHTML.trim().length > 0);
+      }
+
+      function renderAlbum(note) {
+        const grid = document.getElementById('albumGrid');
+        const album = note.album || { layout: 'polaroid', items: [] };
+        const layout = album.layout || 'polaroid';
+        grid.className = `album-grid ${layout}-layout`;
+
+        document.querySelectorAll('#albumLayoutSwitch [data-album-layout]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.albumLayout === layout);
+        });
+
+        const items = album.items || [];
+        if (!items.length) {
+          grid.innerHTML = `
+            <div style="grid-column:1 / -1; text-align:center; padding:42px 16px; color:var(--text-muted);">
+              <div style="font-size:2.4rem; margin-bottom:8px;">🖼️</div>
+              <p style="margin:0 0 12px;">Your photo album is empty. Snap a photo or add pictures from your gallery!</p>
+            </div>`;
+          document.getElementById('noteWordStats').textContent = '0 photos in album';
+          return;
+        }
+
+        grid.innerHTML = items.map((item, idx) => {
+          const src = state.images[item.id] || '';
+          if (!src) return '';
+          return `
+            <div class="album-card">
+              <div class="album-card-img-wrap">
+                <img src="${escapeHtml(src)}" alt="${escapeHtml(item.caption || 'Photo')}" data-album-zoom="${idx}" />
+                <button class="photo-card-del" data-remove-album-photo="${idx}" title="Remove photo">✕</button>
+              </div>
+              <input class="album-caption-input" data-album-caption="${idx}" value="${escapeHtml(item.caption || '')}" placeholder="Write a caption..." />
+              ${item.date ? `<div class="album-date-tag">${escapeHtml(item.date)}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        document.getElementById('noteWordStats').textContent = `${items.length} ${items.length === 1 ? 'photo' : 'photos'} in album`;
       }
 
       function renderSpreadsheet(note) {
@@ -2909,6 +3955,19 @@
         document.getElementById('noteWordStats').textContent = `${rows.length} rows × ${colCount} columns${isBudget ? ' • Money Budget' : ''}`;
       }
 
+      function renderJournalBar(note) {
+        const bar = document.getElementById('journalMetaBar');
+        const isJournal = note.type === 'journal';
+        bar.classList.toggle('active', isJournal);
+        if (!isJournal) return;
+
+        note.journal = note.journal || { date: new Date().toISOString().slice(0, 10), mood: '' };
+        document.getElementById('journalDateInput').value = note.journal.date || new Date().toISOString().slice(0, 10);
+        document.getElementById('moodPills').innerHTML = JOURNAL_MOODS.map(m =>
+          `<button type="button" class="mood-btn ${note.journal.mood === m ? 'active' : ''}" data-mood="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+        ).join('');
+      }
+
       function renderNoteEditor(book) {
         const emptyEl = document.getElementById('noteEmptyState');
         const containerEl = document.getElementById('noteEditorContainer');
@@ -2936,14 +3995,38 @@
         renderTags(note);
 
         const isSheet = note.type === 'sheet';
-        document.getElementById('noteModeSwitch').style.display = isSheet ? 'none' : 'flex';
-        document.getElementById('formatBar').style.display = isSheet ? 'none' : 'flex';
-        document.getElementById('noteEditorArea').style.display = isSheet ? 'none' : 'flex';
+        const isAlbum = note.type === 'album';
+        const isJournal = note.type === 'journal';
+        const isText = !isSheet && !isAlbum;
+
+        document.getElementById('noteModeSwitch').style.display = isText ? 'flex' : 'none';
+        document.getElementById('formatBar').style.display = isText ? 'flex' : 'none';
+        document.getElementById('btnToggleJournalStyle').style.display = isText ? 'inline-flex' : 'none';
+        document.getElementById('btnToggleJournalStyle').classList.toggle('btn-primary', isJournal);
+        document.getElementById('btnOpenScanModal').style.display = isText ? 'inline-flex' : 'none';
+
+        document.getElementById('bookSheetScroll').style.display = isSheet ? 'none' : 'flex';
         document.getElementById('sheetContainer').classList.toggle('active', isSheet);
 
         if (isSheet) {
-          document.getElementById('notePhotosStrip').classList.remove('has-photos');
           renderSpreadsheet(note);
+          return;
+        }
+
+        const sheetEl = document.getElementById('bookSheet');
+        sheetEl.classList.toggle('journal-style', isJournal);
+        document.getElementById('sheetChapterRunning').textContent = chapter.title;
+        document.getElementById('sheetPageTypeLabel').textContent =
+          isAlbum ? 'Photo Album' : (isJournal ? 'Journal Entry' : 'Book Sheet');
+
+        renderJournalBar(note);
+
+        document.getElementById('noteEditorArea').style.display = isAlbum ? 'none' : 'flex';
+        document.getElementById('albumContainer').classList.toggle('active', isAlbum);
+
+        if (isAlbum) {
+          document.getElementById('notePhotosStrip').classList.remove('has-photos');
+          renderAlbum(note);
         } else {
           document.getElementById('noteTextarea').value = note.content || '';
           renderPhotosStrip(note);
@@ -2972,7 +4055,7 @@
 
       function applyEditorMode() {
         const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (loc?.note.type === 'sheet') return;
+        if (!loc || loc.note.type === 'sheet' || loc.note.type === 'album') return;
 
         const editorPane = document.getElementById('editorPane');
         const readerPane = document.getElementById('readerPane');
@@ -3000,7 +4083,7 @@
           readerPane.classList.remove('full');
           formatBar.style.display = 'flex';
         }
-        if (loc) renderPhotosStrip(loc.note);
+        renderPhotosStrip(loc.note);
       }
 
       function renderCoverPreview() {
@@ -3129,55 +4212,23 @@
         }
         targetCh.collapsed = false;
         const now = Date.now();
+        const today = new Date().toISOString().slice(0, 10);
         let newItem;
         if (type === 'budget') {
-          newItem = {
-            id: uid('budget'),
-            type: 'sheet',
-            title: 'Money Budget',
-            sheet: createBudgetTemplateSheet(),
-            bookmarked: false,
-            tags: ['budget'],
-            createdAt: now,
-            updatedAt: now
-          };
+          newItem = { id: uid('budget'), type: 'sheet', title: 'Money Budget', sheet: createBudgetTemplateSheet(), bookmarked: false, tags: ['budget'], createdAt: now, updatedAt: now };
         } else if (type === 'sheet') {
-          newItem = {
-            id: uid('sheet'),
-            type: 'sheet',
-            title: 'Untitled Spreadsheet',
-            sheet: {
-              isBudget: false,
-              rows: [
-                ['Column 1', 'Column 2', 'Column 3', 'Column 4'],
-                ['', '', '', ''],
-                ['', '', '', ''],
-                ['', '', '', ''],
-                ['', '', '', '']
-              ]
-            },
-            bookmarked: false,
-            tags: [],
-            createdAt: now,
-            updatedAt: now
-          };
+          newItem = { id: uid('sheet'), type: 'sheet', title: 'Untitled Spreadsheet', sheet: { isBudget: false, rows: [['Column 1', 'Column 2', 'Column 3', 'Column 4'], ['', '', '', ''], ['', '', '', ''], ['', '', '', '']] }, bookmarked: false, tags: [], createdAt: now, updatedAt: now };
+        } else if (type === 'album') {
+          newItem = { id: uid('album'), type: 'album', title: 'Photo Album', album: { layout: 'polaroid', items: [] }, bookmarked: false, tags: ['photos'], createdAt: now, updatedAt: now };
+        } else if (type === 'journal') {
+          newItem = { id: uid('journal'), type: 'journal', title: `Journal — ${today}`, journal: { date: today, mood: '☀️ Sunny' }, content: '', photos: [], bookmarked: false, tags: ['journal'], createdAt: now, updatedAt: now };
         } else {
-          newItem = {
-            id: uid('note'),
-            type: 'note',
-            title: 'Untitled Page',
-            content: '',
-            photos: [],
-            bookmarked: false,
-            tags: [],
-            createdAt: now,
-            updatedAt: now
-          };
+          newItem = { id: uid('note'), type: 'note', title: 'Untitled Sheet', content: '', photos: [], bookmarked: false, tags: [], createdAt: now, updatedAt: now };
         }
         targetCh.notes.push(newItem);
         currentNoteId = newItem.id;
         currentSideTab = 'contents';
-        if (isMobile() && type === 'note') currentMode = 'write';
+        if (type === 'note' || type === 'journal') currentMode = 'write';
         saveState();
         setMobileDrawer(false);
         renderBookWorkspace();
@@ -3244,7 +4295,11 @@
             if (n.tags?.length) md += `Tags: ${n.tags.map(t => '#' + t).join(' ')}\n`;
             if (n.type === 'sheet') {
               md += `\n${sheetToMarkdown(n.sheet)}\n---\n\n`;
+            } else if (n.type === 'album') {
+              (n.album?.items || []).forEach(it => { md += `\n![${it.caption || 'Photo'}](img://${it.id})\n`; });
+              md += `\n---\n\n`;
             } else {
+              if (n.type === 'journal' && n.journal) md += `*${n.journal.date || ''} ${n.journal.mood || ''}*\n`;
               md += `\n${n.content || ''}\n`;
               (n.photos || []).forEach(p => { md += `\n![${p.caption || 'Photo'}](img://${p.id})\n`; });
               md += `\n---\n\n`;
@@ -3272,7 +4327,10 @@
               const rows = n.sheet?.rows || [];
               rows.forEach((row, r) => { out += `  ${row.map((_, c) => evalSheetCell(rows, r, c)).join(' | ')}\n`; });
               out += `\n`;
+            } else if (n.type === 'album') {
+              out += `  [Photo Album: ${(n.album?.items || []).length} photo(s)]\n\n`;
             } else {
+              if (n.type === 'journal' && n.journal) out += `  ${n.journal.date || ''} ${n.journal.mood || ''}\n`;
               const clean = (n.content || '').replace(/!\[([^\]]*)\]\([^)]+\)/g, '[Photo: $1]').replace(/[#*`>]/g, '');
               out += `${clean.trim()}\n`;
               if (n.photos?.length) out += `[${n.photos.length} attached photo(s)]\n`;
@@ -3288,13 +4346,22 @@
         const coverSrc = book.coverImage && state.images[book.coverImage];
         const chaptersHtml = book.chapters.map(ch => {
           const notesHtml = ch.notes.map(n => {
-            const body = n.type === 'sheet'
-              ? sheetToHtmlTable(n.sheet)
-              : renderMarkdown(n.content || '', n.photos || []);
-            const prefixIcon = n.type === 'sheet' ? (n.sheet?.isBudget ? '💰 ' : '📊 ') : '';
+            let body = '';
+            if (n.type === 'sheet') body = sheetToHtmlTable(n.sheet);
+            else if (n.type === 'album') {
+              body = (n.album?.items || []).map(it => {
+                const src = state.images[it.id];
+                return src ? `<figure><img src="${escapeHtml(src)}" alt="${escapeHtml(it.caption || '')}"/><figcaption>${escapeHtml(it.caption || '')}</figcaption></figure>` : '';
+              }).join('');
+            } else {
+              const jMeta = n.type === 'journal' && n.journal
+                ? `<div style="font-size:0.85rem; color:#6f6558; margin-bottom:8px;">${escapeHtml(n.journal.date || '')} ${escapeHtml(n.journal.mood || '')}</div>`
+                : '';
+              body = jMeta + renderMarkdown(n.content || '', n.photos || []);
+            }
             return `
               <article style="margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid #e5dfd3;">
-                <h3 style="margin:0 0 8px; font-size:1.3rem;">${prefixIcon}${escapeHtml(n.title || 'Untitled')}</h3>
+                <h3 style="margin:0 0 8px; font-size:1.3rem;">${escapeHtml(n.title || 'Untitled')}</h3>
                 ${n.tags?.length ? `<div style="font-size:0.8rem; color:#776e62; margin-bottom:12px;">${n.tags.map(t => '#' + escapeHtml(t)).join(' ')}</div>` : ''}
                 <div>${body}</div>
               </article>`;
@@ -3311,1119 +4378,4 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${escapeHtml(book.title)}</title>
-<style>
-  body { font-family: Georgia, serif; background:#faf7f2; color:#2a241e; max-width:760px; margin:0 auto; padding:32px 20px; line-height:1.7; }
-  header { border-left:6px solid ${escapeHtml(book.color || '#2c4a6b')}; padding-left:16px; margin-bottom:34px; display:flex; gap:16px; align-items:center; }
-  h1 { margin:0; font-size:2rem; }
-  figure { margin:18px 0; text-align:center; }
-  img { max-width:100%; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
-  figcaption { font-family:sans-serif; font-size:0.82rem; color:#6f6558; margin-top:6px; }
-  blockquote { border-left:4px solid #8b4513; padding:8px 14px; background:#f2ede4; margin:16px 0; font-style:italic; }
-  pre, code { font-family:monospace; background:#efeae0; border-radius:4px; }
-  pre { padding:12px; overflow-x:auto; }
-</style>
-</head>
-<body>
-  <header>
-    ${coverSrc ? `<img src="${escapeHtml(coverSrc)}" style="width:74px; height:102px; object-fit:cover; border-radius:4px 8px 8px 4px; margin:0;" />` : ''}
-    <div>
-      <div style="font-family:sans-serif; font-size:0.78rem; text-transform:uppercase; color:#6f6558;">${escapeHtml(book.shelf || 'General')}</div>
-      <h1>${escapeHtml(book.title)}</h1>
-      ${book.subtitle ? `<p style="margin:6px 0 0; color:#6f6558;">${escapeHtml(book.subtitle)}</p>` : ''}
-    </div>
-  </header>
-  ${chaptersHtml}
-</body>
-</html>`;
-      }
-
-      function openShareModal(bookId) {
-        const book = getBook(bookId);
-        if (!book) return;
-        sharingBookId = bookId;
-
-        const pages = countBookNotes(book);
-        let photoCount = 0;
-        let sheetCount = 0;
-        book.chapters.forEach(c => c.notes.forEach(n => {
-          if (n.type === 'sheet') sheetCount++;
-          photoCount += (n.photos?.length || 0) + ((n.content || '').match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
-        }));
-
-        document.getElementById('shareBookSummary').innerHTML =
-          `<strong>${escapeHtml(book.title)}</strong><br/>${book.chapters.length} chapter(s) • ${pages} item(s)${sheetCount ? ` (${sheetCount} sheet)` : ''} • ${photoCount} photo(s)`;
-        document.getElementById('shareEmailSubject').value = `Notebook: ${book.title}`;
-        document.getElementById('shareFeedback').textContent = '';
-
-        const isCapNative = Boolean(window.Capacitor?.isNativePlatform?.());
-        document.getElementById('btnNativeShare').style.display = (isCapNative || navigator.share) ? 'inline-flex' : 'none';
-        document.getElementById('shareModalBackdrop').classList.add('open');
-      }
-
-      function openScanModal() {
-        scanOriginalDataUrl = '';
-        scanEnhancedDataUrl = '';
-        scanKeptCharts = [];
-        setCropMode(false);
-        renderScanChartsStrip();
-        document.getElementById('scanPreviewWrap').classList.remove('active');
-        document.getElementById('scanPreviewImg').src = '';
-        document.getElementById('scanProgressBar').style.display = 'none';
-        document.getElementById('scanProgressFill').style.width = '0%';
-        document.getElementById('scanStatusText').textContent = '';
-        document.getElementById('scanExtractedText').value = '';
-        document.getElementById('scanModalBackdrop').classList.add('open');
-      }
-
-      function closeScanModal() {
-        setCropMode(false);
-        document.getElementById('scanModalBackdrop').classList.remove('open');
-      }
-
-      function downloadFile(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-
-      async function applyFormat(fmt) {
-        if (fmt === 'camera') {
-          const dataUrl = await takePictureDataUrl();
-          if (dataUrl) await attachDataUrlToCurrentNote(dataUrl, 'Camera Photo');
-          return;
-        }
-        if (fmt === 'photo') {
-          document.getElementById('imageUploadInput').click();
-          return;
-        }
-        if (fmt === 'scan') {
-          openScanModal();
-          return;
-        }
-
-        const ta = document.getElementById('noteTextarea');
-        const start = ta.selectionStart;
-        const end = ta.selectionEnd;
-        const val = ta.value;
-        const sel = val.slice(start, end);
-
-        if (fmt === 'ol') {
-          if (sel && sel.includes('\n')) {
-            const lines = sel.split('\n');
-            let num = 1;
-            const numbered = lines.map(l => {
-              const clean = l.replace(/^\s*(\d+\.|[-*])\s+/, '');
-              return clean.trim() ? `${num++}. ${clean}` : '';
-            }).join('\n');
-            ta.value = val.slice(0, start) + numbered + val.slice(end);
-            ta.focus();
-            ta.setSelectionRange(start, start + numbered.length);
-            ta.dispatchEvent(new Event('input'));
-            return;
-          }
-
-          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-          const lineEndIdx = val.indexOf('\n', start);
-          const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
-          const currentLine = val.slice(lineStart, lineEnd);
-          const m = currentLine.match(/^(\d+)\.\s*(.*)$/);
-
-          if (m) {
-            const nextNum = parseInt(m[1], 10) + 1;
-            const ins = `\n${nextNum}. `;
-            ta.value = val.slice(0, lineEnd) + ins + val.slice(lineEnd);
-            const pos = lineEnd + ins.length;
-            ta.focus();
-            ta.setSelectionRange(pos, pos);
-          } else if (currentLine.trim() && !sel) {
-            ta.value = val.slice(0, lineStart) + '1. ' + val.slice(lineStart);
-            ta.focus();
-            ta.setSelectionRange(start + 3, start + 3);
-          } else {
-            const ins = `1. ${sel || ''}`;
-            ta.value = val.slice(0, start) + ins + val.slice(end);
-            const pos = start + ins.length;
-            ta.focus();
-            ta.setSelectionRange(pos, pos);
-          }
-          ta.dispatchEvent(new Event('input'));
-          return;
-        }
-
-        let insert = '';
-        let offset = 0;
-
-        switch (fmt) {
-          case 'bold': insert = `**${sel || 'bold'}**`; offset = sel ? insert.length : 2; break;
-          case 'italic': insert = `*${sel || 'italic'}*`; offset = sel ? insert.length : 1; break;
-          case 'code': insert = `\`${sel || 'code'}\``; offset = sel ? insert.length : 1; break;
-          case 'h1': insert = `# ${sel || 'Heading 1'}`; offset = insert.length; break;
-          case 'h2': insert = `## ${sel || 'Heading 2'}`; offset = insert.length; break;
-          case 'task': insert = `- [ ] ${sel || 'Task'}`; offset = insert.length; break;
-          case 'quote': insert = `> ${sel || 'Quote'}`; offset = insert.length; break;
-        }
-
-        ta.value = val.slice(0, start) + insert + val.slice(end);
-        ta.focus();
-        ta.setSelectionRange(start + offset, start + offset);
-        ta.dispatchEvent(new Event('input'));
-      }
-
-      function handleGlobalSearch(query) {
-        const dropdown = document.getElementById('globalSearchResults');
-        const q = query.trim().toLowerCase();
-        if (!q) { dropdown.classList.remove('open'); return; }
-
-        const results = [];
-        state.books.forEach(book => {
-          if (`${book.title} ${book.subtitle || ''} ${book.shelf || ''}`.toLowerCase().includes(q)) {
-            results.push({ bookId: book.id, title: `📘 ${book.title}`, meta: `Book • ${book.shelf || 'General'}` });
-          }
-          book.chapters.forEach(ch => {
-            ch.notes.forEach(note => {
-              const hay = note.type === 'sheet'
-                ? `${note.title} ${(note.sheet?.rows || []).flat().join(' ')}`
-                : `${note.title} ${note.content || ''}`;
-              if (`${hay} ${(note.tags || []).join(' ')}`.toLowerCase().includes(q)) {
-                const icon = note.type === 'sheet' ? (note.sheet?.isBudget ? '💰' : '📊') : '📄';
-                results.push({
-                  bookId: book.id,
-                  noteId: note.id,
-                  title: `${icon} ${note.title || 'Untitled'}`,
-                  meta: `${book.title} → ${ch.title}`
-                });
-              }
-            });
-          });
-        });
-
-        dropdown.innerHTML = results.length
-          ? results.slice(0, 15).map(r => `
-              <div class="search-item" data-search-book="${escapeHtml(r.bookId)}" data-search-note="${escapeHtml(r.noteId || '')}">
-                <span class="search-item-title">${escapeHtml(r.title)}</span>
-                <span class="search-item-meta">${escapeHtml(r.meta)}</span>
-              </div>`).join('')
-          : `<div class="search-item"><span class="search-item-meta">No matches found.</span></div>`;
-        dropdown.classList.add('open');
-      }
-
-      // ---------------- EVENTS ----------------
-      document.getElementById('brandHome').addEventListener('click', showLibraryView);
-      document.getElementById('btnBackToLibrary').addEventListener('click', showLibraryView);
-      document.getElementById('btnNewBookTop').addEventListener('click', () => openBookModal(null));
-      document.getElementById('btnToggleTheme').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        applyTheme();
-        saveState();
-      });
-
-      document.getElementById('shelfViewToggle').addEventListener('click', e => {
-        const btn = e.target.closest('[data-view-mode]');
-        if (!btn) return;
-        state.shelfViewMode = btn.dataset.viewMode;
-        saveState();
-        renderLibrary();
-      });
-
-      let resizeTimer = null;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          if (!currentBookId) renderLibrary();
-        }, 150);
-      });
-
-      document.getElementById('btnMobileToc').addEventListener('click', () => setMobileDrawer(true));
-      document.getElementById('btnEmptyOpenToc').addEventListener('click', () => setMobileDrawer(true));
-      document.getElementById('drawerBackdrop').addEventListener('click', () => setMobileDrawer(false));
-
-      const globalSearchInput = document.getElementById('globalSearchInput');
-      globalSearchInput.addEventListener('input', e => handleGlobalSearch(e.target.value));
-      document.addEventListener('click', e => {
-        if (!e.target.closest('.global-search-wrap')) {
-          document.getElementById('globalSearchResults').classList.remove('open');
-        }
-      });
-      document.getElementById('globalSearchResults').addEventListener('click', e => {
-        const item = e.target.closest('.search-item');
-        if (!item?.dataset.searchBook) return;
-        document.getElementById('globalSearchResults').classList.remove('open');
-        globalSearchInput.value = '';
-        openBook(item.dataset.searchBook, item.dataset.searchNote || null);
-      });
-
-      document.getElementById('shelfPills').addEventListener('click', e => {
-        const btn = e.target.closest('[data-shelf-filter]');
-        if (!btn) return;
-        state.activeShelfFilter = btn.dataset.shelfFilter;
-        saveState();
-        renderLibrary();
-      });
-
-      document.getElementById('shelvesContainer').addEventListener('click', e => {
-        const editBtn = e.target.closest('[data-edit-book]');
-        if (editBtn) { e.stopPropagation(); openBookModal(editBtn.dataset.editBook); return; }
-        const shareBtn = e.target.closest('[data-share-book]');
-        if (shareBtn) { e.stopPropagation(); openShareModal(shareBtn.dataset.shareBook); return; }
-        const bookCard = e.target.closest('[data-open-book]');
-        if (bookCard) { openBook(bookCard.dataset.openBook); return; }
-        const addGhost = e.target.closest('[data-open-new-book]');
-        if (addGhost) {
-          const val = addGhost.dataset.openNewBook;
-          openBookModal(null, val === 'true' ? '' : val);
-        }
-      });
-
-      document.querySelector('.sidebar-tabs').addEventListener('click', e => {
-        const tab = e.target.closest('[data-side-tab]');
-        if (!tab) return;
-        currentSideTab = tab.dataset.sideTab;
-        renderBookWorkspace();
-      });
-      document.getElementById('bookSearchInput').addEventListener('input', () => {
-        const book = getBook(currentBookId);
-        if (book) renderTOC(book);
-      });
-
-      document.getElementById('tocList').addEventListener('click', e => {
-        const book = getBook(currentBookId);
-        if (!book) return;
-
-        const addBtn = e.target.closest('[data-add-note-ch]');
-        if (addBtn) { e.stopPropagation(); addItemToChapter(addBtn.dataset.addNoteCh, 'note'); return; }
-
-        const renameBtn = e.target.closest('[data-rename-ch]');
-        if (renameBtn) {
-          e.stopPropagation();
-          const ch = book.chapters.find(c => c.id === renameBtn.dataset.renameCh);
-          const next = ch && prompt('Rename chapter:', ch.title);
-          if (next?.trim()) { ch.title = next.trim(); saveState(); renderBookWorkspace(); }
-          return;
-        }
-
-        const delChBtn = e.target.closest('[data-delete-ch]');
-        if (delChBtn) {
-          e.stopPropagation();
-          const ch = book.chapters.find(c => c.id === delChBtn.dataset.deleteCh);
-          if (ch && confirm(`Delete chapter "${ch.title}" and its ${ch.notes.length} item(s)?`)) {
-            book.chapters = book.chapters.filter(c => c.id !== ch.id);
-            if (!findNoteLocation(book, currentNoteId)) currentNoteId = book.chapters[0]?.notes[0]?.id || null;
-            saveState();
-            renderBookWorkspace();
-          }
-          return;
-        }
-
-        const chHeader = e.target.closest('[data-toggle-chapter]');
-        if (chHeader) {
-          const ch = book.chapters.find(c => c.id === chHeader.dataset.toggleChapter);
-          if (ch) { ch.collapsed = !ch.collapsed; saveState(); renderTOC(book); }
-          return;
-        }
-
-        const noteItem = e.target.closest('[data-select-note]');
-        if (noteItem) {
-          currentNoteId = noteItem.dataset.selectNote;
-          setMobileDrawer(false);
-          renderBookWorkspace();
-        }
-      });
-
-      document.getElementById('btnAddChapter').addEventListener('click', addChapter);
-      document.getElementById('btnAddNote').addEventListener('click', () => addItemToChapter(null, 'note'));
-      document.getElementById('btnAddSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
-      document.getElementById('btnAddBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
-      document.getElementById('btnEmptyNewNote').addEventListener('click', () => addItemToChapter(null, 'note'));
-      document.getElementById('btnEmptyNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
-      document.getElementById('btnEmptyNewBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
-      document.getElementById('btnQuickNewSheet').addEventListener('click', () => addItemToChapter(null, 'sheet'));
-      document.getElementById('btnQuickNewBudget').addEventListener('click', () => addItemToChapter(null, 'budget'));
-      document.getElementById('btnOpenScanModal').addEventListener('click', openScanModal);
-      document.getElementById('btnEditBook').addEventListener('click', () => openBookModal(currentBookId));
-      document.getElementById('btnShareCurrentBook').addEventListener('click', () => openShareModal(currentBookId));
-
-      // Live Camera
-      document.getElementById('btnSnapCamera').addEventListener('click', () => {
-        const video = document.getElementById('cameraVideo');
-        if (!video.videoWidth) return;
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext('2d').drawImage(video, 0, 0);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-        const res = cameraResolve;
-        cameraResolve = null;
-        stopWebCamera();
-        if (res) res(dataUrl);
-      });
-
-      const cancelWebCamera = () => {
-        const res = cameraResolve;
-        cameraResolve = null;
-        stopWebCamera();
-        if (res) res(null);
-      };
-      document.getElementById('btnCloseCameraModal').addEventListener('click', cancelWebCamera);
-      document.getElementById('btnCancelCameraModal').addEventListener('click', cancelWebCamera);
-      document.getElementById('btnSwitchCameraDevice').addEventListener('click', async () => {
-        const res = cameraResolve;
-        cameraResolve = null;
-        stopWebCamera();
-        const fileDataUrl = await pickFileWithCapture();
-        if (res) res(fileDataUrl);
-      });
-
-      // Scan Modal & Manual Chart Cropper
-      document.getElementById('btnCloseScanModal').addEventListener('click', closeScanModal);
-      document.getElementById('btnCancelScanModal').addEventListener('click', closeScanModal);
-
-      document.getElementById('btnScanCamera').addEventListener('click', async () => {
-        const dataUrl = await takePictureDataUrl();
-        if (dataUrl) processScannedDocument(dataUrl);
-      });
-      document.getElementById('btnScanUploadImg').addEventListener('click', () => {
-        document.getElementById('scanImgInput').click();
-      });
-      document.getElementById('scanImgInput').addEventListener('change', async e => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        try { processScannedDocument(await readFileAsDataUrl(file)); } catch {}
-      });
-      document.getElementById('chkEnhanceScan').addEventListener('change', e => {
-        if (!scanOriginalDataUrl || isCroppingChart) return;
-        document.getElementById('scanPreviewImg').src = e.target.checked ? scanEnhancedDataUrl : scanOriginalDataUrl;
-      });
-      document.getElementById('btnToggleCropChart').addEventListener('click', () => {
-        if (!scanOriginalDataUrl) return;
-        setCropMode(!isCroppingChart);
-      });
-      document.getElementById('btnKeepFullScan').addEventListener('click', () => {
-        if (!scanOriginalDataUrl) return;
-        scanKeptCharts.push({ dataUrl: scanOriginalDataUrl, caption: 'Scanned Document / Chart' });
-        renderScanChartsStrip();
-        document.getElementById('scanStatusText').textContent = 'Added full document image to kept charts!';
-      });
-      document.getElementById('btnOrganizeScanText').addEventListener('click', () => {
-        const box = document.getElementById('scanExtractedText');
-        if (!box.value.trim()) return;
-        box.value = organizePlainText(box.value);
-        document.getElementById('scanStatusText').textContent = 'Text organized cleanly!';
-      });
-
-      document.getElementById('scanChartsStrip').addEventListener('click', e => {
-        const rm = e.target.closest('[data-remove-scan-chart]');
-        if (rm) {
-          scanKeptCharts.splice(Number(rm.dataset.removeScanChart), 1);
-          renderScanChartsStrip();
-          return;
-        }
-        if (e.target.matches('img[data-zoom-img]')) {
-          document.getElementById('lightboxImg').src = e.target.src;
-          document.getElementById('lightboxCaption').textContent = e.target.alt || '';
-          document.getElementById('lightbox').classList.add('open');
-        }
-      });
-
-      const scanStage = document.getElementById('scanImageStage');
-      const scanCropBox = document.getElementById('scanCropBox');
-      scanStage.addEventListener('pointerdown', e => {
-        if (!isCroppingChart || !scanOriginalDataUrl) return;
-        e.preventDefault();
-        try { scanStage.setPointerCapture(e.pointerId); } catch {}
-        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
-        cropStartPt = {
-          x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)),
-          y: Math.max(0, Math.min(rect.height, e.clientY - rect.top))
-        };
-        scanCropBox.style.left = `${cropStartPt.x}px`;
-        scanCropBox.style.top = `${cropStartPt.y}px`;
-        scanCropBox.style.width = '0px';
-        scanCropBox.style.height = '0px';
-        scanCropBox.style.display = 'block';
-      });
-      scanStage.addEventListener('pointermove', e => {
-        if (!isCroppingChart || !cropStartPt) return;
-        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
-        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-        const left = Math.min(cropStartPt.x, curX);
-        const top = Math.min(cropStartPt.y, curY);
-        const width = Math.abs(curX - cropStartPt.x);
-        const height = Math.abs(curY - cropStartPt.y);
-        scanCropBox.style.left = `${left}px`;
-        scanCropBox.style.top = `${top}px`;
-        scanCropBox.style.width = `${width}px`;
-        scanCropBox.style.height = `${height}px`;
-      });
-      scanStage.addEventListener('pointerup', async () => {
-        if (!isCroppingChart || !cropStartPt) return;
-        const rect = document.getElementById('scanPreviewImg').getBoundingClientRect();
-        const left = parseFloat(scanCropBox.style.left) || 0;
-        const top = parseFloat(scanCropBox.style.top) || 0;
-        const width = parseFloat(scanCropBox.style.width) || 0;
-        const height = parseFloat(scanCropBox.style.height) || 0;
-        cropStartPt = null;
-        scanCropBox.style.display = 'none';
-
-        if (width < 18 || height < 18) {
-          setCropMode(false);
-          return;
-        }
-        try {
-          const img = await loadImageEl(scanOriginalDataUrl);
-          const scaleX = img.naturalWidth / rect.width;
-          const scaleY = img.naturalHeight / rect.height;
-          const sx = Math.round(left * scaleX);
-          const sy = Math.round(top * scaleY);
-          const sw = Math.max(10, Math.round(width * scaleX));
-          const sh = Math.max(10, Math.round(height * scaleY));
-          const c = document.createElement('canvas');
-          c.width = sw;
-          c.height = sh;
-          c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-          const croppedUrl = await compressDataUrl(c.toDataURL('image/jpeg', 0.9), 1100, 0.86);
-          scanKeptCharts.push({ dataUrl: croppedUrl, caption: `Chart / Graph ${scanKeptCharts.length + 1}` });
-          renderScanChartsStrip();
-          document.getElementById('scanStatusText').textContent = 'Cropped chart kept! Ready to insert into your note.';
-        } catch {}
-        setCropMode(false);
-      });
-
-      document.getElementById('btnImportDocFile').addEventListener('click', () => {
-        document.getElementById('docFileInput').click();
-      });
-      document.getElementById('docFileInput').addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const raw = String(reader.result || '');
-          const isCsv = /\.(csv|tsv)$/i.test(file.name);
-          document.getElementById('scanExtractedText').value = isCsv ? raw : organizePlainText(raw);
-          document.getElementById('scanStatusText').textContent = isCsv
-            ? `Loaded "${file.name}" — tap "📊 Import as Sheet" below!`
-            : `Loaded & organized "${file.name}"!`;
-        };
-        reader.readAsText(file);
-      });
-
-      function attachKeptChartsToNote(note) {
-        if (!scanKeptCharts.length) return;
-        note.photos = note.photos || [];
-        scanKeptCharts.forEach(ch => {
-          const imgId = uid('chart');
-          state.images[imgId] = ch.dataUrl;
-          note.photos.push({ id: imgId, caption: ch.caption || 'Chart / Graph' });
-        });
-      }
-
-      document.getElementById('btnImportIntoCurrent').addEventListener('click', () => {
-        const text = document.getElementById('scanExtractedText').value.trim();
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!text && !scanKeptCharts.length) return alert('Nothing to import yet.');
-        if (!loc || loc.note.type === 'sheet') {
-          return alert('Open a text page first, or click "📄 New Page" / "📊 Import as Sheet".');
-        }
-        if (text) loc.note.content = (loc.note.content ? loc.note.content + '\n\n' : '') + text;
-        attachKeptChartsToNote(loc.note);
-        loc.note.updatedAt = Date.now();
-        saveState();
-        closeScanModal();
-        renderBookWorkspace();
-      });
-
-      document.getElementById('btnImportNewPage').addEventListener('click', () => {
-        const text = document.getElementById('scanExtractedText').value.trim();
-        if (!text && !scanKeptCharts.length) return alert('Nothing to import yet.');
-        const book = getBook(currentBookId);
-        if (!book) return;
-        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
-        const loc = findNoteLocation(book, currentNoteId);
-        const targetCh = loc ? loc.chapter : book.chapters[0];
-        targetCh.collapsed = false;
-        const now = Date.now();
-        const rawFirst = (text.split('\n').find(l => l.trim()) || 'Scanned Document').replace(/^#+\s*/, '');
-        const title = rawFirst.slice(0, 52);
-        const newNote = {
-          id: uid('note'),
-          type: 'note',
-          title,
-          content: text,
-          photos: [],
-          bookmarked: false,
-          tags: scanKeptCharts.length ? ['scanned', 'chart'] : ['scanned'],
-          createdAt: now,
-          updatedAt: now
-        };
-        attachKeptChartsToNote(newNote);
-        targetCh.notes.push(newNote);
-        currentNoteId = newNote.id;
-        saveState();
-        closeScanModal();
-        renderBookWorkspace();
-      });
-
-      document.getElementById('btnImportAsSheet').addEventListener('click', () => {
-        const raw = document.getElementById('scanExtractedText').value.trim();
-        if (!raw) return alert('No text or CSV data to turn into a spreadsheet.');
-        const lines = raw.split(/\r?\n/).filter(l => l.trim());
-        const rows = lines.map(line => {
-          if (line.includes(',')) return line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-          if (line.includes('\t')) return line.split('\t').map(c => c.trim());
-          return line.split(/\s{2,}/).map(c => c.trim());
-        });
-        const maxCols = Math.max(2, ...rows.map(r => r.length));
-        const normalized = rows.map(r => {
-          const copy = r.slice();
-          while (copy.length < maxCols) copy.push('');
-          return copy;
-        });
-
-        const book = getBook(currentBookId);
-        if (!book) return;
-        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Chapter 1', collapsed: false, notes: [] });
-        const loc = findNoteLocation(book, currentNoteId);
-        const targetCh = loc ? loc.chapter : book.chapters[0];
-        const now = Date.now();
-        const newSheet = {
-          id: uid('sheet'),
-          type: 'sheet',
-          title: 'Imported Spreadsheet',
-          sheet: { isBudget: false, rows: normalized },
-          bookmarked: false,
-          tags: ['imported'],
-          createdAt: now,
-          updatedAt: now
-        };
-        targetCh.notes.push(newSheet);
-        currentNoteId = newSheet.id;
-        saveState();
-        closeScanModal();
-        renderBookWorkspace();
-      });
-
-      document.getElementById('imageUploadInput').addEventListener('change', e => {
-        if (e.target.files?.length) handleImageFiles(e.target.files);
-        e.target.value = '';
-      });
-
-      document.getElementById('notePhotosStrip').addEventListener('click', e => {
-        const rm = e.target.closest('[data-remove-photo]');
-        if (rm) {
-          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-          if (!loc) return;
-          loc.note.photos.splice(Number(rm.dataset.removePhoto), 1);
-          loc.note.updatedAt = Date.now();
-          saveState();
-          renderPhotosStrip(loc.note);
-          updateReaderAndStats(loc.note);
-          return;
-        }
-        if (e.target.matches('img[data-zoom-img]')) {
-          document.getElementById('lightboxImg').src = e.target.src;
-          document.getElementById('lightboxCaption').textContent = e.target.alt || '';
-          document.getElementById('lightbox').classList.add('open');
-        }
-      });
-
-      const noteTextarea = document.getElementById('noteTextarea');
-      const editorPane = document.getElementById('editorPane');
-
-      noteTextarea.addEventListener('paste', e => {
-        const items = Array.from(e.clipboardData?.items || []);
-        const imgFiles = items.filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
-        if (imgFiles.length) { e.preventDefault(); handleImageFiles(imgFiles); }
-      });
-
-      editorPane.addEventListener('dragover', e => {
-        if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); editorPane.classList.add('drag-over'); }
-      });
-      editorPane.addEventListener('dragleave', () => editorPane.classList.remove('drag-over'));
-      editorPane.addEventListener('drop', e => {
-        editorPane.classList.remove('drag-over');
-        if (e.dataTransfer?.files?.length) { e.preventDefault(); handleImageFiles(e.dataTransfer.files); }
-      });
-
-      noteTextarea.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          const pos = noteTextarea.selectionStart;
-          const val = noteTextarea.value;
-          const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
-          const lineBeforeCursor = val.slice(lineStart, pos);
-          const m = lineBeforeCursor.match(/^(\d+)\.\s(.*)$/);
-          if (m) {
-            e.preventDefault();
-            if (!m[2].trim()) {
-              noteTextarea.value = val.slice(0, lineStart) + val.slice(pos);
-              noteTextarea.setSelectionRange(lineStart, lineStart);
-            } else {
-              const nextNum = parseInt(m[1], 10) + 1;
-              const ins = `\n${nextNum}. `;
-              noteTextarea.value = val.slice(0, pos) + ins + val.slice(noteTextarea.selectionEnd);
-              noteTextarea.setSelectionRange(pos + ins.length, pos + ins.length);
-            }
-            noteTextarea.dispatchEvent(new Event('input'));
-          }
-        }
-      });
-
-      document.getElementById('noteTitleInput').addEventListener('input', e => {
-        const book = getBook(currentBookId);
-        const loc = findNoteLocation(book, currentNoteId);
-        if (!loc) return;
-        loc.note.title = e.target.value;
-        loc.note.updatedAt = Date.now();
-        saveState();
-        renderTOC(book);
-      });
-
-      noteTextarea.addEventListener('input', e => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc) return;
-        loc.note.content = e.target.value;
-        loc.note.updatedAt = Date.now();
-        saveState();
-        updateReaderAndStats(loc.note);
-      });
-
-      // Spreadsheet & Money Budget Events
-      const sheetTable = document.getElementById('sheetTable');
-      sheetTable.addEventListener('focusin', e => {
-        if (!e.target.classList.contains('sheet-cell-input')) return;
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        e.target.value = loc.note.sheet.rows[Number(e.target.dataset.r)]?.[Number(e.target.dataset.c)] ?? '';
-      });
-
-      sheetTable.addEventListener('input', e => {
-        if (!e.target.classList.contains('sheet-cell-input')) return;
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        const r = Number(e.target.dataset.r);
-        const c = Number(e.target.dataset.c);
-        loc.note.sheet.rows[r][c] = e.target.value;
-        loc.note.updatedAt = Date.now();
-        saveState();
-
-        // Live-update formula cells & budget summary cards while typing
-        const rows = loc.note.sheet.rows;
-        sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
-          if (document.activeElement === inp) return;
-          const rr = Number(inp.dataset.r);
-          const cc = Number(inp.dataset.c);
-          const raw = rows[rr]?.[cc] ?? '';
-          if (raw.startsWith('=')) inp.value = evalSheetCell(rows, rr, cc);
-        });
-        if (loc.note.sheet.isBudget) updateBudgetSummaryUI(loc.note.sheet);
-      });
-
-      sheetTable.addEventListener('focusout', e => {
-        if (!e.target.classList.contains('sheet-cell-input')) return;
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        const rows = loc.note.sheet.rows;
-        sheetTable.querySelectorAll('.sheet-cell-input').forEach(inp => {
-          if (document.activeElement === inp) return;
-          const rr = Number(inp.dataset.r);
-          const cc = Number(inp.dataset.c);
-          const raw = rows[rr]?.[cc] ?? '';
-          inp.value = raw.startsWith('=') ? evalSheetCell(rows, rr, cc) : raw;
-        });
-        if (loc.note.sheet.isBudget) updateBudgetSummaryUI(loc.note.sheet);
-      });
-
-      document.getElementById('btnToggleBudgetMode').addEventListener('click', () => {
-        const book = getBook(currentBookId);
-        const loc = findNoteLocation(book, currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        const sheet = loc.note.sheet;
-
-        if (!sheet.isBudget) {
-          const isBlank = sheet.rows.slice(1).every(r => r.every(cell => !String(cell || '').trim()));
-          if (isBlank) {
-            loc.note.sheet = createBudgetTemplateSheet();
-            if (loc.note.title === 'Untitled Spreadsheet') loc.note.title = 'Money Budget';
-          } else {
-            sheet.isBudget = true;
-            if (!sheet.currency) sheet.currency = '$';
-            if (confirm('Load starter Money Budget columns (Income, Planned, Actual) into this sheet?')) {
-              loc.note.sheet = createBudgetTemplateSheet();
-            }
-          }
-        } else {
-          sheet.isBudget = false;
-        }
-        saveState();
-        renderBookWorkspace();
-      });
-
-      document.getElementById('budgetCurrencySelect').addEventListener('change', e => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        loc.note.sheet.currency = e.target.value;
-        saveState();
-        updateBudgetSummaryUI(loc.note.sheet);
-      });
-
-      function addBudgetRow(kind) {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        const rows = loc.note.sheet.rows;
-        const cols = Math.max(5, rows[0]?.length || 5);
-        const rowNum = rows.length + 1;
-        const diffFormula = kind === 'Income' ? `=D${rowNum}-C${rowNum}` : `=C${rowNum}-D${rowNum}`;
-        const newRow = [kind === 'Income' ? 'New Income' : 'New Expense', kind, '0', '0', diffFormula];
-        while (newRow.length < cols) newRow.push('');
-        rows.push(newRow);
-        saveState();
-        renderSpreadsheet(loc.note);
-      }
-
-      document.getElementById('btnBudgetAddIncome').addEventListener('click', () => addBudgetRow('Income'));
-      document.getElementById('btnBudgetAddExpense').addEventListener('click', () => addBudgetRow('Expense'));
-
-      document.getElementById('btnSheetAddRow').addEventListener('click', () => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        if (loc.note.sheet.isBudget) {
-          addBudgetRow('Expense');
-          return;
-        }
-        loc.note.sheet.rows.push(Array(loc.note.sheet.rows[0]?.length || 4).fill(''));
-        saveState();
-        renderSpreadsheet(loc.note);
-      });
-
-      document.getElementById('btnSheetDelRow').addEventListener('click', () => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet' || loc.note.sheet.rows.length <= 1) return;
-        loc.note.sheet.rows.pop();
-        saveState();
-        renderSpreadsheet(loc.note);
-      });
-
-      document.getElementById('btnSheetAddCol').addEventListener('click', () => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        loc.note.sheet.rows.forEach(r => r.push(''));
-        saveState();
-        renderSpreadsheet(loc.note);
-      });
-
-      document.getElementById('btnSheetDelCol').addEventListener('click', () => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet' || (loc.note.sheet.rows[0]?.length || 1) <= 1) return;
-        loc.note.sheet.rows.forEach(r => r.pop());
-        saveState();
-        renderSpreadsheet(loc.note);
-      });
-
-      document.getElementById('btnSheetExportCsv').addEventListener('click', () => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc || loc.note.type !== 'sheet') return;
-        const rows = loc.note.sheet.rows;
-        const csv = rows.map((row, r) => row.map((_, c) => `"${String(evalSheetCell(rows, r, c)).replace(/"/g, '""')}"`).join(',')).join('\n');
-        downloadFile(`${(loc.note.title || 'spreadsheet').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, csv, 'text/csv');
-      });
-
-      document.getElementById('readerContent').addEventListener('click', e => {
-        if (e.target.matches('img[data-zoom-img]')) {
-          document.getElementById('lightboxImg').src = e.target.src;
-          document.getElementById('lightboxCaption').textContent = e.target.alt || '';
-          document.getElementById('lightbox').classList.add('open');
-        }
-      });
-      document.getElementById('lightbox').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
-
-      document.getElementById('readerContent').addEventListener('change', e => {
-        if (e.target.matches('input[type="checkbox"][data-task-line]')) {
-          const lineIdx = Number(e.target.dataset.taskLine);
-          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-          if (!loc) return;
-          const lines = (loc.note.content || '').split('\n');
-          if (lines[lineIdx] !== undefined) {
-            lines[lineIdx] = e.target.checked
-              ? lines[lineIdx].replace(/\[ \]/, '[x]')
-              : lines[lineIdx].replace(/\[[xX]\]/, '[ ]');
-            loc.note.content = lines.join('\n');
-            noteTextarea.value = loc.note.content;
-            saveState();
-          }
-        }
-      });
-
-      document.getElementById('noteChapterSelect').addEventListener('change', e => {
-        const book = getBook(currentBookId);
-        const loc = findNoteLocation(book, currentNoteId);
-        const targetCh = book?.chapters.find(c => c.id === e.target.value);
-        if (!loc || !targetCh || targetCh.id === loc.chapter.id) return;
-        loc.chapter.notes = loc.chapter.notes.filter(n => n.id !== loc.note.id);
-        targetCh.notes.push(loc.note);
-        targetCh.collapsed = false;
-        saveState();
-        renderTOC(book);
-      });
-
-      document.getElementById('btnToggleBookmark').addEventListener('click', () => {
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc) return;
-        loc.note.bookmarked = !loc.note.bookmarked;
-        saveState();
-        renderBookWorkspace();
-      });
-
-      document.getElementById('btnDeleteNote').addEventListener('click', () => {
-        const book = getBook(currentBookId);
-        const loc = findNoteLocation(book, currentNoteId);
-        if (!loc || !confirm(`Delete "${loc.note.title || 'Untitled'}"?`)) return;
-        loc.chapter.notes = loc.chapter.notes.filter(n => n.id !== loc.note.id);
-        currentNoteId = book.chapters.flatMap(c => c.notes)[0]?.id || null;
-        saveState();
-        renderBookWorkspace();
-      });
-
-      document.querySelector('.mode-switch').addEventListener('click', e => {
-        const btn = e.target.closest('[data-mode]');
-        if (!btn) return;
-        currentMode = btn.dataset.mode;
-        applyEditorMode();
-      });
-
-      document.getElementById('formatBar').addEventListener('click', e => {
-        const btn = e.target.closest('[data-fmt]');
-        if (btn) applyFormat(btn.dataset.fmt);
-      });
-
-      document.getElementById('tagsRow').addEventListener('click', e => {
-        const rm = e.target.closest('[data-remove-tag]');
-        if (!rm) return;
-        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-        if (!loc) return;
-        loc.note.tags.splice(Number(rm.dataset.removeTag), 1);
-        saveState();
-        renderTags(loc.note);
-      });
-
-      document.getElementById('tagsRow').addEventListener('keydown', e => {
-        if (e.target.id === 'newTagInput' && e.key === 'Enter') {
-          e.preventDefault();
-          const val = e.target.value.trim().replace(/^#/, '');
-          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
-          if (!val || !loc) return;
-          loc.note.tags = loc.note.tags || [];
-          if (!loc.note.tags.includes(val)) { loc.note.tags.push(val); saveState(); }
-          renderTags(loc.note);
-          document.getElementById('newTagInput')?.focus();
-        }
-      });
-
-      document.getElementById('btnTakeBookCover').addEventListener('click', async () => {
-        const dataUrl = await takePictureDataUrl();
-        if (!dataUrl) return;
-        const compressed = await compressDataUrl(dataUrl, 900, 0.82);
-        const imgId = uid('cover');
-        state.images[imgId] = compressed;
-        selectedModalCoverImage = imgId;
-        renderCoverPreview();
-      });
-
-      document.getElementById('btnPickBookCover').addEventListener('click', () => {
-        document.getElementById('inputBookCoverFile').click();
-      });
-      document.getElementById('inputBookCoverFile').addEventListener('change', async e => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        try {
-          const dataUrl = await compressImageFile(file, 900, 0.82);
-          const imgId = uid('cover');
-          state.images[imgId] = dataUrl;
-          selectedModalCoverImage = imgId;
-          renderCoverPreview();
-        } catch {
-          alert('Could not load cover picture.');
-        }
-      });
-      document.getElementById('btnRemoveBookCover').addEventListener('click', () => {
-        selectedModalCoverImage = '';
-        renderCoverPreview();
-      });
-
-      document.getElementById('colorSwatches').addEventListener('click', e => {
-        const sw = e.target.closest('[data-swatch]');
-        if (!sw) return;
-        selectedModalColor = sw.dataset.swatch;
-        document.querySelectorAll('.swatch').forEach(el => el.classList.toggle('selected', el.dataset.swatch === selectedModalColor));
-        renderCoverPreview();
-      });
-      document.getElementById('btnCloseBookModal').addEventListener('click', () => document.getElementById('bookModalBackdrop').classList.remove('open'));
-      document.getElementById('btnCancelBookModal').addEventListener('click', () => document.getElementById('bookModalBackdrop').classList.remove('open'));
-      document.getElementById('btnSaveBookModal').addEventListener('click', saveBookFromModal);
-      document.getElementById('btnDeleteBookModal').addEventListener('click', () => {
-        const book = getBook(editingBookId);
-        if (!book || !confirm(`Delete entire book "${book.title}"?`)) return;
-        state.books = state.books.filter(b => b.id !== editingBookId);
-        saveState();
-        document.getElementById('bookModalBackdrop').classList.remove('open');
-        showLibraryView();
-      });
-
-      const closeShareModal = () => document.getElementById('shareModalBackdrop').classList.remove('open');
-      document.getElementById('btnCloseShareModal').addEventListener('click', closeShareModal);
-      document.getElementById('btnDoneShareModal').addEventListener('click', closeShareModal);
-
-      document.getElementById('btnNativeShare').addEventListener('click', async () => {
-        const book = getBook(sharingBookId);
-        if (!book) return;
-        const fmt = document.getElementById('shareFormatSelect').value;
-        const subject = document.getElementById('shareEmailSubject').value || book.title;
-        const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'notebook';
-        const fb = document.getElementById('shareFeedback');
-
-        let filename, content, mime;
-        if (fmt === 'html') { filename = `${slug}.html`; content = buildBookStandaloneHtml(book); mime = 'text/html'; }
-        else if (fmt === 'markdown') { filename = `${slug}.md`; content = buildBookMarkdown(book); mime = 'text/markdown'; }
-        else { filename = `${slug}.txt`; content = buildBookPlainText(book); mime = 'text/plain'; }
-
-        try {
-          const cap = window.Capacitor;
-          if (cap?.isNativePlatform?.() && cap?.Plugins?.Filesystem && cap?.Plugins?.Share) {
-            const writeRes = await cap.Plugins.Filesystem.writeFile({
-              path: filename,
-              data: content,
-              directory: 'CACHE',
-              encoding: 'utf8'
-            });
-            await cap.Plugins.Share.share({
-              title: subject,
-              text: `Sharing notebook: ${book.title}`,
-              files: [writeRes.uri],
-              dialogTitle: 'Share / Email Notebook'
-            });
-            fb.textContent = 'Shared successfully!';
-            return;
-          }
-
-          const file = new File([content], filename, { type: mime });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: subject, text: `Sharing notebook: ${book.title}`, files: [file] });
-            fb.textContent = 'Shared successfully!';
-          } else {
-            await navigator.share({ title: subject, text: buildBookPlainText(book) });
-            fb.textContent = 'Shared text successfully!';
-          }
-        } catch (err) {
-          if (err?.name !== 'AbortError' && !String(err).includes('Share canceled')) {
-            fb.textContent = 'Could not open share sheet. Try Email App or Download.';
-          }
-        }
-      });
-
-      document.getElementById('btnOpenMailto').addEventListener('click', async () => {
-        const book = getBook(sharingBookId);
-        if (!book) return;
-        const to = document.getElementById('shareEmailTo').value.trim();
-        const subject = document.getElementById('shareEmailSubject').value.trim() || book.title;
-        const fmt = document.getElementById('shareFormatSelect').value;
-        const fb = document.getElementById('shareFeedback');
-
-        const fullText = fmt === 'markdown' ? buildBookMarkdown(book) : buildBookPlainText(book);
-        let body = fullText;
-
-        if (encodeURIComponent(fullText).length > 1650) {
-          try { await navigator.clipboard.writeText(fullText); } catch {}
-          body = fullText.slice(0, 700) + '\n\n...\n[Full notebook copied to your clipboard — paste here, or use Share File for pictures!]';
-          fb.textContent = 'Full text copied to clipboard! Opening email app...';
-        } else {
-          fb.textContent = 'Opening email app...';
-        }
-
-        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      });
-
-      document.getElementById('btnDownloadHtmlBook').addEventListener('click', () => {
-        const book = getBook(sharingBookId);
-        if (!book) return;
-        const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'notebook';
-        downloadFile(`${slug}.html`, buildBookStandaloneHtml(book), 'text/html');
-        document.getElementById('shareFeedback').textContent = 'Downloaded HTML file (with photos & budgets)!';
-      });
-
-      document.getElementById('btnDownloadMdBook').addEventListener('click', () => {
-        const book = getBook(sharingBookId);
-        if (!book) return;
-        const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'notebook';
-        downloadFile(`${slug}.md`, buildBookMarkdown(book), 'text/markdown');
-        document.getElementById('shareFeedback').textContent = 'Downloaded Markdown (.md) file!';
-      });
-
-      document.getElementById('btnCopyShareText').addEventListener('click', async () => {
-        const book = getBook(sharingBookId);
-        if (!book) return;
-        const fmt = document.getElementById('shareFormatSelect').value;
-        const text = fmt === 'markdown' ? buildBookMarkdown(book) : buildBookPlainText(book);
-        try {
-          await navigator.clipboard.writeText(text);
-          document.getElementById('shareFeedback').textContent = 'Copied entire notebook to clipboard!';
-        } catch {
-          document.getElementById('shareFeedback').textContent = 'Clipboard permission denied.';
-        }
-      });
-
-      function exportBackup() {
-        downloadFile(`foliolibrary-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state), 'application/json');
-      }
-      function triggerRestore() {
-        document.getElementById('importFileInput').click();
-      }
-      document.getElementById('btnExportData').addEventListener('click', exportBackup);
-      document.getElementById('btnMobileBackup').addEventListener('click', exportBackup);
-      document.getElementById('btnImportData').addEventListener('click', triggerRestore);
-      document.getElementById('btnMobileRestore').addEventListener('click', triggerRestore);
-      document.getElementById('importFileInput').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const imported = JSON.parse(reader.result);
-            if (!Array.isArray(imported.books)) throw new Error();
-            if (!confirm(`Restore ${imported.books.length} book(s)? This replaces your current library.`)) return;
-            state = { shelfViewMode: 'covers', ...imported, images: imported.images || {} };
-            await dbSet(DB_KEY, state);
-            applyTheme();
-            showLibraryView();
-          } catch {
-            alert('Invalid FolioLibrary backup file.');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      (async () => {
-        try {
-          await initStorage();
-        } catch (e) {
-          console.warn(e);
-        }
-        applyTheme();
-        showLibraryView();
-        setupBackButtonPrevention();
-        if (isMobile()) document.getElementById('mobileBackupControls').style.display = 'flex';
-      })();
-    })();
-  </script>
-</body>
-</html>
+<title>${escapeHtml(
