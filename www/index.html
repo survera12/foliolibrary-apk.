@@ -515,6 +515,76 @@
     .lightbox-prev { left: 14px; }
     .lightbox-next { right: 14px; }
 
+    /* Library Books vs Newspapers Switch & Newsstand Stand */
+    .library-section-switch { display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 12px; }
+    .lib-sec-btn { padding: 7px 16px; border-radius: 7px; font-size: 0.86rem; font-weight: 700; color: var(--text-muted); }
+    .lib-sec-btn.active { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+
+    .book-card.pressing, .book-spine.pressing, .newspaper-card.pressing { transform: scale(0.94) !important; opacity: 0.82; transition: transform 0.15s ease, opacity 0.15s ease; }
+
+    .newspaper-stand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; max-width: 1180px; margin: 0 auto; }
+    .newspaper-card {
+      background: #f8f4ea; color: #1f1b16; border: 1px solid #d5ccb8; border-top: 5px solid #1f1b16;
+      border-radius: 4px 4px 8px 8px; padding: 16px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(0,0,0,0.03);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 210px;
+      user-select: none; transition: transform 0.18s ease;
+    }
+    [data-theme="dark"] .newspaper-card { background: #26221e; color: #ede7dd; border-color: #403830; border-top-color: #d48c46; }
+    .newspaper-card:hover { transform: translateY(-5px); }
+    .np-card-masthead { font-family: var(--font-serif); font-weight: 900; font-size: 1.08rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px double currentColor; padding-bottom: 6px; text-align: center; }
+    .np-card-headline { font-family: var(--font-serif); font-size: 0.92rem; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .np-card-meta { font-size: 0.74rem; opacity: 0.72; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(128,128,128,0.28); padding-top: 7px; }
+
+    /* Broadsheet Newspaper Reader */
+    .newspaper-reader-view { flex: 1; display: none; flex-direction: column; overflow: hidden; background: var(--bg-app); }
+    .newspaper-reader-view.active { display: flex; }
+    .np-topbar { padding: 8px 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .np-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 16px 36px; display: flex; justify-content: center; }
+    .np-sheet {
+      width: 100%; max-width: 820px; background: #faf6ec; color: #1c1915;
+      border: 1px solid #d7ceb8; box-shadow: 0 8px 30px rgba(0,0,0,0.14); padding: 26px 28px 36px;
+      font-family: var(--font-serif); position: relative; min-height: 520px;
+    }
+    [data-theme="dark"] .np-sheet { background: #1e1c19; color: #e8e2d8; border-color: #3a342e; }
+    .np-masthead { text-align: center; border-top: 3px solid currentColor; border-bottom: 3px double currentColor; padding: 10px 0 8px; margin-bottom: 18px; }
+    .np-masthead h1 { margin: 0; font-size: 2rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; }
+    .np-masthead-meta { display: flex; justify-content: space-between; font-family: var(--font-sans); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 6px; opacity: 0.75; }
+    .np-lead { border-bottom: 1px solid rgba(128,128,128,0.35); padding-bottom: 16px; margin-bottom: 18px; cursor: pointer; }
+    .np-kicker { font-family: var(--font-sans); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 4px; }
+    .np-lead h2 { margin: 0 0 8px; font-size: 1.65rem; line-height: 1.18; }
+    .np-lead p { margin: 0; font-size: 1rem; line-height: 1.6; opacity: 0.88; }
+    .np-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .np-col-story { border-top: 1px solid rgba(128,128,128,0.3); padding-top: 10px; cursor: pointer; }
+    .np-col-story h3 { margin: 0 0 5px; font-size: 1.06rem; line-height: 1.25; }
+    .np-col-story p { margin: 0; font-size: 0.88rem; line-height: 1.5; opacity: 0.8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .np-article-body { font-size: 1.08rem; line-height: 1.82; }
+    .np-article-body::first-letter { float: left; font-size: 3.3rem; line-height: 0.85; padding: 4px 8px 0 0; font-weight: 900; color: var(--accent); }
+    .np-byline { font-family: var(--font-sans); font-size: 0.78rem; color: var(--text-muted); border-bottom: 1px solid rgba(128,128,128,0.3); padding-bottom: 10px; margin-bottom: 16px; }
+
+    /* Bottom Page Turn Navigation Bar (Books & Newspapers) */
+    .book-page-nav-bar {
+      height: 40px; padding: 0 14px; background: var(--bg-surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .page-indicator { font-family: var(--font-serif); font-size: 0.82rem; color: var(--text-muted); font-style: italic; }
+
+    /* Smooth Real-Book Page Flip Animations */
+    @keyframes flipOutLeft { from { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0deg); } to { opacity: 0; transform: perspective(1200px) translateX(-48px) rotateY(-12deg); } }
+    @keyframes flipInRight { from { opacity: 0; transform: perspective(1200px) translateX(48px) rotateY(12deg); } to { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0deg); } }
+    @keyframes flipOutRight { from { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0deg); } to { opacity: 0; transform: perspective(1200px) translateX(48px) rotateY(12deg); } }
+    @keyframes flipInLeft { from { opacity: 0; transform: perspective(1200px) translateX(-48px) rotateY(-12deg); } to { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0deg); } }
+    .flip-out-left { animation: flipOutLeft 0.16s ease-in forwards; }
+    .flip-in-right { animation: flipInRight 0.22s ease-out forwards; }
+    .flip-out-right { animation: flipOutRight 0.16s ease-in forwards; }
+    .flip-in-left { animation: flipInLeft 0.22s ease-out forwards; }
+
+    @media (max-width: 768px) {
+      .np-sheet { padding: 18px 16px 28px; }
+      .np-masthead h1 { font-size: 1.45rem; }
+      .np-columns { grid-template-columns: 1fr; gap: 12px; }
+      .newspaper-stand-grid { grid-template-columns: 1fr; }
+    }
     .app-toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); background: rgba(34, 28, 24, 0.92); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 300; white-space: nowrap; }
     .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -607,6 +677,12 @@
         </div>
       </div>
 
+      <div style="max-width:1180px; margin:0 auto;">
+        <div class="library-section-switch" id="librarySectionSwitch">
+          <button class="lib-sec-btn active" data-lib-sec="books">📚 Books</button>
+          <button class="lib-sec-btn" data-lib-sec="newspapers">📰 Newspapers</button>
+        </div>
+      </div>
       <div class="library-controls-row">
         <div id="shelfPills" class="shelf-pills"></div>
         <div class="view-toggle" id="shelfViewToggle">
@@ -616,6 +692,9 @@
       </div>
 
       <div id="shelvesContainer" class="shelves-container"></div>
+      <div id="newspapersSection" style="display:none; max-width:1180px; margin:0 auto;">
+        <div id="newspaperStandGrid" class="newspaper-stand-grid"></div>
+      </div>
     </section>
 
     <section id="bookView" class="book-view">
@@ -858,12 +937,37 @@
             </div>
           </div>
 
+          <div id="bookPageNavBar" class="book-page-nav-bar">
+            <button id="btnBookPrevPage" type="button" class="btn btn-sm">‹ Prev Page</button>
+            <span id="bookPageIndicator" class="page-indicator">Page 1 of 1</span>
+            <button id="btnBookNextPage" type="button" class="btn btn-sm">Next Page ›</button>
+          </div>
           <div class="note-statusbar">
             <span id="noteWordStats">0 words</span>
             <span id="noteSavedStatus">Saved locally</span>
           </div>
         </div>
       </section>
+    </section>
+    <section id="newspaperReaderView" class="newspaper-reader-view">
+      <div class="np-topbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="btnNpBack" class="btn btn-sm">← Newspapers</button>
+          <button id="btnNpFrontPage" class="btn btn-sm">Front Page</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="btnNpShare" class="btn btn-sm">✉️ Share</button>
+          <button id="btnNpDelete" class="btn btn-sm btn-danger">🗑️</button>
+        </div>
+      </div>
+      <div id="npScrollArea" class="np-scroll">
+        <article id="npSheet" class="np-sheet"></article>
+      </div>
+      <div class="book-page-nav-bar">
+        <button id="btnNpPrevPage" class="btn btn-sm">‹ Prev Page</button>
+        <span id="npPageIndicator" class="page-indicator">Front Page</span>
+        <button id="btnNpNextPage" class="btn btn-sm">Next Page ›</button>
+      </div>
     </section>
   </main>
 
@@ -947,8 +1051,11 @@
       <div class="modal-body">
         <div class="field"><label>Book Title</label><input type="text" id="inputBookTitle" placeholder="e.g. Family Cookbook" /></div>
         <div class="field"><label>Subtitle / Description</label><input type="text" id="inputBookSubtitle" placeholder="e.g. Recipes, notes & photos" /></div>
-        <div class="field"><label>Library Shelf (Category)</label><input type="text" id="inputBookShelf" list="shelfSuggestions" placeholder="e.g. Knowledge, Personal, Recipes" /><datalist id="shelfSuggestions"></datalist></div>
         <div class="field">
+          <label>Category (Shelf)</label>
+          <select id="selectBookShelf"></select>
+          <input type="text" id="inputCustomShelf" placeholder="Type new category name..." style="display:none; margin-top:4px;" />
+        </div>
           <label>Book Cover Picture</label>
           <div class="cover-editor-row">
             <div id="bookCoverPreview" class="cover-preview-thumb">Cover</div>
@@ -2825,21 +2932,29 @@
         if (src) { preview.innerHTML = `<img src="${escapeHtml(src)}" alt="" />`; rmBtn.style.display = 'inline-flex'; }
         else { preview.innerHTML = `<span>No Photo</span>`; rmBtn.style.display = 'none'; }
       }
-      function openBookModal(bookId = null, defaultShelf = '') {
+      
+function openBookModal(bookId = null, defaultShelf = '') {
         editingBookId = bookId;
-        document.getElementById('shelfSuggestions').innerHTML = getAllShelves().map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+        const presetCats = ['Knowledge', 'Personal', 'Journals', 'Recipes', 'Budgets', 'Photo Albums', 'Books', 'Projects', 'Work', 'Travel', 'Study'];
+        const existingCats = getAllShelves().filter(s => s.toLowerCase() !== 'newspapers');
+        const allCats = Array.from(new Set([...presetCats, ...existingCats])).sort((a, b) => a.localeCompare(b));
+        const selEl = document.getElementById('selectBookShelf');
+        selEl.innerHTML = allCats.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') + `<option value="__CUSTOM__">+ Create new category...</option>`;
+        document.getElementById('inputCustomShelf').style.display = 'none';
+        document.getElementById('inputCustomShelf').value = '';
         if (bookId) {
           const book = getBook(bookId);
           document.getElementById('bookModalTitle').textContent = 'Edit Book Cover & Details';
           document.getElementById('inputBookTitle').value = book.title;
           document.getElementById('inputBookSubtitle').value = book.subtitle || '';
-          document.getElementById('inputBookShelf').value = book.shelf || 'General';
+          selEl.value = allCats.includes(book.shelf) ? book.shelf : 'Personal';
           selectedModalColor = book.color || COVER_COLORS[0]; selectedModalCoverImage = book.coverImage || '';
           document.getElementById('btnDeleteBookModal').style.display = 'inline-flex';
         } else {
           document.getElementById('bookModalTitle').textContent = 'Create New Book';
           document.getElementById('inputBookTitle').value = ''; document.getElementById('inputBookSubtitle').value = '';
-          document.getElementById('inputBookShelf').value = defaultShelf || (state.activeShelfFilter !== 'ALL' ? state.activeShelfFilter : 'Knowledge');
+          const defCat = defaultShelf || (state.activeShelfFilter !== 'ALL' ? state.activeShelfFilter : 'Knowledge');
+          selEl.value = allCats.includes(defCat) ? defCat : 'Knowledge';
           selectedModalColor = COVER_COLORS[Math.floor(Math.random() * COVER_COLORS.length)]; selectedModalCoverImage = '';
           document.getElementById('btnDeleteBookModal').style.display = 'none';
         }
@@ -2848,7 +2963,9 @@
       }
       function saveBookFromModal() {
         const title = document.getElementById('inputBookTitle').value.trim(); if (!title) return alert('Please enter a book title.');
-        const subtitle = document.getElementById('inputBookSubtitle').value.trim(), shelf = document.getElementById('inputBookShelf').value.trim() || 'General', now = Date.now();
+        const subtitle = document.getElementById('inputBookSubtitle').value.trim();
+        const shelf = (document.getElementById('selectBookShelf').value === '__CUSTOM__' ? document.getElementById('inputCustomShelf').value.trim() : document.getElementById('selectBookShelf').value) || 'Knowledge';
+        const now = Date.now();
         if (editingBookId) {
           const book = getBook(editingBookId);
           if (book) { book.title = title; book.subtitle = subtitle; book.shelf = shelf; book.color = selectedModalColor; book.coverImage = selectedModalCoverImage || ''; book.updatedAt = now; }
@@ -2863,7 +2980,6 @@
           openBook(newBook.id, newBook.chapters[0].notes[0].id);
         }
       }
-
       function addChapter() {
         const book = getBook(currentBookId); if (!book) return;
         const name = prompt('Chapter name:', `Chapter ${book.chapters.length + 1}`); if (!name || !name.trim()) return;
@@ -3476,6 +3592,374 @@
         reader.readAsText(file);
       });
 
+      // ================= SEPARATED NEWSPAPERS, LONG-PRESS DELETE & SWIPE PAGE TURNING =================
+      const DEFAULT_PRESET_NEWSPAPER_COLOR = '#2c3e50';
+      let activeLibrarySection = 'books';
+      let currentNewspaperId = null;
+      let currentNewspaperPage = 0; // 0 = Front Page, 1..N = Articles
+      let longPressTimer = null;
+      let longPressFired = false;
+
+      // 1. Migrate any existing Newspapers out of state.books into state.newspapers
+      function migrateAndSyncNewspapers() {
+        state.newspapers = Array.isArray(state.newspapers) ? state.newspapers : [];
+        const moved = [];
+        state.books = state.books.filter(b => {
+          if ((b.shelf || '').toLowerCase() === 'newspapers' || b.isNewspaper) {
+            b.isNewspaper = true;
+            moved.push(b);
+            return false;
+          }
+          return true;
+        });
+        if (moved.length) { state.newspapers.unshift(...moved); saveState(); }
+      }
+
+      // Override fetchNewspaperRss destination cleanly: save into state.newspapers instead of state.books
+      const _origFetchNewspaperRss = fetchNewspaperRss;
+      fetchNewspaperRss = async function (rssUrl, paperName, coverColor = DEFAULT_PRESET_NEWSPAPER_COLOR) {
+        const paper = await _origFetchNewspaperRss(rssUrl, paperName, coverColor);
+        state.books = state.books.filter(b => b.id !== paper.id);
+        paper.isNewspaper = true;
+        paper.shelf = 'Newspapers';
+        paper.paperName = paperName;
+        state.newspapers = Array.isArray(state.newspapers) ? state.newspapers : [];
+        state.newspapers.unshift(paper);
+        saveState();
+        return paper;
+      };
+
+      // Update Library view so Books & Newspapers stay completely separated
+      function renderLibrarySections() {
+        const booksCount = state.books.length;
+        const newsCount = (state.newspapers || []).length;
+        document.querySelectorAll('#librarySectionSwitch [data-lib-sec]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.libSec === activeLibrarySection);
+          if (btn.dataset.libSec === 'books') btn.textContent = `📚 Books (${booksCount})`;
+          else btn.textContent = `📰 Newspapers (${newsCount})`;
+        });
+        const isNews = activeLibrarySection === 'newspapers';
+        document.getElementById('shelfPills').style.display = isNews ? 'none' : 'flex';
+        document.getElementById('shelfViewToggle').style.display = isNews ? 'none' : 'inline-flex';
+        document.getElementById('shelvesContainer').style.display = isNews ? 'none' : 'block';
+        document.getElementById('newspapersSection').style.display = isNews ? 'block' : 'none';
+        if (isNews) renderNewspaperStand();
+      }
+
+      function renderNewspaperStand() {
+        const grid = document.getElementById('newspaperStandGrid');
+        const papers = state.newspapers || [];
+        if (!papers.length) {
+          grid.innerHTML = `<div class="info-banner" style="grid-column:1/-1;text-align:center;padding:38px 18px;"><div style="font-size:2.4rem;margin-bottom:8px;">📰</div><strong>No newspapers downloaded yet.</strong><br/>Tap <strong>"📰 Newspapers &amp; Books"</strong> above to get today's edition!</div>`;
+          return;
+        }
+        grid.innerHTML = papers.map(p => {
+          const articles = (p.chapters?.[0]?.notes) || [];
+          const lead = articles[0]?.title || 'Latest Edition';
+          const parts = (p.title || 'Newspaper').split(' — ');
+          return `
+            <div class="newspaper-card" data-open-newspaper="${escapeHtml(p.id)}">
+              <div>
+                <div class="np-card-masthead">${escapeHtml(parts[0] || p.title)}</div>
+                <div style="font-family:var(--font-sans);font-size:0.7rem;text-align:center;opacity:0.7;margin:4px 0 10px;">${escapeHtml(parts[1] || 'Edition')}</div>
+                <div class="np-card-headline">${escapeHtml(lead)}</div>
+              </div>
+              <div class="np-card-meta">
+                <span>${articles.length} stories</span>
+                <span>Hold to delete</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Hook into showLibraryView & renderLibrary
+      const _origShowLibraryView = showLibraryView;
+      showLibraryView = function () {
+        currentNewspaperId = null;
+        document.getElementById('newspaperReaderView').classList.remove('active');
+        _origShowLibraryView();
+        renderLibrarySections();
+      };
+      const _origRenderLibrary = renderLibrary;
+      renderLibrary = function () {
+        _origRenderLibrary();
+        renderLibrarySections();
+      };
+
+      // Open Newspaper in Broadsheet Format
+      function openNewspaper(paperId, pageIdx = 0) {
+        const paper = (state.newspapers || []).find(p => p.id === paperId);
+        if (!paper) return;
+        currentBookId = null;
+        currentNewspaperId = paperId;
+        const articles = (paper.chapters?.[0]?.notes) || [];
+        currentNewspaperPage = Math.max(0, Math.min(articles.length, pageIdx));
+        document.getElementById('libraryView').style.display = 'none';
+        document.getElementById('bookView').classList.remove('active');
+        document.getElementById('newspaperReaderView').classList.add('active');
+        document.getElementById('btnBackToLibrary').style.display = 'inline-flex';
+        document.getElementById('btnNewBookTop').style.display = 'none';
+        renderNewspaperPage();
+      }
+
+      function renderNewspaperPage() {
+        const paper = (state.newspapers || []).find(p => p.id === currentNewspaperId);
+        if (!paper) return showLibraryView();
+        const articles = (paper.chapters?.[0]?.notes) || [];
+        const totalPages = articles.length + 1;
+        const sheet = document.getElementById('npSheet');
+        const parts = (paper.title || 'Daily News').split(' — ');
+        const mastTitle = parts[0] || paper.title;
+        const edDate = parts[1] || new Date().toLocaleDateString();
+
+        const stripLeadMd = (md) => (md || '').replace(/^#.*$/m, '').replace(/\*\*Published:\*\*.*$/m, '').replace(/\*\*Source Link:\*\*.*$/m, '').replace(/[#*>`]/g, '').trim();
+
+        if (currentNewspaperPage === 0) {
+          const lead = articles[0];
+          const rest = articles.slice(1);
+          sheet.innerHTML = `
+            <div class="np-masthead">
+              <h1>${escapeHtml(mastTitle)}</h1>
+              <div class="np-masthead-meta"><span>Digital Broadsheet</span><span>${escapeHtml(edDate)}</span><span>${articles.length} Articles</span></div>
+            </div>
+            ${lead ? `
+              <div class="np-lead" data-np-goto="1">
+                <div class="np-kicker">Lead Story</div>
+                <h2>${escapeHtml(lead.title)}</h2>
+                <p>${escapeHtml(stripLeadMd(lead.content).slice(0, 340))}${stripLeadMd(lead.content).length > 340 ? '…' : ''}</p>
+              </div>` : ''}
+            <div class="np-columns">
+              ${rest.map((a, idx) => `
+                <div class="np-col-story" data-np-goto="${idx + 2}">
+                  <div class="np-kicker">Page ${idx + 2}</div>
+                  <h3>${escapeHtml(a.title)}</h3>
+                  <p>${escapeHtml(stripLeadMd(a.content))}</p>
+                </div>`).join('')}
+            </div>`;
+          document.getElementById('npPageIndicator').textContent = `Front Page • 1 of ${totalPages}`;
+        } else {
+          const art = articles[currentNewspaperPage - 1];
+          const pubMatch = (art.content || '').match(/\*\*Published:\*\*\s*(.*)/);
+          const linkMatch = (art.content || '').match(/\((https?:\/\/[^\s)]+)\)/);
+          const bodyText = stripLeadMd(art.content);
+          sheet.innerHTML = `
+            <div class="np-masthead" style="padding:6px 0;">
+              <div style="font-size:0.9rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;">${escapeHtml(mastTitle)}</div>
+              <div class="np-masthead-meta"><span>${escapeHtml(edDate)}</span><span>Page ${currentNewspaperPage + 1} of ${totalPages}</span></div>
+            </div>
+            <div class="np-kicker">Article ${currentNewspaperPage} of ${articles.length}</div>
+            <h2 style="margin:2px 0 8px;font-size:1.7rem;line-height:1.2;">${escapeHtml(art.title)}</h2>
+            <div class="np-byline">${pubMatch ? escapeHtml(pubMatch[1]) : escapeHtml(edDate)}</div>
+            <p class="np-article-body">${escapeHtml(bodyText || 'Tap the link below to read the full story online.')}</p>
+            ${linkMatch ? `<div style="margin-top:24px;"><a class="btn btn-primary btn-sm" href="${escapeHtml(linkMatch[1])}" target="_blank" rel="noopener noreferrer">Read Full Article ↗</a></div>` : ''}`;
+          document.getElementById('npPageIndicator').textContent = `Page ${currentNewspaperPage + 1} of ${totalPages}`;
+        }
+
+        document.getElementById('npScrollArea').scrollTop = 0;
+        document.getElementById('btnNpPrevPage').disabled = currentNewspaperPage <= 0;
+        document.getElementById('btnNpNextPage').disabled = currentNewspaperPage >= totalPages - 1;
+      }
+
+      // Smooth Page-Flip Animation Helper
+      function animatePageFlip(el, dir, swapFn) {
+        if (!el) { swapFn(); return; }
+        const outCls = dir > 0 ? 'flip-out-left' : 'flip-out-right';
+        const inCls = dir > 0 ? 'flip-in-right' : 'flip-in-left';
+        el.classList.remove('flip-out-left', 'flip-out-right', 'flip-in-right', 'flip-in-left');
+        el.classList.add(outCls);
+        setTimeout(() => {
+          swapFn();
+          el.classList.remove(outCls);
+          el.classList.add(inCls);
+          setTimeout(() => el.classList.remove(inCls), 240);
+        }, 145);
+      }
+
+      function turnNewspaperPage(delta) {
+        const paper = (state.newspapers || []).find(p => p.id === currentNewspaperId);
+        if (!paper) return;
+        const maxPage = ((paper.chapters?.[0]?.notes) || []).length;
+        const next = currentNewspaperPage + delta;
+        if (next < 0 || next > maxPage) { showToast(next < 0 ? 'Already on the Front Page' : 'End of newspaper'); return; }
+        animatePageFlip(document.getElementById('npSheet'), delta, () => { currentNewspaperPage = next; renderNewspaperPage(); });
+      }
+
+      // Book Page Turning (Swipe + Prev/Next Buttons)
+      function getOrderedBookPages(book) {
+        if (!book) return [];
+        const out = [];
+        (book.chapters || []).forEach(ch => (ch.notes || []).forEach(n => out.push({ chapter: ch, note: n })));
+        return out;
+      }
+
+      function updateBookPageIndicator() {
+        const book = getBook(currentBookId), pages = getOrderedBookPages(book);
+        const idx = pages.findIndex(p => p.note.id === currentNoteId);
+        const bar = document.getElementById('bookPageNavBar');
+        if (!bar) return;
+        if (pages.length === 0 || idx === -1) { bar.style.display = 'none'; return; }
+        bar.style.display = 'flex';
+        document.getElementById('bookPageIndicator').textContent = `Page ${idx + 1} of ${pages.length}`;
+        document.getElementById('btnBookPrevPage').disabled = idx <= 0;
+        document.getElementById('btnBookNextPage').disabled = idx >= pages.length - 1;
+      }
+
+      function turnBookPage(delta) {
+        const book = getBook(currentBookId), pages = getOrderedBookPages(book);
+        const idx = pages.findIndex(p => p.note.id === currentNoteId);
+        const nextIdx = idx + delta;
+        if (idx === -1 || nextIdx < 0 || nextIdx >= pages.length) {
+          showToast(nextIdx < 0 ? 'First page of book' : 'Last page of book');
+          return;
+        }
+        const target = pages[nextIdx];
+        const animTarget = target.note.type === 'sheet' ? document.getElementById('sheetContainer') : document.getElementById('bookSheet');
+        animatePageFlip(animTarget, delta, () => {
+          currentNoteId = target.note.id;
+          target.chapter.collapsed = false;
+          renderBookWorkspace();
+          document.getElementById('bookSheetScroll').scrollTop = 0;
+        });
+      }
+
+      // Keep indicator synced whenever renderNoteEditor runs
+      const _origRenderNoteEditor = renderNoteEditor;
+      renderNoteEditor = function (book) { _origRenderNoteEditor(book); updateBookPageIndicator(); };
+
+      // Attach Finger-Swipe Gesture Listener
+      function attachSwipePageTurn(el, onTurn) {
+        let sx = 0, sy = 0, st = 0, blocked = false;
+        el.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          const t = e.target;
+          blocked = Boolean(t.closest('.note-photos-strip, .format-bar, .mood-pills, .sheet-grid-wrap, .album-toolbar, #scanImageStage'));
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+        }, { passive: true });
+        el.addEventListener('touchend', e => {
+          if (blocked || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          const dt = Date.now() - st;
+          if (dt < 750 && Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+            onTurn(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+      attachSwipePageTurn(document.getElementById('bookSheetScroll'), turnBookPage);
+      attachSwipePageTurn(document.getElementById('npScrollArea'), turnNewspaperPage);
+
+      // Long-Press Delete Handler (Books & Newspapers)
+      function attachLongPressDelete(container, cardSelector, onLongPress) {
+        let px = 0, py = 0, activeCard = null;
+        const clear = () => {
+          clearTimeout(longPressTimer); longPressTimer = null;
+          if (activeCard) { activeCard.classList.remove('pressing'); activeCard = null; }
+        };
+        container.addEventListener('pointerdown', e => {
+          if (e.target.closest('button')) return;
+          const card = e.target.closest(cardSelector); if (!card) return;
+          activeCard = card; px = e.clientX; py = e.clientY; longPressFired = false;
+          card.classList.add('pressing');
+          longPressTimer = setTimeout(() => {
+            longPressFired = true; card.classList.remove('pressing');
+            try { navigator.vibrate?.(45); } catch {}
+            onLongPress(card);
+          }, 560);
+        });
+        container.addEventListener('pointermove', e => {
+          if (activeCard && (Math.abs(e.clientX - px) > 10 || Math.abs(e.clientY - py) > 10)) clear();
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => container.addEventListener(ev, clear));
+        container.addEventListener('contextmenu', e => { if (e.target.closest(cardSelector)) e.preventDefault(); });
+        container.addEventListener('click', e => {
+          if (longPressFired) { e.stopPropagation(); e.preventDefault(); longPressFired = false; }
+        }, true);
+      }
+
+      attachLongPressDelete(document.getElementById('shelvesContainer'), '[data-open-book]', card => {
+        const book = getBook(card.dataset.openBook); if (!book) return;
+        if (confirm(`Delete book "${book.title}" and all its pages?`)) {
+          state.books = state.books.filter(b => b.id !== book.id); saveState(); renderLibrary(); showToast('Book deleted');
+        }
+      });
+
+      attachLongPressDelete(document.getElementById('newspaperStandGrid'), '[data-open-newspaper]', card => {
+        const np = (state.newspapers || []).find(p => p.id === card.dataset.openNewspaper); if (!np) return;
+        if (confirm(`Delete newspaper "${np.title}"?`)) {
+          state.newspapers = state.newspapers.filter(p => p.id !== np.id); saveState(); renderNewspaperStand(); showToast('Newspaper deleted');
+        }
+      });
+
+      // UI Event Wiring
+      document.getElementById('selectBookShelf').addEventListener('change', e => {
+        const cust = document.getElementById('inputCustomShelf');
+        cust.style.display = e.target.value === '__CUSTOM__' ? 'block' : 'none';
+        if (e.target.value === '__CUSTOM__') cust.focus();
+      });
+
+      document.getElementById('librarySectionSwitch').addEventListener('click', e => {
+        const btn = e.target.closest('[data-lib-sec]'); if (!btn) return;
+        activeLibrarySection = btn.dataset.libSec; renderLibrarySections();
+      });
+
+      document.getElementById('newspaperStandGrid').addEventListener('click', e => {
+        const card = e.target.closest('[data-open-newspaper]');
+        if (card) openNewspaper(card.dataset.openNewspaper, 0);
+      });
+
+      document.getElementById('npSheet').addEventListener('click', e => {
+        const go = e.target.closest('[data-np-goto]');
+        if (go) { animatePageFlip(document.getElementById('npSheet'), 1, () => { currentNewspaperPage = Number(go.dataset.npGoto); renderNewspaperPage(); }); }
+      });
+
+      document.getElementById('btnNpBack').addEventListener('click', () => { activeLibrarySection = 'newspapers'; showLibraryView(); });
+      document.getElementById('btnNpFrontPage').addEventListener('click', () => { if (currentNewspaperPage !== 0) animatePageFlip(document.getElementById('npSheet'), -1, () => { currentNewspaperPage = 0; renderNewspaperPage(); }); });
+      document.getElementById('btnNpPrevPage').addEventListener('click', () => turnNewspaperPage(-1));
+      document.getElementById('btnNpNextPage').addEventListener('click', () => turnNewspaperPage(1));
+      document.getElementById('btnNpDelete').addEventListener('click', () => {
+        const np = (state.newspapers || []).find(p => p.id === currentNewspaperId);
+        if (np && confirm(`Delete newspaper "${np.title}"?`)) {
+          state.newspapers = state.newspapers.filter(p => p.id !== np.id); saveState(); activeLibrarySection = 'newspapers'; showLibraryView();
+        }
+      });
+      document.getElementById('btnNpShare').addEventListener('click', () => {
+        const np = (state.newspapers || []).find(p => p.id === currentNewspaperId); if (!np) return;
+        // Temporarily allow openShareModal to find the newspaper
+        const origGetBook = getBook;
+        getBook = id => origGetBook(id) || (state.newspapers || []).find(p => p.id === id) || null;
+        openShareModal(np.id);
+      });
+
+      document.getElementById('btnBookPrevPage').addEventListener('click', () => turnBookPage(-1));
+      document.getElementById('btnBookNextPage').addEventListener('click', () => turnBookPage(1));
+
+      // Redirect newspaper download click straight into Newspaper Broadsheet reader
+      document.getElementById('newspapersList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-dl-paper]'); if (!btn) return;
+        activeLibrarySection = 'newspapers';
+      }, true);
+
+      // Update Back button & Newspapers download openBook hook
+      const _origOpenBook = openBook;
+      openBook = function (bookId, targetNoteId = null) {
+        if ((state.newspapers || []).some(p => p.id === bookId)) { openNewspaper(bookId, 0); return; }
+        _origOpenBook(bookId, targetNoteId);
+      };
+      const _origHandleBack = handleBackNavigation;
+      handleBackNavigation = function () {
+        if (currentNewspaperId) {
+          if (currentNewspaperPage > 0) { animatePageFlip(document.getElementById('npSheet'), -1, () => { currentNewspaperPage = 0; renderNewspaperPage(); }); return; }
+          activeLibrarySection = 'newspapers'; showLibraryView(); return;
+        }
+        _origHandleBack();
+      };
+
+      // Run migration automatically after storage loads
+      const _origInitStorage = initStorage;
+      initStorage = async function () {
+        await _origInitStorage();
+        migrateAndSyncNewspapers();
+      };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
