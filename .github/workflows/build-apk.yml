@@ -27,11 +27,43 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install dependencies & Add Android
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare App Icon & Splash Screen from Uploaded Picture
         run: |
-          npm install
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const sharp = require('sharp');
+
+            const isImg = f => /\.(png|jpe?g|webp)$/i.test(f);
+            let src = fs.readdirSync('.').find(f => isImg(f) && !f.startsWith('icon-'));
+            if (!src && fs.existsSync('assets')) {
+              const found = fs.readdirSync('assets').find(f => isImg(f) && !/^(icon-|splash)/.test(f));
+              if (found) src = path.join('assets', found);
+            }
+            if (!src) { console.log('No custom app picture found, skipping.'); process.exit(0); }
+            console.log('Using application picture:', src);
+
+            fs.mkdirSync('assets', { recursive: true });
+            (async () => {
+              await sharp(src).rotate().resize(1024, 1024, { fit: 'cover', position: 'centre' }).png().toFile('assets/icon-only.png');
+              await sharp(src).rotate().resize(1024, 1024, { fit: 'cover', position: 'centre' }).png().toFile('assets/icon-foreground.png');
+              await sharp({ create: { width: 1024, height: 1024, channels: 4, background: { r: 93, g: 55, b: 26, alpha: 1 } } }).png().toFile('assets/icon-background.png');
+              await sharp(src).rotate().resize(2732, 2732, { fit: 'cover', position: 'centre' }).png().toFile('assets/splash.png');
+              await sharp(src).rotate().resize(256, 256, { fit: 'cover', position: 'centre' }).jpeg({ quality: 88 }).toFile('www/app-icon.jpg');
+              console.log('Generated all icon and splash assets!');
+            })();
+          "
+
+      - name: Add Android & Generate Native Icons
+        run: |
           npx cap add android
           npx cap sync android
+          if [ -f "assets/icon-only.png" ]; then
+            npx @capacitor/assets generate --android
+          fi
 
       - name: Configure AndroidManifest Permissions & Back Handling
         run: |
