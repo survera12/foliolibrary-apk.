@@ -4622,11 +4622,93 @@ function openBookModal(bookId = null, defaultShelf = '') {
           st.textContent = err.message || 'Could not download book.';
         }
       });
-    // ================= IN-APP FULL NEWSPAPER ARTICLE READER =================
+  // ================= IN-APP FULL NEWSPAPER ARTICLE READER (v2 — No Browser Redirect) =================
       let npFontScale = 1.0;
       const npFetchingKeys = new Set();
 
-      async function fetchArticleHtml(url) {
+      // Convert Jina Reader clean Markdown into broadsheet blocks
+      function parseReaderMarkdownToBlocks(rawText) {
+        let txt = String(rawText || '');
+        const marker = txt.indexOf('Markdown Content:');
+        if (marker !== -1) txt = txt.slice(marker + 'Markdown Content:'.length);
+        const blocks = [];
+        const junkRx = /^(advertisement|sponsored|cookie|sign up|subscribe|log in|follow us|read more|share this|copyright\s|all rights reserved|terms of use|privacy policy|warning:|target url)/i;
+        const seen = new Set();
+
+        txt.split(/\r?\n/).forEach(line => {
+          let s = line.trim();
+          if (!s) return;
+          // Extract markdown images ![alt](url)
+          const imgM = s.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/);
+          if (imgM) {
+            if (!/logo|icon|avatar|sprite|pixel|badge|1x1/i.test(imgM[2]) && blocks.filter(b => b.type === 'img').length < 4) {
+              blocks.push({ type: 'img', src: imgM[2], alt: (imgM[1] || '').slice(0, 120) });
+            }
+            return;
+          }
+          // Skip navigation link lists like "* [Home](...)"
+          if (/^[-*]\s+\[[^\]]+\]\([^)]+\)$/.test(s)) return;
+          // Strip inline markdown links [label](url) -> label
+          s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1').trim();
+          if (!s || s.length < 18 || junkRx.test(s)) return;
+          const key = s.slice(0, 80).toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+
+          if (/^#{1,3}\s+/.test(s)) {
+            const h = s.replace(/^#{1,3}\s+/, '').trim();
+            if (h.length >= 4 && h.length <= 120) blocks.push({ type: 'h', text: h });
+          } else if (/^>\s?/.test(s)) {
+            blocks.push({ type: 'quote', text: s.replace(/^>\s?/, '').trim() });
+          } else {
+            blocks.push({ type: 'p', text: s });
+          }
+        });
+        const totalWords = blocks.filter(b => b.text).reduce((sum, b) => sum + b.text.split(/\s+/).length, 0);
+        return { blocks, totalWords };
+      }
+
+      function extractCleanArticleFromHtml(htmlText, pageUrl) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const resolveUrl = (src) => { try { return new URL(src, pageUrl).href; } catch { return ''; } };
+        const ogRaw = doc.querySelector('meta[property="og:image"]')?.getAttribute('content') || doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content') || '';
+        const ogImage = ogRaw && /^https?:\/\//i.test(resolveUrl(ogRaw)) ? resolveUrl(ogRaw) : '';
+
+        doc.querySelectorAll('script,style,noscript,iframe,nav,header,footer,aside,form,button,svg,[role="navigation"],[role="banner"],[role="contentinfo"],[aria-hidden="true"],.ad,.ads,.advertisement,.promo,.newsletter,.subscribe,.paywall,.cookie,.social,.share,.related,.comments,.sidebar,.breadcrumb,.menu').forEach(el => el.remove());
+
+        let best = doc.body, bestScore = 0;
+        Array.from(doc.querySelectorAll('article,[itemprop="articleBody"],[role="main"],main,section,div')).forEach(el => {
+          const ps = Array.from(el.querySelectorAll(':scope > p, :scope > div > p'));
+          const score = ps.reduce((s, p) => s + ((p.textContent || '').trim().length >= 35 ? p.textContent.trim().length : 0), 0);
+          if (score > bestScore) { bestScore = score; best = el; }
+        });
+        if (bestScore < 200) best = doc.querySelector('article,[itemprop="articleBody"],main') || doc.body;
+
+        const junkRx = /^(advertisement|sponsored|cookie|sign up|subscribe|log in|follow us|read more|share this|copyright\s|all rights reserved|get the latest|terms of use|privacy policy|tap here|watch live|click here)/i;
+        const blocks = [], seen = new Set();
+        Array.from(best.querySelectorAll('h2,h3,p,blockquote,li,img')).forEach(el => {
+          const tag = el.tagName.toLowerCase();
+          if (tag === 'img') {
+            const src = resolveUrl(el.getAttribute('src') || el.getAttribute('data-src') || '');
+            if (!src || !/^https?:\/\//i.test(src) || /avatar|logo|icon|sprite|pixel|tracking|1x1|badge/i.test(src)) return;
+            if (blocks.some(b => b.type === 'img' && b.src === src) || blocks.filter(b => b.type === 'img').length >= 4) return;
+            blocks.push({ type: 'img', src, alt: (el.getAttribute('alt') || '').trim().slice(0, 120) });
+            return;
+          }
+          if (tag === 'p' && el.closest('blockquote')) return;
+          const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!txt || txt.length < (tag === 'p' ? 28 : 4) || junkRx.test(txt)) return;
+          const key = txt.slice(0, 80).toLowerCase(); if (seen.has(key)) return; seen.add(key);
+          if (tag === 'h2' || tag === 'h3') blocks.push({ type: 'h', text: txt });
+          else if (tag === 'blockquote') blocks.push({ type: 'quote', text: txt });
+          else if (tag === 'li' && txt.length >= 20) blocks.push({ type: 'p', text: '• ' + txt });
+          else if (tag === 'p') blocks.push({ type: 'p', text: txt });
+        });
+        const totalWords = blocks.filter(b => b.text).reduce((sum, b) => sum + b.text.split(/\s+/).length, 0);
+        return { blocks, ogImage, totalWords };
+      }
+
+      async function fetchUrlTextSmart(url) {
         const cap = window.Capacitor;
         if (cap?.isNativePlatform?.() && cap?.Plugins?.CapacitorHttp) {
           const res = await cap.Plugins.CapacitorHttp.get({
@@ -4634,109 +4716,24 @@ function openBookModal(bookId = null, defaultShelf = '') {
             responseType: 'text',
             headers: {
               'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Mobile Safari/537.36',
-              'Accept': 'text/html,application/xhtml+xml'
+              'Accept': 'text/html,application/xhtml+xml,text/plain'
             }
           });
-          if (res.status >= 400) throw new Error(`Publisher returned HTTP ${res.status}`);
+          if (res.status >= 400) throw new Error(`HTTP ${res.status}`);
           return typeof res.data === 'string' ? res.data : '';
         }
-        const attempts = [
-          `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-          `https://corsproxy.io/?url=${encodeURIComponent(url)}`
-        ];
-        for (const u of attempts) {
-          try {
-            const r = await fetch(u);
-            if (r.ok) {
-              const t = await r.text();
-              if (t && t.length > 400) return t;
-            }
-          } catch {}
-        }
-        throw new Error('Could not load full page from browser. Works best inside the Android APK!');
-      }
-
-      function extractCleanArticle(htmlText, pageUrl) {
-        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-        const resolveUrl = (src) => {
-          try { return new URL(src, pageUrl).href; } catch { return ''; }
-        };
-
-        // Pick lead image from OpenGraph / Twitter meta tags
-        const ogImgRaw = doc.querySelector('meta[property="og:image"]')?.getAttribute('content')
-          || doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content') || '';
-        const ogImage = ogImgRaw && /^https?:\/\//i.test(resolveUrl(ogImgRaw)) ? resolveUrl(ogImgRaw) : '';
-
-        // Strip ads, nav, sidebars, cookie banners, footers & scripts
-        doc.querySelectorAll(
-          'script,style,noscript,iframe,nav,header,footer,aside,form,button,svg,' +
-          '[role="navigation"],[role="banner"],[role="contentinfo"],[aria-hidden="true"],' +
-          '.ad,.ads,.advertisement,.promo,.newsletter,.subscribe,.paywall,.cookie,.social,.share,.related,.comments,.sidebar,.breadcrumb,.menu'
-        ).forEach(el => el.remove());
-
-        // Score candidate containers by paragraph text density
-        const candidates = Array.from(doc.querySelectorAll('article, [itemprop="articleBody"], [role="main"], main, section, div'));
-        let best = doc.body;
-        let bestScore = 0;
-        candidates.forEach(el => {
-          const ps = Array.from(el.querySelectorAll(':scope > p, :scope > div > p'));
-          const pScore = ps.reduce((sum, p) => sum + ((p.textContent || '').trim().length >= 35 ? p.textContent.trim().length : 0), 0);
-          if (pScore > bestScore) { bestScore = pScore; best = el; }
-        });
-
-        // Fallback if paragraphs are deeply nested inside <article>
-        if (bestScore < 200) {
-          const artEl = doc.querySelector('article, [itemprop="articleBody"], main');
-          if (artEl) best = artEl;
-        }
-
-        const junkRx = /^(advertisement|sponsored|cookie|sign up|subscribe|log in|follow us|read more|share this|copyright\s|all rights reserved|get the latest|terms of use|privacy policy|tap here|watch live|click here)/i;
-        const blocks = [];
-        const seenText = new Set();
-
-        const walk = (root) => {
-          Array.from(root.querySelectorAll('h2, h3, p, blockquote, li, img')).forEach(el => {
-            const tag = el.tagName.toLowerCase();
-            if (tag === 'img') {
-              const rawSrc = el.getAttribute('src') || el.getAttribute('data-src') || '';
-              const src = resolveUrl(rawSrc);
-              if (!src || !/^https?:\/\//i.test(src) || /avatar|logo|icon|sprite|pixel|tracking|1x1|badge/i.test(src)) return;
-              if (blocks.some(b => b.type === 'img' && b.src === src)) return;
-              if (blocks.filter(b => b.type === 'img').length >= 4) return;
-              const alt = (el.getAttribute('alt') || '').trim();
-              blocks.push({ type: 'img', src, alt: alt.slice(0, 140) });
-              return;
-            }
-            // Skip nested elements already handled (e.g., <p> inside <blockquote>)
-            if (tag === 'p' && el.closest('blockquote')) return;
-            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-            if (!txt || txt.length < (tag === 'p' ? 28 : 4) || junkRx.test(txt)) return;
-            const key = txt.slice(0, 80).toLowerCase();
-            if (seenText.has(key)) return;
-            seenText.add(key);
-
-            if (tag === 'h2' || tag === 'h3') blocks.push({ type: 'h', text: txt });
-            else if (tag === 'blockquote') blocks.push({ type: 'quote', text: txt });
-            else if (tag === 'li' && txt.length >= 20) blocks.push({ type: 'p', text: '• ' + txt });
-            else if (tag === 'p') blocks.push({ type: 'p', text: txt });
-          });
-        };
-        walk(best);
-
-        const totalWords = blocks.filter(b => b.text).reduce((s, b) => s + b.text.split(/\s+/).length, 0);
-        return { blocks, ogImage, totalWords };
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return await r.text();
       }
 
       function renderBlocksHtml(blocks) {
-        let firstPUsed = false;
+        let firstP = false;
         return blocks.map(b => {
           if (b.type === 'h') return `<h3 class="np-subhead">${escapeHtml(b.text)}</h3>`;
           if (b.type === 'quote') return `<blockquote class="np-quote">${escapeHtml(b.text)}</blockquote>`;
-          if (b.type === 'img') {
-            return `<img class="np-inline-img" src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt || '')}" onerror="this.remove()" />` +
-                   (b.alt ? `<div class="np-img-cap">${escapeHtml(b.alt)}</div>` : '');
-          }
-          if (!firstPUsed) { firstPUsed = true; return `<p class="np-article-body">${escapeHtml(b.text)}</p>`; }
+          if (b.type === 'img') return `<img class="np-inline-img" src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt || '')}" onerror="this.remove()" />${b.alt ? `<div class="np-img-cap">${escapeHtml(b.alt)}</div>` : ''}`;
+          if (!firstP) { firstP = true; return `<p class="np-article-body">${escapeHtml(b.text)}</p>`; }
           return `<p class="np-para">${escapeHtml(b.text)}</p>`;
         }).join('');
       }
@@ -4753,41 +4750,78 @@ function openBookModal(bookId = null, defaultShelf = '') {
         if (npFetchingKeys.has(key)) return;
 
         npFetchingKeys.add(key);
-        const statusSlot = document.getElementById('npArticleStatusSlot');
-        if (statusSlot && currentNewspaperId === paperId && currentNewspaperPage === artIdx + 1) {
-          statusSlot.innerHTML = `<span class="np-loading-pill">Loading full article…</span>`;
+        const slot = document.getElementById('npArticleStatusSlot');
+        if (slot && currentNewspaperId === paperId && currentNewspaperPage === artIdx + 1) {
+          slot.innerHTML = `<span class="np-loading-pill">Loading full story…</span>`;
         }
 
-        try {
-          const html = await fetchArticleHtml(url);
-          const { blocks, ogImage, totalWords } = extractCleanArticle(html, url);
-          if (ogImage && !art.newsImage) art.newsImage = ogImage;
+        let gotBlocks = [], gotWords = 0, gotImg = '';
 
-          if (blocks.length >= 2 && totalWords >= 45) {
-            art.fullBlocks = blocks;
-            art.fullWords = totalWords;
-            art.fullFetchedAt = Date.now();
-            art.fullFailed = false;
-          } else {
-            art.fullFailed = true;
+        // 1. Direct HTML fetch (works directly on Android APK via CapacitorHttp)
+        try {
+          const html = await fetchUrlTextSmart(url);
+          const parsed = extractCleanArticleFromHtml(html, url);
+          if (parsed.ogImage) gotImg = parsed.ogImage;
+          if (parsed.totalWords >= 60 && parsed.blocks.length >= 2) {
+            gotBlocks = parsed.blocks; gotWords = parsed.totalWords;
           }
-          saveState();
-        } catch (err) {
-          art.fullFailed = true;
-          art.fullError = err?.message || 'Unavailable';
-        } finally {
-          npFetchingKeys.delete(key);
-          if (currentNewspaperId === paperId && currentNewspaperPage === artIdx + 1) {
-            renderNewspaperPage();
-          }
+        } catch {}
+
+        // 2. Fallback: Clean Reader Mode (Jina Reader — handles JS sites & strips ads)
+        if (!gotBlocks.length) {
+          try {
+            const readerTxt = await fetchUrlTextSmart(`https://r.jina.ai/${url}`);
+            const parsed = parseReaderMarkdownToBlocks(readerTxt);
+            if (parsed.totalWords >= 50 && parsed.blocks.length >= 2) {
+              gotBlocks = parsed.blocks; gotWords = parsed.totalWords;
+            }
+          } catch {}
+        }
+
+        // 3. Fallback: AllOrigins proxy for browser Chrome
+        if (!gotBlocks.length) {
+          try {
+            const html = await fetchUrlTextSmart(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
+            const parsed = extractCleanArticleFromHtml(html, url);
+            if (parsed.ogImage && !gotImg) gotImg = parsed.ogImage;
+            if (parsed.totalWords >= 50 && parsed.blocks.length >= 2) {
+              gotBlocks = parsed.blocks; gotWords = parsed.totalWords;
+            }
+          } catch {}
+        }
+
+        if (gotImg && !art.newsImage) art.newsImage = gotImg;
+        if (gotBlocks.length) {
+          art.fullBlocks = gotBlocks;
+          art.fullWords = gotWords;
+          art.fullError = '';
+        } else {
+          art.fullError = 'Could not pull full text (site may have a paywall).';
+        }
+        saveState();
+        npFetchingKeys.delete(key);
+        if (currentNewspaperId === paperId && currentNewspaperPage === artIdx + 1) {
+          renderNewspaperPage();
         }
       }
 
-      // Upgrade renderNewspaperPage to read full articles right inside the app
+      // Stop ALL links inside #npSheet from jumping out to the web browser!
+      document.getElementById('npSheet').addEventListener('click', e => {
+        const a = e.target.closest('a[href]');
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (currentNewspaperId && currentNewspaperPage > 0) {
+          loadFullArticleInApp(currentNewspaperId, currentNewspaperPage - 1, true);
+          showToast('Loading article inside the app…');
+        }
+      }, true);
+
+      // Override renderNewspaperPage: keep everything strictly inside the app!
       if (typeof renderNewspaperPage === 'function') {
-        const _baseRenderNpPage = renderNewspaperPage;
+        const _baseRenderNpPage2 = renderNewspaperPage;
         renderNewspaperPage = function () {
-          _baseRenderNpPage();
+          _baseRenderNpPage2();
           if (currentNewspaperPage === 0) return;
 
           const paper = (state.newspapers || []).find(p => p.id === currentNewspaperId);
@@ -4796,56 +4830,58 @@ function openBookModal(bookId = null, defaultShelf = '') {
           if (!paper || !art) return;
 
           const sheet = document.getElementById('npSheet');
+          // Remove the old external <a target="_blank">Read Full Article ↗</a> button!
+          sheet.querySelectorAll('a[target="_blank"]').forEach(link => {
+            const parent = link.parentElement;
+            if (parent && parent.textContent.trim().includes('Read Full Article')) parent.remove();
+            else link.remove();
+          });
+
           const byline = sheet.querySelector('.np-byline');
           const linkMatch = (art.content || '').match(/\((https?:\/\/[^\s)]+)\)/);
           const hasFull = Array.isArray(art.fullBlocks) && art.fullBlocks.length >= 2;
           const readMin = hasFull ? Math.max(1, Math.ceil((art.fullWords || 200) / 200)) : 1;
-
-          // Replace body with clean in-app full article (or RSS summary while fetching)
-          const oldBody = sheet.querySelector('.np-article-body');
-          const contentWrap = document.createElement('div');
-          contentWrap.id = 'npInAppBody';
-          contentWrap.style.fontSize = `${npFontScale}em`;
+          const isLoading = npFetchingKeys.has(`${paper.id}_${artIdx}`);
 
           const toolsHtml = `
             <div class="np-reader-tools">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span>📖 ${hasFull ? `${readMin} min read • Full Article` : 'Summary'}</span>
-                <span id="npArticleStatusSlot">${npFetchingKeys.has(`${paper.id}_${artIdx}`) ? '<span class="np-loading-pill">Loading full article…</span>' : ''}</span>
+                <span>📖 ${hasFull ? `${readMin} min read • Full Article` : 'Article Summary'}</span>
+                <span id="npArticleStatusSlot">${isLoading ? '<span class="np-loading-pill">Loading full story…</span>' : ''}</span>
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
                 <button type="button" class="btn btn-sm" id="btnNpFontDown" style="padding:2px 7px;">A−</button>
                 <button type="button" class="btn btn-sm" id="btnNpFontUp" style="padding:2px 7px;">A+</button>
-                ${linkMatch ? `<button type="button" class="btn btn-sm" id="btnNpRefreshArt" style="padding:2px 8px;" title="Reload full article">↻</button>` : ''}
+                ${linkMatch ? `<button type="button" class="btn btn-sm" id="btnNpRefreshArt" style="padding:2px 8px;">${hasFull ? '↻ Reload' : '📖 Load Full'}</button>` : ''}
               </div>
             </div>`;
-
           if (byline) byline.insertAdjacentHTML('afterend', toolsHtml);
 
+          const oldBody = sheet.querySelector('.np-article-body');
+          const wrap = document.createElement('div');
+          wrap.id = 'npInAppBody';
+          wrap.style.fontSize = `${npFontScale}em`;
+
           if (hasFull) {
-            contentWrap.innerHTML = renderBlocksHtml(art.fullBlocks);
-            if (oldBody) oldBody.replaceWith(contentWrap);
-            else sheet.appendChild(contentWrap);
+            wrap.innerHTML = renderBlocksHtml(art.fullBlocks);
+            if (oldBody) oldBody.replaceWith(wrap); else sheet.appendChild(wrap);
           } else {
-            if (art.fullFailed && linkMatch) {
-              contentWrap.innerHTML = `<div class="np-notice">Publisher limited full-text access (paywall or browser block). Showing the feed summary below.</div>`;
+            if (art.fullError && !isLoading) {
+              wrap.innerHTML = `<div class="np-notice">${escapeHtml(art.fullError)} Showing summary below. <button type="button" class="btn btn-sm" id="btnNpRetryInline" style="margin-left:6px;padding:2px 8px;">Try Again</button></div>`;
             }
             if (oldBody) {
               oldBody.style.fontSize = `${npFontScale}em`;
-              oldBody.insertAdjacentElement('beforebegin', contentWrap);
+              oldBody.insertAdjacentElement('beforebegin', wrap);
             }
-            if (linkMatch && !art.fullFailed) {
+            if (linkMatch && !isLoading && !art.fullError) {
               loadFullArticleInApp(paper.id, artIdx, false);
             }
           }
 
-          // Wire A- / A+ / Reload buttons
-          const fDown = document.getElementById('btnNpFontDown');
-          const fUp = document.getElementById('btnNpFontUp');
-          const refBtn = document.getElementById('btnNpRefreshArt');
-          if (fDown) fDown.onclick = () => { npFontScale = Math.max(0.85, +(npFontScale - 0.1).toFixed(2)); renderNewspaperPage(); };
-          if (fUp) fUp.onclick = () => { npFontScale = Math.min(1.5, +(npFontScale + 0.1).toFixed(2)); renderNewspaperPage(); };
-          if (refBtn) refBtn.onclick = () => { art.fullFailed = false; loadFullArticleInApp(paper.id, artIdx, true); };
+          document.getElementById('btnNpFontDown')?.addEventListener('click', () => { npFontScale = Math.max(0.85, +(npFontScale - 0.1).toFixed(2)); renderNewspaperPage(); });
+          document.getElementById('btnNpFontUp')?.addEventListener('click', () => { npFontScale = Math.min(1.5, +(npFontScale + 0.1).toFixed(2)); renderNewspaperPage(); });
+          document.getElementById('btnNpRefreshArt')?.addEventListener('click', () => { art.fullError = ''; loadFullArticleInApp(paper.id, artIdx, true); });
+          document.getElementById('btnNpRetryInline')?.addEventListener('click', () => { art.fullError = ''; loadFullArticleInApp(paper.id, artIdx, true); });
         };
       }
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
