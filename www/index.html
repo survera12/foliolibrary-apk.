@@ -750,6 +750,51 @@
       .np-columns { grid-template-columns: 1fr; gap: 12px; }
       .newspaper-stand-grid { grid-template-columns: 1fr; }
     }
+    /* ================= APP LOCK, FINGERPRINT & HIDDEN VAULT ================= */
+    .app-lock-screen {
+      position: fixed; inset: 0; background: var(--bg-app); z-index: 9999;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .app-lock-screen.open { display: flex; }
+    .lock-card {
+      width: 100%; max-width: 360px; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 24px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 14px; align-items: center;
+    }
+    .lock-emblem {
+      width: 68px; height: 68px; border-radius: 18px;
+      background: var(--accent); color: #fff; font-size: 2rem;
+      display: grid; place-items: center; box-shadow: var(--shadow-sm);
+    }
+    .lock-card h2 { margin: 0; font-family: var(--font-serif); font-size: 1.5rem; }
+    .lock-card p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+    .lock-input {
+      width: 100%; padding: 11px 14px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      font-size: 1rem; text-align: center; letter-spacing: 0.12em; outline: none;
+    }
+    .lock-input:focus { border-color: var(--accent); }
+    .lock-err { font-size: 0.82rem; color: var(--danger); min-height: 18px; }
+
+    .book-lock-badge {
+      position: absolute; top: 8px; left: 18px; z-index: 4;
+      background: rgba(0, 0, 0, 0.56); color: #fff;
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .locked-page-gate {
+      display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 20px; text-align: center; gap: 12px; background: var(--bg-surface);
+    }
+    .locked-page-gate.open { display: flex; }
+    .sec-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-app);
+      font-size: 0.86rem;
+    }
+    .sec-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
     .app-toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); background: rgba(34, 28, 24, 0.92); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 300; white-space: nowrap; }
     .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -822,6 +867,7 @@
       <button id="btnExportData" class="btn btn-sm hide-mobile" title="Backup Library JSON">Backup</button>
       <button id="btnImportData" class="btn btn-sm hide-mobile" title="Restore Library JSON">Restore</button>
       <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+      <button id="btnOpenSecurity" class="btn btn-icon" title="Password, Fingerprint & Hidden Vault">🔒</button>
       <button id="btnToggleTheme" class="btn btn-icon" title="Toggle Light / Night Mode">🌙</button>
       <button id="btnNewBookTop" class="btn btn-primary btn-sm">+ Book</button>
     </div>
@@ -926,6 +972,8 @@
               <button id="btnMobileToc" class="btn btn-sm btn-mobile-toc">📑 Contents</button>
               <select id="noteChapterSelect" class="chapter-select" title="Move to chapter"></select>
               <button id="btnToggleBookmark" class="btn btn-sm" title="Bookmark">☆</button>
+              <button id="btnToggleNoteLock" class="btn btn-sm" title="Lock or Unlock this page">🔓</button>
+              <button id="btnToggleNoteHide" class="btn btn-sm" title="Hide or Unhide this page">👁️</button>
               <button id="btnToggleJournalStyle" class="btn btn-sm" title="Switch between Book Sheet & Lined Journal">📔 Journal Style</button>
               <button id="btnOpenScanModal" class="btn btn-sm" title="Scan Document or Import File">📄 Scan</button>
               <button id="btnShareCurrentBook" class="btn btn-sm" title="Share / Export EPUB3 & Email">✉️ Share / EPUB3</button>
@@ -1365,7 +1413,14 @@
             </div>
           </div>
         </div>
-        <div class="field"><label>Cover Color (Used when no picture is set)</label><div id="colorSwatches" class="color-swatches"></div></div>
+        <div class="field">
+          <label>Privacy &amp; Lock</label>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label class="sec-row" style="cursor:pointer;"><span>🔒 Lock this book (requires password / fingerprint)</span><input type="checkbox" id="chkBookLocked" /></label>
+            <label class="sec-row" style="cursor:pointer;"><span>🙈 Hide this book from library &amp; search</span><input type="checkbox" id="chkBookHidden" /></label>
+          </div>
+        </div>
+      <div class="field"><label>Cover Color (Used when no picture is set)</label><div id="colorSwatches" class="color-swatches"></div></div>
       </div>
       <div class="modal-footer" style="justify-content:space-between;">
         <button id="btnDeleteBookModal" class="btn btn-danger btn-sm" style="display:none;">Delete Book</button>
@@ -1489,6 +1544,70 @@
     <div id="lightboxCaption" class="lightbox-caption"></div>
   </div>
 
+  <!-- FULL-SCREEN APP LOCK -->
+  <div id="appLockScreen" class="app-lock-screen">
+    <div class="lock-card">
+      <div class="lock-emblem">🔒</div>
+      <h2>FolioLibrary</h2>
+      <p>Enter your password or use your fingerprint to open the app.</p>
+      <input type="password" id="appLockPasswordInput" class="lock-input" placeholder="Password or PIN" autocomplete="current-password" />
+      <div id="appLockError" class="lock-err"></div>
+      <button id="btnAppUnlockPassword" type="button" class="btn btn-primary" style="width:100%; padding:10px;">Unlock App</button>
+      <button id="btnAppUnlockFingerprint" type="button" class="btn" style="width:100%; padding:10px; display:none;">👆 Unlock with Fingerprint</button>
+    </div>
+  </div>
+
+  <!-- SECURITY & PRIVACY SETTINGS MODAL -->
+  <div id="securityModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔒 Password, Fingerprint &amp; Privacy</h3>
+        <button id="btnCloseSecurityModal" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="securityStatusBanner" class="info-banner"></div>
+
+        <div class="field">
+          <label id="lblPasswordSetup">Set App Password / PIN</label>
+          <input type="password" id="secNewPassword" placeholder="Enter new password or PIN..." />
+          <input type="password" id="secConfirmPassword" placeholder="Confirm password or PIN..." />
+          <div style="display:flex; gap:8px;">
+            <button id="btnSaveAppPassword" type="button" class="btn btn-primary btn-sm" style="flex:1;">Save Password</button>
+            <button id="btnRemoveAppPassword" type="button" class="btn btn-danger btn-sm" style="display:none;">Remove Lock</button>
+          </div>
+        </div>
+
+        <label class="sec-row" style="cursor:pointer;"><span>Require lock when opening app</span><input type="checkbox" id="chkAppLockEnabled" /></label>
+        <label class="sec-row" style="cursor:pointer;"><span>👆 Allow Fingerprint / Biometric unlock</span><input type="checkbox" id="chkBiometricEnabled" /></label>
+        <label class="sec-row" style="cursor:pointer;"><span>Auto-lock when leaving app</span><input type="checkbox" id="chkLockOnBackground" /></label>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnToggleHiddenVault" type="button" class="btn btn-sm" style="flex:1;">👁️ Show Hidden Items</button>
+          <button id="btnLockAppNow" type="button" class="btn btn-sm" style="flex:1;">🔒 Lock App Now</button>
+        </div>
+
+        <div id="securityFeedback" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
+      </div>
+      <div class="modal-footer"><button id="btnDoneSecurityModal" class="btn">Close</button></div>
+    </div>
+  </div>
+
+  <!-- UNLOCK SINGLE BOOK / PAGE / HIDDEN VAULT MODAL -->
+  <div id="itemUnlockModalBackdrop" class="modal-backdrop">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h3 id="itemUnlockTitle">Unlock Protected Item</h3>
+        <button id="btnCloseItemUnlock" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center; text-align:center;">
+        <p id="itemUnlockDesc" style="margin:0; font-size:0.86rem; color:var(--text-muted);">Enter your password or use your fingerprint.</p>
+        <input type="password" id="itemUnlockInput" class="lock-input" placeholder="Password or PIN" />
+        <div id="itemUnlockErr" class="lock-err"></div>
+        <button id="btnItemUnlockGo" type="button" class="btn btn-primary" style="width:100%; padding:10px;">Unlock</button>
+        <button id="btnItemUnlockBio" type="button" class="btn" style="width:100%; padding:10px; display:none;">👆 Use Fingerprint</button>
+      </div>
+    </div>
+  </div>
   <div id="appToast" class="app-toast"></div>
  
   <script>
@@ -5361,6 +5480,483 @@ function openBookModal(bookId = null, defaultShelf = '') {
           return html;
         };
       }
+      // ================= APP PASSWORD, FINGERPRINT & LOCK/HIDE ENGINE =================
+      let sessionAppUnlocked = false;
+      let sessionShowHidden = false;
+      const unlockedBookIds = new Set();
+      const unlockedNoteIds = new Set();
+      let pendingUnlockCallback = null;
+      let bioHardwareAvailable = false;
+
+      function ensureSecurityState() {
+        if (!state.security) {
+          state.security = { appLockEnabled: false, passwordHash: '', passwordSalt: '', biometricEnabled: false, lockOnBackground: true };
+        }
+        return state.security;
+      }
+
+      async function sha256Hex(str) {
+        if (window.crypto?.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Fallback hash if subtle crypto unavailable on plain HTTP
+        let h = 5381;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+        return 'fb_' + (h >>> 0).toString(16);
+      }
+
+      function makeSalt() {
+        if (window.crypto?.getRandomValues) {
+          const a = new Uint8Array(12);
+          crypto.getRandomValues(a);
+          return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return String(Date.now()) + Math.random().toString(36).slice(2);
+      }
+
+      async function verifyAppPassword(input) {
+        const sec = ensureSecurityState();
+        if (!sec.passwordHash) return true;
+        const hash = await sha256Hex(`${sec.passwordSalt}:${input}`);
+        return hash === sec.passwordHash;
+      }
+
+      async function checkBiometricAvailability() {
+        const plugin = window.Capacitor?.Plugins?.NativeBiometric;
+        if (!plugin || !window.Capacitor?.isNativePlatform?.()) { bioHardwareAvailable = false; return false; }
+        try {
+          const res = await plugin.isAvailable({ useFallback: false });
+          bioHardwareAvailable = Boolean(res?.isAvailable);
+        } catch { bioHardwareAvailable = false; }
+        return bioHardwareAvailable;
+      }
+
+      async function runFingerprintPrompt(reason = 'Unlock FolioLibrary') {
+        const plugin = window.Capacitor?.Plugins?.NativeBiometric;
+        if (!plugin || !bioHardwareAvailable) return false;
+        try {
+          await plugin.verifyIdentity({
+            reason,
+            title: 'Fingerprint Unlock',
+            subtitle: 'FolioLibrary Security',
+            description: 'Touch your fingerprint sensor to unlock',
+            maxAttempts: 3
+          });
+          return true;
+        } catch { return false; }
+      }
+
+      function openSecurityModal(notice = '') {
+        const sec = ensureSecurityState();
+        const hasPw = Boolean(sec.passwordHash);
+        document.getElementById('securityStatusBanner').innerHTML = hasPw
+          ? `<strong>Lock Active:</strong> Password is set.${bioHardwareAvailable ? ' Fingerprint hardware is ready!' : ' (Fingerprint works inside the Android APK.)'}`
+          : `Set a password or PIN below to protect the app or lock/hide specific books and notes.`;
+        document.getElementById('lblPasswordSetup').textContent = hasPw ? 'Change Password / PIN' : 'Set App Password / PIN';
+        document.getElementById('btnRemoveAppPassword').style.display = hasPw ? 'inline-flex' : 'none';
+        document.getElementById('secNewPassword').value = '';
+        document.getElementById('secConfirmPassword').value = '';
+        document.getElementById('chkAppLockEnabled').checked = Boolean(sec.appLockEnabled && hasPw);
+        document.getElementById('chkBiometricEnabled').checked = Boolean(sec.biometricEnabled);
+        document.getElementById('chkLockOnBackground').checked = sec.lockOnBackground !== false;
+        document.getElementById('btnToggleHiddenVault').textContent = sessionShowHidden ? '🙈 Hide Hidden Items' : '👁️ Show Hidden Items';
+        document.getElementById('securityFeedback').textContent = notice;
+        document.getElementById('securityModalBackdrop').classList.add('open');
+      }
+
+      function requirePasswordSetupFirst() {
+        const sec = ensureSecurityState();
+        if (sec.passwordHash) return true;
+        openSecurityModal('Please set a password first before locking or hiding items!');
+        return false;
+      }
+
+      function openItemUnlockPrompt(title, desc, onUnlocked) {
+        const sec = ensureSecurityState();
+        if (!sec.passwordHash && !(sec.biometricEnabled && bioHardwareAvailable)) { onUnlocked(); return; }
+        pendingUnlockCallback = onUnlocked;
+        document.getElementById('itemUnlockTitle').textContent = title || 'Unlock Protected Item';
+        document.getElementById('itemUnlockDesc').textContent = desc || 'Enter your password or use your fingerprint.';
+        document.getElementById('itemUnlockInput').value = '';
+        document.getElementById('itemUnlockErr').textContent = '';
+        const showBio = Boolean(sec.biometricEnabled && bioHardwareAvailable);
+        document.getElementById('btnItemUnlockBio').style.display = showBio ? 'inline-flex' : 'none';
+        document.getElementById('itemUnlockModalBackdrop').classList.add('open');
+        if (showBio) {
+          setTimeout(async () => {
+            if (!document.getElementById('itemUnlockModalBackdrop').classList.contains('open')) return;
+            if (await runFingerprintPrompt(title || 'Unlock')) {
+              const cb = pendingUnlockCallback; pendingUnlockCallback = null;
+              document.getElementById('itemUnlockModalBackdrop').classList.remove('open');
+              if (cb) cb();
+            }
+          }, 180);
+        } else {
+          setTimeout(() => document.getElementById('itemUnlockInput').focus(), 80);
+        }
+      }
+
+      function showAppLockScreen() {
+        const sec = ensureSecurityState();
+        if (!sec.passwordHash && !(sec.biometricEnabled && bioHardwareAvailable)) return;
+        sessionAppUnlocked = false;
+        sessionShowHidden = false;
+        unlockedBookIds.clear();
+        unlockedNoteIds.clear();
+        document.getElementById('appLockPasswordInput').value = '';
+        document.getElementById('appLockError').textContent = '';
+        const showBio = Boolean(sec.biometricEnabled && bioHardwareAvailable);
+        document.getElementById('btnAppUnlockFingerprint').style.display = showBio ? 'inline-flex' : 'none';
+        document.getElementById('appLockScreen').classList.add('open');
+        document.getElementById('securityModalBackdrop').classList.remove('open');
+        if (showBio) {
+          setTimeout(async () => {
+            if (sessionAppUnlocked) return;
+            if (await runFingerprintPrompt('Unlock FolioLibrary')) unlockAppSuccess();
+          }, 260);
+        }
+      }
+
+      function unlockAppSuccess() {
+        sessionAppUnlocked = true;
+        document.getElementById('appLockScreen').classList.remove('open');
+        document.getElementById('appLockError').textContent = '';
+        renderLibrary();
+      }
+
+      // Hook: Hide hidden books & add padlock badges in Library Bookcase
+      const _origRenderLibSec = renderLibrary;
+      renderLibrary = function () {
+        const savedBooks = state.books;
+        if (!sessionShowHidden) {
+          state.books = savedBooks.filter(b => !b.hidden);
+        }
+        _origRenderLibSec();
+        state.books = savedBooks;
+
+        // Add subtle lock/hidden pill badges to book cards & spines
+        document.querySelectorAll('#shelvesContainer [data-open-book]').forEach(el => {
+          const bk = savedBooks.find(b => b.id === el.dataset.openBook);
+          if (!bk) return;
+          el.querySelector('.book-lock-badge')?.remove();
+          if (bk.locked || bk.hidden) {
+            const badge = document.createElement('span');
+            badge.className = 'book-lock-badge';
+            badge.textContent = `${bk.locked ? '🔒' : ''}${bk.hidden ? '🙈' : ''}`;
+            el.appendChild(badge);
+          }
+        });
+      };
+
+      // Hook: Require unlock before opening a locked book
+      const _origOpenBookSec = openBook;
+      openBook = function (bookId, targetNoteId = null) {
+        const bk = getBook(bookId);
+        if (bk && bk.locked && !unlockedBookIds.has(bookId)) {
+          openItemUnlockPrompt(`Unlock "${bk.title}"`, 'This book is locked.', () => {
+            unlockedBookIds.add(bookId);
+            _origOpenBookSec(bookId, targetNoteId);
+          });
+          return;
+        }
+        _origOpenBookSec(bookId, targetNoteId);
+      };
+
+      // Hook: Require unlock before sharing a locked book
+      const _origOpenShareSec = openShareModal;
+      openShareModal = function (bookId) {
+        const bk = getBook(bookId);
+        if (bk && bk.locked && !unlockedBookIds.has(bookId)) {
+          openItemUnlockPrompt(`Unlock "${bk.title}"`, 'Unlock this book before sharing or exporting.', () => {
+            unlockedBookIds.add(bookId);
+            _origOpenShareSec(bookId);
+          });
+          return;
+        }
+        _origOpenShareSec(bookId);
+      };
+
+      // Hook: Book Modal lock/hide checkboxes
+      const _origOpenBookModalSec = openBookModal;
+      openBookModal = function (bookId = null, defaultShelf = '') {
+        _origOpenBookModalSec(bookId, defaultShelf);
+        const bk = bookId ? getBook(bookId) : null;
+        document.getElementById('chkBookLocked').checked = Boolean(bk?.locked);
+        document.getElementById('chkBookHidden').checked = Boolean(bk?.hidden);
+      };
+      const _origSaveBookModalSec = saveBookFromModal;
+      saveBookFromModal = function () {
+        const wantLock = document.getElementById('chkBookLocked').checked;
+        const wantHide = document.getElementById('chkBookHidden').checked;
+        if ((wantLock || wantHide) && !ensureSecurityState().passwordHash) {
+          document.getElementById('bookModalBackdrop').classList.remove('open');
+          openSecurityModal('Set a password first to lock or hide this book!');
+          return;
+        }
+        const editId = editingBookId;
+        _origSaveBookModalSec();
+        const target = editId ? getBook(editId) : state.books[0];
+        if (target) {
+          target.locked = wantLock;
+          target.hidden = wantHide;
+          if (!wantLock) unlockedBookIds.delete(target.id);
+          saveState();
+          renderLibrary();
+        }
+      };
+
+      // Hook: Hide hidden notes & add padlock icons in TOC
+      const _origRenderTOCSec = renderTOC;
+      renderTOC = function (book) {
+        const origNotes = book.chapters.map(ch => ch.notes);
+        if (!sessionShowHidden) {
+          book.chapters.forEach(ch => { ch.notes = ch.notes.filter(n => !n.hidden); });
+        }
+        _origRenderTOCSec(book);
+        book.chapters.forEach((ch, idx) => { ch.notes = origNotes[idx]; });
+        book.chapters.forEach(ch => ch.notes.forEach(n => {
+          if (n.locked || n.hidden) {
+            const el = document.querySelector(`#tocList [data-select-note="${n.id}"] .note-nav-title`);
+            if (el && !el.dataset.secTagged) {
+              el.textContent = `${n.locked ? '🔒 ' : ''}${n.hidden ? '🙈 ' : ''}${el.textContent}`;
+              el.dataset.secTagged = '1';
+            }
+          }
+        }));
+      };
+
+      // Hook: Protect Locked Pages inside Book Workspace
+      function ensureLockedPageGateEl() {
+        let gate = document.getElementById('lockedPageGate');
+        if (!gate) {
+          gate = document.createElement('div');
+          gate.id = 'lockedPageGate';
+          gate.className = 'locked-page-gate';
+          gate.innerHTML = `<div style="font-size:3rem;">🔒</div><h2 style="margin:0;font-family:var(--font-serif);">This Page Is Locked</h2><p style="margin:0;color:var(--text-muted);max-width:300px;">Verify your password or fingerprint to view or edit this protected page.</p><button id="btnUnlockCurrentPageGate" type="button" class="btn btn-primary">Unlock Page</button>`;
+          document.getElementById('noteEditorContainer').appendChild(gate);
+          document.getElementById('btnUnlockCurrentPageGate').addEventListener('click', () => {
+            const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+            if (!loc) return;
+            openItemUnlockPrompt(`Unlock "${loc.note.title || 'Page'}"`, 'This page is locked.', () => {
+              unlockedNoteIds.add(loc.note.id);
+              renderBookWorkspace();
+            });
+          });
+        }
+        return gate;
+      }
+
+      const _origRenderNoteEditorSec = renderNoteEditor;
+      renderNoteEditor = function (book) {
+        const loc = findNoteLocation(book, currentNoteId);
+        const gate = ensureLockedPageGateEl();
+        const lockBtn = document.getElementById('btnToggleNoteLock');
+        const hideBtn = document.getElementById('btnToggleNoteHide');
+        if (lockBtn) lockBtn.textContent = loc?.note.locked ? '🔒' : '🔓';
+        if (hideBtn) hideBtn.textContent = loc?.note.hidden ? '🙈' : '👁️';
+
+        if (loc && loc.note.locked && !unlockedNoteIds.has(loc.note.id)) {
+          document.getElementById('noteEmptyState').style.display = 'none';
+          document.getElementById('noteEditorContainer').style.display = 'flex';
+          document.getElementById('formatBar').style.display = 'none';
+          document.getElementById('noteModeSwitch').style.display = 'none';
+          document.getElementById('bookSheetScroll').style.display = 'none';
+          document.getElementById('sheetContainer').classList.remove('active');
+          document.getElementById('noteChapterSelect').innerHTML = `<option>${escapeHtml(loc.chapter.title)}</option>`;
+          gate.classList.add('open');
+          if (typeof updateBookPageIndicator === 'function') updateBookPageIndicator();
+          return;
+        }
+        gate.classList.remove('open');
+        _origRenderNoteEditorSec(book);
+      };
+
+      // Hook: Exclude hidden/locked items from Global Search
+      const _origGlobalSearchSec = handleGlobalSearch;
+      handleGlobalSearch = function (query) {
+        const saved = state.books;
+        if (!sessionShowHidden) {
+          state.books = saved.filter(b => !b.hidden).map(b => ({
+            ...b,
+            chapters: b.chapters.map(ch => ({ ...ch, notes: ch.notes.filter(n => !n.hidden).map(n => n.locked ? { ...n, content: '' } : n) }))
+          }));
+        }
+        _origGlobalSearchSec(query);
+        state.books = saved;
+      };
+
+      // Hook: Block Back button from bypassing the App Lock screen
+      const _origHandleBackSec = handleBackNavigation;
+      handleBackNavigation = function () {
+        if (document.getElementById('appLockScreen').classList.contains('open')) {
+          showToast('Unlock FolioLibrary first');
+          return;
+        }
+        if (document.getElementById('itemUnlockModalBackdrop').classList.contains('open')) {
+          pendingUnlockCallback = null;
+          document.getElementById('itemUnlockModalBackdrop').classList.remove('open');
+          return;
+        }
+        if (document.getElementById('securityModalBackdrop').classList.contains('open')) {
+          document.getElementById('securityModalBackdrop').classList.remove('open');
+          return;
+        }
+        _origHandleBackSec();
+      };
+
+      // Security UI Events
+      document.getElementById('btnOpenSecurity').addEventListener('click', () => openSecurityModal());
+      document.getElementById('btnCloseSecurityModal').addEventListener('click', () => document.getElementById('securityModalBackdrop').classList.remove('open'));
+      document.getElementById('btnDoneSecurityModal').addEventListener('click', () => document.getElementById('securityModalBackdrop').classList.remove('open'));
+
+      document.getElementById('btnSaveAppPassword').addEventListener('click', async () => {
+        const p1 = document.getElementById('secNewPassword').value;
+        const p2 = document.getElementById('secConfirmPassword').value;
+        const fb = document.getElementById('securityFeedback');
+        if (p1.length < 4) { fb.textContent = 'Password/PIN must be at least 4 characters.'; return; }
+        if (p1 !== p2) { fb.textContent = 'Passwords do not match.'; return; }
+        const sec = ensureSecurityState();
+        const salt = makeSalt();
+        sec.passwordSalt = salt;
+        sec.passwordHash = await sha256Hex(`${salt}:${p1}`);
+        sec.appLockEnabled = true;
+        sessionAppUnlocked = true;
+        saveState();
+        openSecurityModal('Password saved & App Lock turned on!');
+      });
+
+      document.getElementById('btnRemoveAppPassword').addEventListener('click', () => {
+        const sec = ensureSecurityState();
+        if (!confirm('Remove app password lock? Locked books/pages will remain flagged until unlocked.')) return;
+        sec.passwordHash = ''; sec.passwordSalt = ''; sec.appLockEnabled = false; sec.biometricEnabled = false;
+        sessionShowHidden = true; saveState();
+        openSecurityModal('App password removed.');
+        renderLibrary();
+      });
+
+      document.getElementById('chkAppLockEnabled').addEventListener('change', e => {
+        const sec = ensureSecurityState();
+        if (e.target.checked && !sec.passwordHash) { e.target.checked = false; document.getElementById('securityFeedback').textContent = 'Set a password first!'; return; }
+        sec.appLockEnabled = e.target.checked; saveState();
+      });
+      document.getElementById('chkBiometricEnabled').addEventListener('change', async e => {
+        const sec = ensureSecurityState();
+        if (e.target.checked) {
+          await checkBiometricAvailability();
+          if (!bioHardwareAvailable) {
+            document.getElementById('securityFeedback').textContent = 'Fingerprint works on your Android phone (inside the APK). Setting saved!';
+          } else {
+            const ok = await runFingerprintPrompt('Confirm fingerprint to enable');
+            if (!ok) { e.target.checked = false; document.getElementById('securityFeedback').textContent = 'Fingerprint verification canceled.'; return; }
+            document.getElementById('securityFeedback').textContent = 'Fingerprint unlock enabled!';
+          }
+        }
+        sec.biometricEnabled = e.target.checked; saveState();
+      });
+      document.getElementById('chkLockOnBackground').addEventListener('change', e => {
+        ensureSecurityState().lockOnBackground = e.target.checked; saveState();
+      });
+
+      document.getElementById('btnToggleHiddenVault').addEventListener('click', () => {
+        if (sessionShowHidden) {
+          sessionShowHidden = false;
+          document.getElementById('securityModalBackdrop').classList.remove('open');
+          showLibraryView(); showToast('Hidden items are hidden again');
+        } else {
+          document.getElementById('securityModalBackdrop').classList.remove('open');
+          openItemUnlockPrompt('Show Hidden Items', 'Verify to reveal hidden books and notes.', () => {
+            sessionShowHidden = true;
+            if (currentBookId) renderBookWorkspace(); else renderLibrary();
+            showToast('Showing hidden items');
+          });
+        }
+      });
+
+      document.getElementById('btnLockAppNow').addEventListener('click', () => {
+        if (!ensureSecurityState().passwordHash) { document.getElementById('securityFeedback').textContent = 'Set a password first!'; return; }
+        showAppLockScreen();
+      });
+
+      // Individual Page Lock / Hide Buttons
+      document.getElementById('btnToggleNoteLock').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId); if (!loc) return;
+        if (!loc.note.locked) {
+          if (!requirePasswordSetupFirst()) return;
+          loc.note.locked = true; unlockedNoteIds.delete(loc.note.id);
+          saveState(); renderBookWorkspace(); showToast('Page locked');
+        } else {
+          openItemUnlockPrompt('Remove Page Lock', 'Verify to unlock this page permanently.', () => {
+            loc.note.locked = false; unlockedNoteIds.add(loc.note.id);
+            saveState(); renderBookWorkspace(); showToast('Page unlocked');
+          });
+        }
+      });
+      document.getElementById('btnToggleNoteHide').addEventListener('click', () => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId); if (!loc) return;
+        if (!loc.note.hidden) {
+          if (!requirePasswordSetupFirst()) return;
+          loc.note.hidden = true; saveState();
+          if (!sessionShowHidden) currentNoteId = null;
+          renderBookWorkspace(); showToast('Page hidden (reveal from 🔒 Security)');
+        } else {
+          loc.note.hidden = false; saveState(); renderBookWorkspace(); showToast('Page is visible again');
+        }
+      });
+
+      // App Lock Screen Events
+      async function tryUnlockAppWithPassword() {
+        const input = document.getElementById('appLockPasswordInput').value;
+        if (await verifyAppPassword(input)) unlockAppSuccess();
+        else {
+          document.getElementById('appLockError').textContent = 'Incorrect password or PIN.';
+          document.getElementById('appLockPasswordInput').select();
+        }
+      }
+      document.getElementById('btnAppUnlockPassword').addEventListener('click', tryUnlockAppWithPassword);
+      document.getElementById('appLockPasswordInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlockAppWithPassword(); });
+      document.getElementById('btnAppUnlockFingerprint').addEventListener('click', async () => {
+        if (await runFingerprintPrompt('Unlock FolioLibrary')) unlockAppSuccess();
+        else document.getElementById('appLockError').textContent = 'Fingerprint not recognized. Enter password.';
+      });
+
+      // Item Unlock Modal Events
+      document.getElementById('btnCloseItemUnlock').addEventListener('click', () => { pendingUnlockCallback = null; document.getElementById('itemUnlockModalBackdrop').classList.remove('open'); });
+      async function tryItemUnlockPassword() {
+        const input = document.getElementById('itemUnlockInput').value;
+        if (await verifyAppPassword(input)) {
+          const cb = pendingUnlockCallback; pendingUnlockCallback = null;
+          document.getElementById('itemUnlockModalBackdrop').classList.remove('open');
+          if (cb) cb();
+        } else document.getElementById('itemUnlockErr').textContent = 'Incorrect password or PIN.';
+      }
+      document.getElementById('btnItemUnlockGo').addEventListener('click', tryItemUnlockPassword);
+      document.getElementById('itemUnlockInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryItemUnlockPassword(); });
+      document.getElementById('btnItemUnlockBio').addEventListener('click', async () => {
+        if (await runFingerprintPrompt('Unlock protected item')) {
+          const cb = pendingUnlockCallback; pendingUnlockCallback = null;
+          document.getElementById('itemUnlockModalBackdrop').classList.remove('open');
+          if (cb) cb();
+        } else document.getElementById('itemUnlockErr').textContent = 'Fingerprint not recognized.';
+      });
+
+      // Auto-lock when leaving / backgrounding app
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && ensureSecurityState().appLockEnabled && ensureSecurityState().lockOnBackground !== false && ensureSecurityState().passwordHash) {
+          showAppLockScreen();
+        }
+      });
+
+      // Boot Lock Check
+      const _origInitStorageLock = initStorage;
+      initStorage = async function () {
+        await _origInitStorageLock();
+        await checkBiometricAvailability();
+        const sec = ensureSecurityState();
+        if (sec.appLockEnabled && sec.passwordHash) {
+          showAppLockScreen();
+        }
+      };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
