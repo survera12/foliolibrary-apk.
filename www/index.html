@@ -795,6 +795,52 @@
       font-size: 0.86rem;
     }
     .sec-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    /* ================= CUSTOM KEYBOARD & WRITING DIRECTIONS ================= */
+    .dir-ltr { direction: ltr !important; writing-mode: horizontal-tb !important; text-align: left !important; }
+    .dir-rtl { direction: rtl !important; writing-mode: horizontal-tb !important; text-align: right !important; }
+    .dir-ttb-rl {
+      writing-mode: vertical-rl !important; text-orientation: upright; direction: ltr !important;
+      height: 400px !important; min-height: 360px !important; width: 100% !important;
+      overflow-x: auto !important; overflow-y: hidden !important; text-align: left !important;
+      line-height: 2 !important;
+    }
+    .dir-ttb-lr {
+      writing-mode: vertical-lr !important; text-orientation: upright; direction: ltr !important;
+      height: 400px !important; min-height: 360px !important; width: 100% !important;
+      overflow-x: auto !important; overflow-y: hidden !important; text-align: left !important;
+      line-height: 2 !important;
+    }
+    .book-sheet.journal-style .note-textarea.dir-ttb-rl,
+    .book-sheet.journal-style .note-textarea.dir-ttb-lr {
+      background-image: repeating-linear-gradient(to left, transparent 0px, transparent 33px, var(--journal-line) 33px, var(--journal-line) 34px);
+    }
+
+    .custom-kb-dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      background: var(--bg-sidebar); border-top: 2px solid var(--border);
+      box-shadow: 0 -8px 26px rgba(0,0,0,0.22);
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      display: none; flex-direction: column; gap: 7px;
+      max-height: 46dvh;
+    }
+    .custom-kb-dock.open { display: flex; }
+    .kb-dock-header { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .kb-dock-header select { flex: 1; min-width: 120px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 0.82rem; font-weight: 600; }
+    .kb-keys-scroll { overflow-y: auto; max-height: 28dvh; padding: 2px 0; }
+    .kb-keys-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 5px; }
+    .kb-key {
+      min-height: 42px; padding: 4px 6px; border-radius: 7px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-bottom: 2px solid rgba(0,0,0,0.18);
+      font-size: 1.05rem; font-weight: 600; display: grid; place-items: center;
+      user-select: none; touch-action: manipulation;
+    }
+    .kb-key:active { transform: translateY(1px); background: var(--accent); color: #fff; border-color: var(--accent); }
+    .kb-key-num { background: rgba(139, 69, 19, 0.08); }
+    .kb-special-row { display: flex; gap: 6px; }
+    .kb-special-row .kb-key { font-size: 0.84rem; min-height: 38px; flex: 1; }
+    .kb-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; max-height: 110px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-app); }
+    .kb-preview-chip { min-height: 32px; border-radius: 5px; background: var(--bg-surface); border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.92rem; }
     .app-toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); background: rgba(34, 28, 24, 0.92); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 300; white-space: nowrap; }
     .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -1002,6 +1048,8 @@
             <button class="fmt-btn" data-fmt="bold"><b>B</b></button>
             <button class="fmt-btn" data-fmt="italic"><i>I</i></button>
             <button class="fmt-btn" data-fmt="quote">❝ Quote</button>
+          <span class="fmt-sep"></span>
+            <button type="button" class="fmt-btn" id="btnOpenCustomKb" title="Custom Keyboard & Writing Direction">⌨️ Keys</button>
           </div>
 
           <input type="file" id="imageUploadInput" accept="image/*" multiple style="display:none;" />
@@ -1605,6 +1653,99 @@
         <div id="itemUnlockErr" class="lock-err"></div>
         <button id="btnItemUnlockGo" type="button" class="btn btn-primary" style="width:100%; padding:10px;">Unlock</button>
         <button id="btnItemUnlockBio" type="button" class="btn" style="width:100%; padding:10px; display:none;">👆 Use Fingerprint</button>
+      </div>
+    </div>
+  </div>
+  <!-- ON-SCREEN CUSTOM KEYBOARD DOCK -->
+  <div id="customKeyboardDock" class="custom-kb-dock">
+    <div class="kb-dock-header">
+      <select id="kbActiveSelect" title="Switch Custom Keyboard"></select>
+      <button type="button" id="kbDirCycleBtn" class="btn btn-sm" title="Change Writing Direction on Page">→ LTR</button>
+      <button type="button" id="btnToggleSysKb" class="btn btn-sm" title="Hide or Show Phone Keyboard">📵 Sys KB</button>
+      <button type="button" id="btnOpenKbEditor" class="btn btn-sm">✎ Edit / New</button>
+      <button type="button" id="btnCloseCustomKb" class="tiny-btn" title="Close Keyboard">✕</button>
+    </div>
+    <div class="kb-keys-scroll">
+      <div id="kbKeysGrid" class="kb-keys-grid"></div>
+    </div>
+    <div class="kb-special-row">
+      <button type="button" class="kb-key" data-kb-special="space" style="flex:2.4;">␣ Space</button>
+      <button type="button" class="kb-key" data-kb-special="enter">↵ Enter</button>
+      <button type="button" class="kb-key" data-kb-special="backspace">⌫</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM KEYBOARD CREATOR / EDITOR MODAL -->
+  <div id="kbEditorModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="kbEditorTitle">⌨️ Create Custom Keyboard</h3>
+        <button id="btnCloseKbEditor" class="tiny-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Quick Starter Preset (optional)</label>
+          <select id="kbPresetSelect">
+            <option value="">-- Choose a preset or start blank --</option>
+            <option value="greek">Greek Alphabet + Numbers (Left → Right)</option>
+            <option value="arabic">Arabic Letters + Eastern Digits (Right ← Left)</option>
+            <option value="vertical">Vertical Script Sample (Up ↓ Down)</option>
+            <option value="numpad">Custom Numbers &amp; Math Symbols</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Keyboard Name</label>
+          <input type="text" id="kbEditName" placeholder="e.g. My Script, Arabic, Vertical Notes..." />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 110px; gap:8px;">
+          <div class="field">
+            <label>Writing Direction</label>
+            <select id="kbEditDir">
+              <option value="ltr">→ Left to Right (LTR)</option>
+              <option value="rtl">← Right to Left (RTL)</option>
+              <option value="ttb-rl">↓ Up to Down (Right → Left cols)</option>
+              <option value="ttb-lr">↓ Up to Down (Left → Right cols)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Keys / Row</label>
+            <select id="kbEditCols">
+              <option value="0">Auto</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Custom Characters / Letters (paste continuously OR separate with spaces/commas)</label>
+          <textarea id="kbEditChars" rows="3" placeholder="e.g. α β γ δ ε  OR  ا ب ت ث ج  OR  custom symbols/emojis"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Custom Numbers / Symbols</label>
+          <input type="text" id="kbEditNums" placeholder="e.g. 0 1 2 3 4 5 6 7 8 9 . , ? !" />
+        </div>
+
+        <div class="field">
+          <label>Live Keyboard Preview</label>
+          <div id="kbPreviewGrid" class="kb-preview-grid"></div>
+        </div>
+
+        <div id="kbEditError" class="lock-err"></div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button id="btnDeleteKbEditor" type="button" class="btn btn-danger btn-sm" style="display:none;">Delete Keyboard</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button id="btnCancelKbEditor" type="button" class="btn">Cancel</button>
+          <button id="btnSaveKbEditor" type="button" class="btn btn-primary">Save Keyboard</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5956,6 +6097,379 @@ function openBookModal(bookId = null, defaultShelf = '') {
         if (sec.appLockEnabled && sec.passwordHash) {
           showAppLockScreen();
         }
+      };
+      // ================= CUSTOM KEYBOARD CREATOR & WRITING DIRECTION ENGINE =================
+      const KB_DIR_ORDER = ['ltr', 'rtl', 'ttb-rl', 'ttb-lr'];
+      const KB_DIR_LABELS = {
+        'ltr': '→ LTR',
+        'rtl': '← RTL',
+        'ttb-rl': '↓ Up↓Down (R→L)',
+        'ttb-lr': '↓ Up↓Down (L→R)'
+      };
+      const KB_PRESETS = {
+        greek: { name: 'Greek + Numbers', dir: 'ltr', cols: 0, chars: 'α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω', nums: '0 1 2 3 4 5 6 7 8 9 + − = ( )' },
+        arabic: { name: 'Arabic (RTL)', dir: 'rtl', cols: 8, chars: 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ء ة ى', nums: '٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ، ؟' },
+        vertical: { name: 'Vertical Script (Up↓Down)', dir: 'ttb-rl', cols: 8, chars: 'あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の', nums: '一 二 三 四 五 六 七 八 九 十 。 、' },
+        numpad: { name: 'Numbers & Math', dir: 'ltr', cols: 5, chars: '+ − × ÷ = % $ € £ °', nums: '7 8 9 4 5 6 1 2 3 0 . ,' }
+      };
+
+      let lastFocusedTextTarget = null;
+      let kbHideSysKeyboard = false;
+      let kbEditingId = null;
+
+      function ensureCustomKeyboards() {
+        if (!Array.isArray(state.customKeyboards) || !state.customKeyboards.length) {
+          state.customKeyboards = [
+            { id: 'kb_greek', ...KB_PRESETS.greek },
+            { id: 'kb_arabic', ...KB_PRESETS.arabic },
+            { id: 'kb_vertical', ...KB_PRESETS.vertical }
+          ];
+        }
+        if (!state.activeKeyboardId || !state.customKeyboards.some(k => k.id === state.activeKeyboardId)) {
+          state.activeKeyboardId = state.customKeyboards[0].id;
+        }
+        return state.customKeyboards;
+      }
+
+      function getActiveKeyboard() {
+        const list = ensureCustomKeyboards();
+        return list.find(k => k.id === state.activeKeyboardId) || list[0];
+      }
+
+      function parseKeyList(rawStr) {
+        const s = String(rawStr || '').trim();
+        if (!s) return [];
+        if (/[\s,]/.test(s)) {
+          return s.split(/[\s,]+/).filter(Boolean);
+        }
+        return Array.from(s);
+      }
+
+      function applyWritingDirection(dir) {
+        const d = KB_DIR_ORDER.includes(dir) ? dir : 'ltr';
+        const targets = [
+          document.getElementById('noteTextarea'),
+          document.getElementById('readerContent'),
+          document.getElementById('lyricsTextarea'),
+          document.getElementById('lyricsPerformView'),
+          document.getElementById('noteTitleInput')
+        ];
+        targets.forEach(el => {
+          if (!el) return;
+          el.classList.remove('dir-ltr', 'dir-rtl', 'dir-ttb-rl', 'dir-ttb-lr');
+          el.classList.add(`dir-${d}`);
+        });
+        const btn = document.getElementById('kbDirCycleBtn');
+        if (btn) btn.textContent = KB_DIR_LABELS[d] || '→ LTR';
+      }
+
+      function getCurrentWritingDirection() {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc?.note?.direction) return loc.note.direction;
+        return getActiveKeyboard()?.dir || 'ltr';
+      }
+
+      function renderCustomKeyboardDock() {
+        const list = ensureCustomKeyboards();
+        const kb = getActiveKeyboard();
+        const sel = document.getElementById('kbActiveSelect');
+        sel.innerHTML = list.map(k => `<option value="${escapeHtml(k.id)}" ${k.id === kb.id ? 'selected' : ''}>${escapeHtml(k.name)} (${KB_DIR_LABELS[k.dir] || 'LTR'})</option>`).join('') +
+          `<option value="__NEW__">+ Create new keyboard...</option>`;
+
+        const chars = parseKeyList(kb.chars);
+        const nums = parseKeyList(kb.nums);
+        const grid = document.getElementById('kbKeysGrid');
+        const cols = Number(kb.cols) || 0;
+        grid.style.gridTemplateColumns = cols > 0 ? `repeat(${cols}, minmax(0, 1fr))` : 'repeat(auto-fill, minmax(42px, 1fr))';
+        grid.style.direction = kb.dir === 'rtl' ? 'rtl' : 'ltr';
+
+        const charHtml = chars.map(ch => `<button type="button" class="kb-key" data-kb-char="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`).join('');
+        const numHtml = nums.map(n => `<button type="button" class="kb-key kb-key-num" data-kb-char="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('');
+        grid.innerHTML = (charHtml + numHtml) || `<div style="grid-column:1/-1;text-align:center;font-size:0.8rem;color:var(--text-muted);padding:10px;">Tap "✎ Edit / New" to add characters &amp; numbers.</div>`;
+
+        const dir = getCurrentWritingDirection();
+        document.getElementById('kbDirCycleBtn').textContent = KB_DIR_LABELS[dir] || '→ LTR';
+
+        const sysBtn = document.getElementById('btnToggleSysKb');
+        sysBtn.classList.toggle('btn-primary', kbHideSysKeyboard);
+        sysBtn.textContent = kbHideSysKeyboard ? '📵 Sys KB Off' : '⌨️ Sys KB On';
+      }
+
+      function applySysKeyboardMode() {
+        const el = lastFocusedTextTarget;
+        if (!el) return;
+        if (kbHideSysKeyboard && document.getElementById('customKeyboardDock').classList.contains('open')) {
+          el.setAttribute('inputmode', 'none');
+        } else {
+          el.removeAttribute('inputmode');
+        }
+      }
+
+      function openCustomKeyboardDock() {
+        renderCustomKeyboardDock();
+        document.getElementById('customKeyboardDock').classList.add('open');
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc && !loc.note.direction) {
+          applyWritingDirection(getActiveKeyboard()?.dir || 'ltr');
+        }
+        applySysKeyboardMode();
+      }
+
+      function closeCustomKeyboardDock() {
+        document.getElementById('customKeyboardDock').classList.remove('open');
+        if (lastFocusedTextTarget) lastFocusedTextTarget.removeAttribute('inputmode');
+      }
+
+      function insertTextIntoTarget(str, special = '') {
+        let el = lastFocusedTextTarget;
+        if (!el || !document.body.contains(el) || el.offsetParent === null) {
+          el = document.getElementById('noteTextarea');
+          if (!el || el.offsetParent === null) el = document.getElementById('lyricsTextarea');
+          if (!el || el.offsetParent === null) el = document.getElementById('noteTitleInput');
+          lastFocusedTextTarget = el;
+        }
+        if (!el) return;
+
+        el.focus();
+        const val = el.value ?? '';
+        let start = val.length, end = val.length;
+        try {
+          if (typeof el.selectionStart === 'number') {
+            start = el.selectionStart;
+            end = el.selectionEnd;
+          }
+        } catch {}
+
+        let nextVal = val;
+        let nextPos = start;
+        if (special === 'backspace') {
+          if (start !== end) {
+            nextVal = val.slice(0, start) + val.slice(end);
+            nextPos = start;
+          } else if (start > 0) {
+            // Delete full Unicode code point (safe for emojis & rare scripts!)
+            const before = Array.from(val.slice(0, start));
+            before.pop();
+            const newBefore = before.join('');
+            nextVal = newBefore + val.slice(end);
+            nextPos = newBefore.length;
+          }
+        } else if (special === 'enter') {
+          if (el.tagName === 'TEXTAREA') {
+            nextVal = val.slice(0, start) + '\n' + val.slice(end);
+            nextPos = start + 1;
+          }
+        } else if (special === 'space') {
+          nextVal = val.slice(0, start) + ' ' + val.slice(end);
+          nextPos = start + 1;
+        } else {
+          nextVal = val.slice(0, start) + str + val.slice(end);
+          nextPos = start + str.length;
+        }
+
+        el.value = nextVal;
+        try { el.setSelectionRange(nextPos, nextPos); } catch {}
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      // Track last focused writable field anywhere in the app
+      document.addEventListener('focusin', e => {
+        const t = e.target;
+        if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|url|email|tel)$/i.test(t.type || 'text')))) {
+          if (!t.closest('#kbEditorModalBackdrop') && !t.closest('#appLockScreen')) {
+            lastFocusedTextTarget = t;
+            applySysKeyboardMode();
+          }
+        }
+      });
+
+      // Keep cursor & focus on the active textarea when pressing custom keyboard keys
+      document.getElementById('customKeyboardDock').addEventListener('pointerdown', e => {
+        if (e.target.closest('.kb-key')) e.preventDefault();
+      });
+
+      document.getElementById('customKeyboardDock').addEventListener('click', e => {
+        const keyBtn = e.target.closest('[data-kb-char]');
+        if (keyBtn) { insertTextIntoTarget(keyBtn.dataset.kbChar); return; }
+        const spBtn = e.target.closest('[data-kb-special]');
+        if (spBtn) { insertTextIntoTarget('', spBtn.dataset.kbSpecial); }
+      });
+
+      document.getElementById('kbActiveSelect').addEventListener('change', e => {
+        if (e.target.value === '__NEW__') {
+          renderCustomKeyboardDock();
+          openKbEditorModal(null);
+          return;
+        }
+        state.activeKeyboardId = e.target.value;
+        const kb = getActiveKeyboard();
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc && kb) {
+          loc.note.direction = kb.dir;
+          applyWritingDirection(kb.dir);
+        }
+        saveState();
+        renderCustomKeyboardDock();
+      });
+
+      document.getElementById('kbDirCycleBtn').addEventListener('click', () => {
+        const cur = getCurrentWritingDirection();
+        const nextDir = KB_DIR_ORDER[(KB_DIR_ORDER.indexOf(cur) + 1) % KB_DIR_ORDER.length];
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc) { loc.note.direction = nextDir; saveState(); }
+        applyWritingDirection(nextDir);
+        renderCustomKeyboardDock();
+        showToast(`Direction: ${KB_DIR_LABELS[nextDir]}`);
+      });
+
+      document.getElementById('btnToggleSysKb').addEventListener('click', () => {
+        kbHideSysKeyboard = !kbHideSysKeyboard;
+        applySysKeyboardMode();
+        renderCustomKeyboardDock();
+      });
+
+      document.getElementById('btnOpenCustomKb')?.addEventListener('click', () => {
+        const dock = document.getElementById('customKeyboardDock');
+        if (dock.classList.contains('open')) closeCustomKeyboardDock();
+        else openCustomKeyboardDock();
+      });
+      document.getElementById('btnCloseCustomKb').addEventListener('click', closeCustomKeyboardDock);
+      document.getElementById('btnOpenKbEditor').addEventListener('click', () => openKbEditorModal(state.activeKeyboardId));
+
+      // Also inject a ⌨️ Keys button into the Song Lyrics toolbar if present
+      const lyBar = document.querySelector('#lyricsContainer .lyrics-toolbar');
+      if (lyBar && !document.getElementById('btnOpenCustomKbLyrics')) {
+        const kbBtn = document.createElement('button');
+        kbBtn.id = 'btnOpenCustomKbLyrics';
+        kbBtn.type = 'button';
+        kbBtn.className = 'btn btn-sm';
+        kbBtn.textContent = '⌨️ Keys';
+        kbBtn.onclick = () => {
+          const dock = document.getElementById('customKeyboardDock');
+          if (dock.classList.contains('open')) closeCustomKeyboardDock();
+          else openCustomKeyboardDock();
+        };
+        lyBar.appendChild(kbBtn);
+      }
+
+      // Keyboard Creator / Editor Modal
+      function updateKbPreview() {
+        const chars = parseKeyList(document.getElementById('kbEditChars').value);
+        const nums = parseKeyList(document.getElementById('kbEditNums').value);
+        const all = [...chars, ...nums];
+        const dir = document.getElementById('kbEditDir').value;
+        const p = document.getElementById('kbPreviewGrid');
+        p.style.direction = dir === 'rtl' ? 'rtl' : 'ltr';
+        p.innerHTML = all.length
+          ? all.map(c => `<div class="kb-preview-chip">${escapeHtml(c)}</div>`).join('')
+          : `<span style="grid-column:1/-1;font-size:0.78rem;color:var(--text-faint);text-align:center;">Keys preview will appear here...</span>`;
+      }
+
+      function openKbEditorModal(kbId = null) {
+        kbEditingId = kbId;
+        document.getElementById('kbEditError').textContent = '';
+        document.getElementById('kbPresetSelect').value = '';
+        const list = ensureCustomKeyboards();
+        const kb = kbId ? list.find(k => k.id === kbId) : null;
+        if (kb) {
+          document.getElementById('kbEditorTitle').textContent = '✎ Edit Custom Keyboard';
+          document.getElementById('kbEditName').value = kb.name || '';
+          document.getElementById('kbEditDir').value = kb.dir || 'ltr';
+          document.getElementById('kbEditCols').value = String(kb.cols || 0);
+          document.getElementById('kbEditChars').value = kb.chars || '';
+          document.getElementById('kbEditNums').value = kb.nums || '';
+          document.getElementById('btnDeleteKbEditor').style.display = list.length > 1 ? 'inline-flex' : 'none';
+        } else {
+          document.getElementById('kbEditorTitle').textContent = '⌨️ Create Custom Keyboard';
+          document.getElementById('kbEditName').value = '';
+          document.getElementById('kbEditDir').value = 'ltr';
+          document.getElementById('kbEditCols').value = '0';
+          document.getElementById('kbEditChars').value = '';
+          document.getElementById('kbEditNums').value = '0 1 2 3 4 5 6 7 8 9';
+          document.getElementById('btnDeleteKbEditor').style.display = 'none';
+        }
+        updateKbPreview();
+        document.getElementById('kbEditorModalBackdrop').classList.add('open');
+      }
+
+      document.getElementById('kbPresetSelect').addEventListener('change', e => {
+        const p = KB_PRESETS[e.target.value]; if (!p) return;
+        document.getElementById('kbEditName').value = p.name;
+        document.getElementById('kbEditDir').value = p.dir;
+        document.getElementById('kbEditCols').value = String(p.cols || 0);
+        document.getElementById('kbEditChars').value = p.chars;
+        document.getElementById('kbEditNums').value = p.nums;
+        updateKbPreview();
+      });
+      ['kbEditChars', 'kbEditNums', 'kbEditDir'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateKbPreview);
+        document.getElementById(id).addEventListener('change', updateKbPreview);
+      });
+      document.getElementById('btnCloseKbEditor').addEventListener('click', () => document.getElementById('kbEditorModalBackdrop').classList.remove('open'));
+      document.getElementById('btnCancelKbEditor').addEventListener('click', () => document.getElementById('kbEditorModalBackdrop').classList.remove('open'));
+
+      document.getElementById('btnSaveKbEditor').addEventListener('click', () => {
+        const name = document.getElementById('kbEditName').value.trim();
+        const chars = document.getElementById('kbEditChars').value.trim();
+        const nums = document.getElementById('kbEditNums').value.trim();
+        const dir = document.getElementById('kbEditDir').value || 'ltr';
+        const cols = Number(document.getElementById('kbEditCols').value) || 0;
+        if (!name) { document.getElementById('kbEditError').textContent = 'Please enter a keyboard name.'; return; }
+        if (!chars && !nums) { document.getElementById('kbEditError').textContent = 'Add at least one character or number.'; return; }
+
+        const list = ensureCustomKeyboards();
+        if (kbEditingId) {
+          const kb = list.find(k => k.id === kbEditingId);
+          if (kb) Object.assign(kb, { name, dir, cols, chars, nums });
+          state.activeKeyboardId = kbEditingId;
+        } else {
+          const newKb = { id: uid('kb'), name, dir, cols, chars, nums };
+          list.push(newKb);
+          state.activeKeyboardId = newKb.id;
+        }
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc) { loc.note.direction = dir; applyWritingDirection(dir); }
+        saveState();
+        document.getElementById('kbEditorModalBackdrop').classList.remove('open');
+        openCustomKeyboardDock();
+        showToast(`Saved "${name}" (${KB_DIR_LABELS[dir]})`);
+      });
+
+      document.getElementById('btnDeleteKbEditor').addEventListener('click', () => {
+        const list = ensureCustomKeyboards();
+        if (list.length <= 1) return;
+        const kb = list.find(k => k.id === kbEditingId);
+        if (!kb || !confirm(`Delete keyboard "${kb.name}"?`)) return;
+        state.customKeyboards = list.filter(k => k.id !== kbEditingId);
+        state.activeKeyboardId = state.customKeyboards[0].id;
+        saveState();
+        document.getElementById('kbEditorModalBackdrop').classList.remove('open');
+        renderCustomKeyboardDock();
+      });
+
+      // Re-apply saved page writing direction when switching pages
+      const _origRenderNoteEditorKb = renderNoteEditor;
+      renderNoteEditor = function (book) {
+        _origRenderNoteEditorKb(book);
+        const loc = findNoteLocation(book, currentNoteId);
+        applyWritingDirection(loc?.note?.direction || 'ltr');
+        if (document.getElementById('customKeyboardDock').classList.contains('open')) {
+          renderCustomKeyboardDock();
+        }
+      };
+
+      // Close keyboard dock or editor cleanly on Android Back press
+      const _origHandleBackKb = handleBackNavigation;
+      handleBackNavigation = function () {
+        if (document.getElementById('kbEditorModalBackdrop').classList.contains('open')) {
+          document.getElementById('kbEditorModalBackdrop').classList.remove('open');
+          return;
+        }
+        if (document.getElementById('customKeyboardDock').classList.contains('open')) {
+          closeCustomKeyboardDock();
+          return;
+        }
+        _origHandleBackKb();
       };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
