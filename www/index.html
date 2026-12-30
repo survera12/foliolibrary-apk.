@@ -425,41 +425,109 @@
     }
     .story-scroll-bar.active { display: flex; }
 
-    .album-grid.story-layout {
+   .album-grid.story-layout {
+      display: grid;
       grid-template-columns: 1fr;
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto;
       width: 100%;
-      max-height: 66dvh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      scroll-snap-type: y proximity;
-      scroll-behavior: smooth;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      padding-bottom: 36px;
+      max-height: none !important;
+      height: auto !important;
+      overflow: visible !important;
+      padding: 20px 24px 120px !important;
+      gap: 26px;
     }
     .album-grid.story-layout .album-card {
-      scroll-snap-align: start;
+      scroll-snap-align: unset;
+      padding: 12px 12px 18px;
+    }
+    .album-grid.story-layout .album-card-img-wrap {
+      aspect-ratio: auto !important;
+      height: auto !important;
+      max-height: 70dvh;
+      background: var(--bg-app);
+    }
+    .album-grid.story-layout .album-card-img-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 70dvh;
+      object-fit: contain;
     }
     .album-grid.story-layout.side-scroll {
-      display: flex;
+      display: flex !important;
       flex-direction: row;
       flex-wrap: nowrap;
-      max-width: 100%;
-      max-height: none;
-      overflow-x: auto;
-      overflow-y: hidden;
+      max-width: 100% !important;
+      max-height: none !important;
+      overflow-x: auto !important;
+      overflow-y: visible !important;
       scroll-snap-type: x mandatory;
+      scroll-padding-inline: 24px;
       gap: 18px;
-      padding: 20px 28px 30px;
+      padding: 20px 48px 96px 24px !important;
+      align-items: flex-start;
+    }
+    .album-grid.story-layout.side-scroll::after {
+      content: "";
+      flex: 0 0 28px;
+      height: 1px;
     }
     .album-grid.story-layout.side-scroll .album-card {
-      flex: 0 0 88%;
+      flex: 0 0 86%;
       max-width: 500px;
       scroll-snap-align: center;
     }
+
+    /* Album Picture Notes */
+    .album-note-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 2px auto 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .album-note-toggle.has-note {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .album-note-preview {
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      padding: 0 4px;
+    }
+    .album-note-area {
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg-app);
+      padding: 8px 10px;
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      margin-top: 4px;
+    }
+    .album-note-area:focus {
+      border-color: var(--accent);
+      background: var(--bg-input);
+    }
+    .lightbox-caption { white-space: pre-wrap; max-width: 680px; line-height: 1.5; max-height: 22dvh; overflow-y: auto; }
     .album-card { background: #fff; color: #2a241e; border: 1px solid #e2d9c8; border-radius: 4px; padding: 10px 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: flex; flex-direction: column; gap: 8px; position: relative; transition: transform 0.18s ease; }
     [data-theme="dark"] .album-card { background: #2b2622; color: #ebe5dc; border-color: #3d362f; }
     .album-grid.polaroid-layout .album-card:nth-child(odd) { transform: rotate(-1.3deg); }
@@ -5110,6 +5178,189 @@ function openBookModal(bookId = null, defaultShelf = '') {
       bindDrinkField('drinkMethodSelect', 'method', 'change');
       bindDrinkField('drinkGarnishInput', 'garnish', 'input');
       bindDrinkField('drinkStrengthSelect', 'strength', 'change');
+     // ================= ALBUM STORY SCROLL FIX + PICTURE NOTES =================
+      const expandedAlbumNotes = new Set();
+
+      function autoGrowAlbumNote(el) {
+        if (!el || el.offsetParent === null) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(68, el.scrollHeight + 8) + 'px';
+      }
+
+      if (typeof renderAlbum === 'function') {
+        const _origRenderAlbumNotes = renderAlbum;
+        renderAlbum = function (note) {
+          _origRenderAlbumNotes(note);
+          const grid = document.getElementById('albumGrid');
+          const album = note.album || { layout: 'polaroid', items: [] };
+          const layout = album.layout || 'polaroid';
+          const isStory = layout === 'story';
+          const items = album.items || [];
+          if (!items.length || !grid) return;
+
+          grid.innerHTML = items.map((item, idx) => {
+            const src = state.images[item.id] || '';
+            if (!src) return '';
+            const hasNote = Boolean((item.note || '').trim());
+            const key = `${note.id}_${idx}`;
+            const isOpen = isStory || expandedAlbumNotes.has(key);
+
+            return `
+              <div class="album-card" data-album-card-idx="${idx}">
+                <div class="album-card-img-wrap">
+                  <img src="${escapeHtml(src)}" alt="${escapeHtml(item.caption || 'Photo')}" data-album-zoom="${idx}" />
+                  <button type="button" class="photo-card-del" data-remove-album-photo="${idx}" title="Remove photo">✕</button>
+                </div>
+                <input class="album-caption-input" data-album-caption="${idx}" value="${escapeHtml(item.caption || '')}" placeholder="Write a caption..." />
+                ${item.date ? `<div class="album-date-tag">${escapeHtml(item.date)}</div>` : ''}
+                ${isStory
+                  ? `<textarea class="album-note-area" data-album-note="${idx}" placeholder="Write a story or notes about this picture...">${escapeHtml(item.note || '')}</textarea>`
+                  : `
+                    ${!isOpen && hasNote ? `<div class="album-note-preview">${escapeHtml(item.note)}</div>` : ''}
+                    <button type="button" class="album-note-toggle ${hasNote ? 'has-note' : ''}" data-toggle-album-note="${idx}">
+                      ${isOpen ? 'Hide Note' : (hasNote ? '📝 Edit Note' : '📝 Add Note')}
+                    </button>
+                    ${isOpen ? `<textarea class="album-note-area" data-album-note="${idx}" placeholder="Add notes about this picture...">${escapeHtml(item.note || '')}</textarea>` : ''}
+                  `}
+              </div>`;
+          }).join('');
+
+          setTimeout(() => {
+            grid.querySelectorAll('textarea[data-album-note]').forEach(autoGrowAlbumNote);
+          }, 15);
+          document.getElementById('noteWordStats').textContent = `${items.length} ${items.length === 1 ? 'photo' : 'photos'} in album`;
+        };
+      }
+
+      // Save Picture Notes live as you type
+      document.getElementById('albumGrid')?.addEventListener('input', e => {
+        if (!e.target.matches('[data-album-note]')) return;
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'album') return;
+        const idx = Number(e.target.dataset.albumNote);
+        if (loc.note.album?.items[idx]) {
+          loc.note.album.items[idx].note = e.target.value;
+          loc.note.updatedAt = Date.now();
+          autoGrowAlbumNote(e.target);
+          saveState();
+        }
+      });
+
+      // Toggle Note Box & Show Caption + Notes in Lightbox
+      document.getElementById('albumGrid')?.addEventListener('click', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'album') return;
+
+        const tog = e.target.closest('[data-toggle-album-note]');
+        if (tog) {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = Number(tog.dataset.toggleAlbumNote);
+          const key = `${loc.note.id}_${idx}`;
+          if (expandedAlbumNotes.has(key)) expandedAlbumNotes.delete(key);
+          else expandedAlbumNotes.add(key);
+          renderAlbum(loc.note);
+          if (expandedAlbumNotes.has(key)) {
+            document.querySelector(`#albumGrid [data-album-note="${idx}"]`)?.focus();
+          }
+          return;
+        }
+
+        if (e.target.matches('[data-album-zoom]')) {
+          e.stopPropagation();
+          const idx = Number(e.target.dataset.albumZoom);
+          const list = (loc.note.album?.items || [])
+            .map(it => {
+              const parts = [];
+              if (it.caption) parts.push(it.caption);
+              if (it.note && it.note.trim()) parts.push(it.note.trim());
+              return { src: state.images[it.id] || '', caption: parts.join('\n\n') };
+            })
+            .filter(x => x.src);
+          openLightbox(list, idx);
+        }
+      }, true);
+
+      // Smooth Card-by-Card Story Jump Buttons (never cuts off the last picture!)
+      document.getElementById('storyScrollControls')?.addEventListener('click', e => {
+        const jumpBtn = e.target.closest('[data-story-jump]');
+        if (!jumpBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const grid = document.getElementById('albumGrid');
+        const cards = Array.from(grid.querySelectorAll('.album-card'));
+        if (!cards.length) return;
+        const isHoriz = grid.classList.contains('side-scroll');
+        const act = jumpBtn.dataset.storyJump;
+        const scroller = document.getElementById('bookSheetScroll');
+
+        if (act === 'start') {
+          if (isHoriz) grid.scrollTo({ left: 0, behavior: 'smooth' });
+          else scroller.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (act === 'end') {
+          if (isHoriz) grid.scrollTo({ left: grid.scrollWidth, behavior: 'smooth' });
+          else cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'end' });
+          return;
+        }
+
+        // Find currently visible card
+        let curIdx = 0;
+        if (isHoriz) {
+          const gCenter = grid.scrollLeft + grid.clientWidth / 2;
+          cards.forEach((c, i) => {
+            if (c.offsetLeft + c.offsetWidth / 2 <= gCenter + 40) curIdx = i;
+          });
+          const targetIdx = act === 'next' ? Math.min(cards.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
+          cards[targetIdx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+          const sRect = scroller.getBoundingClientRect();
+          cards.forEach((c, i) => {
+            if (c.getBoundingClientRect().top <= sRect.top + 140) curIdx = i;
+          });
+          const targetIdx = act === 'next' ? Math.min(cards.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
+          cards[targetIdx].scrollIntoView({ behavior: 'smooth', block: targetIdx === cards.length - 1 ? 'end' : 'start' });
+        }
+      }, true);
+
+      // Include Album Picture Notes in Markdown, HTML Email & EPUB3 Exports
+      if (typeof buildBookMarkdown === 'function') {
+        const _origMdAlbumNote = buildBookMarkdown;
+        buildBookMarkdown = function (book) {
+          let md = _origMdAlbumNote(book);
+          (book.chapters || []).forEach(ch => (ch.notes || []).forEach(n => {
+            if (n.type === 'album') {
+              (n.album?.items || []).forEach(it => {
+                if (it.note && it.note.trim()) {
+                  const target = `![${it.caption || 'Photo'}](img://${it.id})`;
+                  if (md.includes(target)) md = md.replace(target, `${target}\n\n*Note:* ${it.note.trim()}`);
+                }
+              });
+            }
+          }));
+          return md;
+        };
+      }
+      if (typeof buildBookStandaloneHtml === 'function') {
+        const _origHtmlAlbumNote = buildBookStandaloneHtml;
+        buildBookStandaloneHtml = function (book) {
+          let html = _origHtmlAlbumNote(book);
+          (book.chapters || []).forEach(ch => (ch.notes || []).forEach(n => {
+            if (n.type === 'album') {
+              (n.album?.items || []).forEach(it => {
+                if (it.note && it.note.trim()) {
+                  const figCap = `<figcaption>${escapeHtml(it.caption || '')}</figcaption>`;
+                  if (html.includes(figCap)) {
+                    html = html.replace(figCap, `<figcaption>${escapeHtml(it.caption || '')}<div style="margin-top:6px;font-style:italic;color:#4a4035;">${escapeHtml(it.note.trim())}</div></figcaption>`);
+                  }
+                }
+              });
+            }
+          }));
+          return html;
+        };
+      }
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
