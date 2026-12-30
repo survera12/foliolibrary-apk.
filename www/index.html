@@ -473,6 +473,14 @@
     .album-date-tag { font-size: 0.7rem; color: var(--text-faint); text-align: center; }
 
     /* ================= FOOD RECIPE ================= */
+    .recipe-kind-bar { padding: 0 32px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .drink-extra-grid { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .drink-extra-grid.active { display: grid; }
+    .recipe-container.is-drink .recipe-meta-box { background: rgba(46, 94, 78, 0.08); border-color: rgba(46, 94, 78, 0.28); }
+    @media (max-width: 768px) {
+      .recipe-kind-bar { padding: 0 16px 10px; }
+      .drink-extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .recipe-container { display: none; flex-direction: column; flex: 1; }
     .recipe-container.active { display: flex; }
     .recipe-hero { padding: 0 32px 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -820,6 +828,7 @@
           <button id="btnAddJournal" class="btn btn-sm">📔 + Journal</button>
           <button id="btnAddAlbum" class="btn btn-sm">🖼️ + Album</button>
           <button id="btnAddRecipe" class="btn btn-sm">🍳 + Recipe</button>
+          <button id="btnAddDrink" class="btn btn-sm">🍹 + Drink</button>
           <button id="btnAddSheet" class="btn btn-sm">📊 + Table</button> 
          <button id="btnAddBudget" class="btn btn-sm" style="grid-column:1 / -1;">💰 + Money Budget</button>
         <button id="btnAddLyrics" class="btn btn-sm" style="grid-column:1 / -1;">🎵 + Song Lyrics</button>
@@ -836,6 +845,7 @@
             <button id="btnEmptyNewNote" class="btn btn-primary">📄 Book Sheet</button>
             <button id="btnEmptyNewJournal" class="btn">📔 Journal</button>
             <button id="btnEmptyNewRecipe" class="btn">🍳 Food Recipe</button>
+            <button id="btnEmptyNewDrink" class="btn">🍹 Drink Recipe</button>
             <button id="btnEmptyNewAlbum" class="btn">🖼️ Photo Album</button>
             <button id="btnEmptyNewBudget" class="btn">💰 Money Budget</button>
          <button id="btnEmptyNewLyrics" class="btn">🎵 Song Lyrics</button>
@@ -941,6 +951,12 @@
               </div>
 
               <div id="recipeContainer" class="recipe-container">
+               <div class="recipe-kind-bar">
+                  <div class="mode-switch" id="recipeKindSwitch">
+                    <button type="button" class="mode-btn active" data-recipe-kind="food">🍳 Food Recipe</button>
+                    <button type="button" class="mode-btn" data-recipe-kind="drink">🍹 Drink Recipe</button>
+                  </div>
+                </div>
                 <div class="recipe-hero">
                   <div id="recipePhotoBox" class="recipe-photo-box">
                     <span style="color:var(--text-faint); font-size:0.86rem;">No dish photo yet</span>
@@ -980,6 +996,75 @@
                     </div>
                   </div>
                 </div>
+                <div id="drinkExtraGrid" class="drink-extra-grid">
+                    <div class="recipe-meta-box">
+                      <label>Glass / Cup</label>
+                      <input type="text" id="drinkGlassInput" list="drinkGlassList" placeholder="Rocks, Coupe, Mug..." />
+                      <datalist id="drinkGlassList">
+                        <option value="Rocks Glass"></option>
+                        <option value="Highball Glass"></option>
+                        <option value="Coupe / Martini"></option>
+                        <option value="Wine Glass"></option>
+                        <option value="Tall / Pint Glass"></option>
+                        <option value="Coffee Mug"></option>
+                        <option value="Mason Jar"></option>
+                        <option value="Pitcher"></option>
+                      </datalist>
+                    </div>
+                    <div class="recipe-meta-box">
+                      <label>Drink Style</label>
+                      <select id="drinkStyleSelect">
+                        <option value="Cocktail">Cocktail</option>
+                        <option value="Mocktail">Mocktail</option>
+                        <option value="Coffee / Espresso">Coffee / Espresso</option>
+                        <option value="Tea">Tea</option>
+                        <option value="Smoothie">Smoothie</option>
+                        <option value="Juice">Juice</option>
+                        <option value="Milkshake">Milkshake</option>
+                        <option value="Punch / Batch">Punch / Batch</option>
+                        <option value="Hot Drink">Hot Drink</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div class="recipe-meta-box">
+                      <label>Ice</label>
+                      <select id="drinkIceSelect">
+                        <option value="Cubed Ice">Cubed Ice</option>
+                        <option value="Crushed Ice">Crushed Ice</option>
+                        <option value="Large Cube / Sphere">Large Cube / Sphere</option>
+                        <option value="Blended">Blended</option>
+                        <option value="Neat / No Ice">Neat / No Ice</option>
+                        <option value="Served Hot">Served Hot</option>
+                      </select>
+                    </div>
+                    <div class="recipe-meta-box">
+                      <label>Method</label>
+                      <select id="drinkMethodSelect">
+                        <option value="Shake">Shake</option>
+                        <option value="Stir">Stir</option>
+                        <option value="Build over Ice">Build over Ice</option>
+                        <option value="Blend">Blend</option>
+                        <option value="Pour-Over">Pour-Over</option>
+                        <option value="Steep / Brew">Steep / Brew</option>
+                        <option value="Muddle &amp; Top">Muddle &amp; Top</option>
+                      </select>
+                    </div>
+                    <div class="recipe-meta-box" style="grid-column: span 2;">
+                      <label>Garnish</label>
+                      <input type="text" id="drinkGarnishInput" placeholder="Lime wheel, mint sprig, cinnamon..." />
+                    </div>
+                    <div class="recipe-meta-box" style="grid-column: span 2;">
+                      <label>Strength / Type</label>
+                      <select id="drinkStrengthSelect">
+                        <option value="Non-Alcoholic">Non-Alcoholic</option>
+                        <option value="Low-ABV">Low-ABV</option>
+                        <option value="Standard">Standard</option>
+                        <option value="Strong">Strong</option>
+                        <option value="Caffeinated">Caffeinated</option>
+                        <option value="Decaf / Herbal">Decaf / Herbal</option>
+                      </select>
+                    </div>
+                  </div>
                 <div class="recipe-sections">
                   <div>
                     <div class="recipe-section-title">
@@ -4884,6 +4969,147 @@ function openBookModal(bookId = null, defaultShelf = '') {
           document.getElementById('btnNpRetryInline')?.addEventListener('click', () => { art.fullError = ''; loadFullArticleInApp(paper.id, artIdx, true); });
         };
       }
+      // ================= DRINK RECIPE VERSION =================
+      function applyDrinkUiForRecipe(note) {
+        if (!note || note.type !== 'recipe') return;
+        const r = note.recipe || (note.recipe = { kind: 'food', prepTime: '15 min', cookTime: '25 min', servings: 4, meal: 'Dinner', photoId: '', ingredients: [], steps: [], notes: '' });
+        const isDrink = r.kind === 'drink';
+        const container = document.getElementById('recipeContainer');
+        if (container) container.classList.toggle('is-drink', isDrink);
+
+        document.querySelectorAll('#recipeKindSwitch [data-recipe-kind]').forEach(b => {
+          b.classList.toggle('active', b.dataset.recipeKind === (isDrink ? 'drink' : 'food'));
+        });
+
+        const pageLbl = document.getElementById('sheetPageTypeLabel');
+        if (pageLbl) pageLbl.textContent = isDrink ? 'Drink Recipe' : 'Food Recipe';
+
+        const prepLbl = document.getElementById('recipePrepInput')?.previousElementSibling;
+        if (prepLbl) prepLbl.textContent = isDrink ? 'Mix / Prep' : 'Prep Time';
+        const servLbl = document.getElementById('recipeServingsVal')?.closest('.recipe-meta-box')?.querySelector('label');
+        if (servLbl) servLbl.textContent = isDrink ? 'Drinks (Scale)' : 'Servings (Scale)';
+
+        const cookBox = document.getElementById('recipeCookInput')?.closest('.recipe-meta-box');
+        const mealBox = document.getElementById('recipeMealSelect')?.closest('.recipe-meta-box');
+        if (cookBox) cookBox.style.display = isDrink ? 'none' : 'flex';
+        if (mealBox) mealBox.style.display = isDrink ? 'none' : 'flex';
+
+        const extra = document.getElementById('drinkExtraGrid');
+        if (extra) extra.classList.toggle('active', isDrink);
+
+        const camBtn = document.getElementById('btnRecipeCamera');
+        if (camBtn) camBtn.textContent = isDrink ? '📷 Take Drink Photo' : '📷 Take Dish Photo';
+
+        const titles = document.querySelectorAll('#recipeContainer .recipe-section-title span');
+        if (titles[0]) titles[0].textContent = isDrink ? '🍋 Drink Ingredients' : '🥗 Ingredients';
+        if (titles[1]) titles[1].textContent = isDrink ? '🍸 Mixing Steps' : '👩‍🍳 Instructions';
+        if (titles[2]) titles[2].textContent = isDrink ? '📝 Bartender / Barista Notes' : "📝 Chef's Notes & Tips";
+
+        const notesBox = document.getElementById('recipeNotesInput');
+        if (notesBox) notesBox.placeholder = isDrink ? 'Flavor variations, syrups, or batching tips...' : 'Storage tips, substitutions, or oven reminders...';
+
+        if (isDrink) {
+          document.getElementById('drinkGlassInput').value = r.glass || '';
+          document.getElementById('drinkStyleSelect').value = r.drinkStyle || 'Mocktail';
+          document.getElementById('drinkIceSelect').value = r.ice || 'Cubed Ice';
+          document.getElementById('drinkMethodSelect').value = r.method || 'Shake';
+          document.getElementById('drinkGarnishInput').value = r.garnish || '';
+          document.getElementById('drinkStrengthSelect').value = r.strength || 'Non-Alcoholic';
+          document.querySelectorAll('#recipeIngList [data-ing-unit]').forEach(inp => { inp.placeholder = 'oz / ml'; });
+          document.getElementById('noteWordStats').textContent =
+            `${(r.ingredients || []).length} ingredients • ${(r.steps || []).length} steps • ${r.servings || 1} ${Number(r.servings) === 1 ? 'drink' : 'drinks'}`;
+        }
+      }
+
+      if (typeof recipeToMarkdown === 'function') {
+        const _origRecipeToMd = recipeToMarkdown;
+        recipeToMarkdown = function (recipe) {
+          if (!recipe || recipe.kind !== 'drink') return _origRecipeToMd(recipe);
+          let md = `**Style:** ${recipe.drinkStyle || 'Drink'} | **Strength:** ${recipe.strength || 'Non-Alcoholic'} | **Mix Time:** ${recipe.prepTime || '-'} | **Drinks:** ${recipe.servings || 1}\n`;
+          md += `**Glass:** ${recipe.glass || '-'} | **Ice:** ${recipe.ice || '-'} | **Method:** ${recipe.method || '-'}${recipe.garnish ? ` | **Garnish:** ${recipe.garnish}` : ''}\n\n`;
+          md += `## Drink Ingredients\n`;
+          (recipe.ingredients || []).forEach(ing => {
+            const amt = [ing.qty, ing.unit].filter(Boolean).join(' ');
+            md += `- [${ing.checked ? 'x' : ' '}] ${amt ? amt + ' ' : ''}${ing.item || ''}\n`;
+          });
+          md += `\n## Mixing Steps\n`;
+          (recipe.steps || []).forEach((st, i) => { md += `${i + 1}. ${st.text || ''}\n`; });
+          if (recipe.notes && recipe.notes.trim()) md += `\n## Bartender Notes\n${recipe.notes.trim()}\n`;
+          return md;
+        };
+      }
+
+      if (typeof renderRecipe === 'function') {
+        const _origRenderRecipe = renderRecipe;
+        renderRecipe = function (note) { _origRenderRecipe(note); applyDrinkUiForRecipe(note); };
+      }
+
+      const _origRenderTOCDrink = renderTOC;
+      renderTOC = function (book) {
+        _origRenderTOCDrink(book);
+        book.chapters.forEach(ch => ch.notes.forEach(n => {
+          if (n.type === 'recipe' && n.recipe?.kind === 'drink') {
+            const el = document.querySelector(`#tocList [data-select-note="${n.id}"] .note-nav-title`);
+            if (el) el.textContent = '🍹 ' + (n.title || 'Untitled Drink');
+          }
+        }));
+      };
+
+      function createNewDrinkRecipe() {
+        const book = getBook(currentBookId); if (!book) return;
+        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Drinks', collapsed: false, notes: [] });
+        const targetCh = findNoteLocation(book, currentNoteId)?.chapter || book.chapters[0];
+        targetCh.collapsed = false;
+        const now = Date.now();
+        const drink = {
+          id: uid('drink'), type: 'recipe', title: 'Untitled Drink Recipe',
+          recipe: {
+            kind: 'drink', prepTime: '5 min', cookTime: '', servings: 1, meal: 'Drink', photoId: '',
+            glass: 'Highball Glass', drinkStyle: 'Mocktail', ice: 'Cubed Ice', method: 'Build over Ice',
+            garnish: 'Lime wheel & mint sprig', strength: 'Non-Alcoholic',
+            ingredients: [
+              { qty: '2', unit: 'oz', item: '', checked: false },
+              { qty: '4', unit: 'oz', item: '', checked: false },
+              { qty: '1/2', unit: 'oz', item: '', checked: false }
+            ],
+            steps: [
+              { text: 'Fill glass with ice.', done: false },
+              { text: 'Pour ingredients, stir or shake well, and garnish.', done: false }
+            ],
+            notes: ''
+          },
+          bookmarked: false, tags: ['drink', 'recipe'], createdAt: now, updatedAt: now
+        };
+        targetCh.notes.push(drink);
+        currentNoteId = drink.id; currentSideTab = 'contents';
+        saveState(); setMobileDrawer(false); renderBookWorkspace();
+      }
+
+      document.getElementById('btnAddDrink')?.addEventListener('click', createNewDrinkRecipe);
+      document.getElementById('btnEmptyNewDrink')?.addEventListener('click', createNewDrinkRecipe);
+
+      document.getElementById('recipeKindSwitch')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-recipe-kind]');
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!btn || !loc || loc.note.type !== 'recipe') return;
+        loc.note.recipe = loc.note.recipe || {};
+        loc.note.recipe.kind = btn.dataset.recipeKind;
+        saveState();
+        renderBookWorkspace();
+      });
+
+      const bindDrinkField = (id, key, ev = 'input') => {
+        document.getElementById(id)?.addEventListener(ev, e => {
+          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+          if (loc?.note?.recipe) { loc.note.recipe[key] = e.target.value; saveState(); }
+        });
+      };
+      bindDrinkField('drinkGlassInput', 'glass', 'input');
+      bindDrinkField('drinkStyleSelect', 'drinkStyle', 'change');
+      bindDrinkField('drinkIceSelect', 'ice', 'change');
+      bindDrinkField('drinkMethodSelect', 'method', 'change');
+      bindDrinkField('drinkGarnishInput', 'garnish', 'input');
+      bindDrinkField('drinkStrengthSelect', 'strength', 'change');
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
