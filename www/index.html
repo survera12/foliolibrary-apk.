@@ -314,11 +314,12 @@
     .fmt-btn:hover { background: var(--bg-hover); color: var(--text-main); }
     .fmt-sep { width: 1px; height: 15px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
 
-    .book-sheet-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 20px 56px; display: flex; flex-direction: column; align-items: center; }
+    .book-sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; padding: 20px 20px 72px; display: flex; flex-direction: column; align-items: center; }
     .book-sheet {
-      width: 100%; max-width: 780px; min-height: calc(100% - 10px); background: var(--bg-surface);
-      border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-sheet);
-      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      width: 100%; max-width: 780px; flex: 0 0 auto; height: auto; min-height: calc(100% - 10px);
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow-sheet); display: flex; flex-direction: column; position: relative; overflow-x: clip; overflow-y: visible;
+    }
     }
     .book-sheet::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(to right, rgba(0,0,0,0.06), transparent); pointer-events: none; z-index: 1; }
     .book-sheet.journal-style { padding-left: 16px; }
@@ -499,6 +500,23 @@
     .recipe-step-row.done textarea { opacity: 0.55; text-decoration: line-through; }
     .recipe-notes-area { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-app); font-family: var(--font-serif); font-size: 0.94rem; line-height: 1.5; min-height: 76px; resize: vertical; outline: none; }
 
+    /* ================= SONG LYRICS ================= */
+    .lyrics-container { display: none; flex-direction: column; flex: 0 0 auto; }
+    .lyrics-container.active { display: flex; }
+    .lyrics-meta-grid { padding: 0 32px 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .lyrics-toolbar { padding: 8px 32px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-app); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lyrics-section-bar { padding: 7px 32px; border-bottom: 1px solid var(--border); background: var(--bg-sidebar); display: flex; align-items: center; gap: 5px; overflow-x: auto; }
+    .lyrics-textarea { width: 100%; min-height: 400px; border: none; outline: none; resize: none; overflow: hidden; padding: 18px 32px 60px; background: transparent; font-family: var(--font-serif); font-size: 1.06rem; line-height: 1.85; }
+    .lyrics-perform { display: none; padding: 20px 32px 72px; font-family: var(--font-serif); font-size: 1.16rem; line-height: 1.9; }
+    .lyrics-perform.active { display: block; }
+    .lyric-sec-badge { display: inline-block; margin: 18px 0 6px; padding: 3px 10px; border-radius: 6px; background: var(--accent); color: #fff; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .lyric-line { margin: 2px 0; white-space: pre-wrap; }
+    .lyric-chord { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: 4px; background: rgba(139, 69, 19, 0.14); color: var(--accent); font-family: var(--font-mono); font-size: 0.78em; font-weight: 700; vertical-align: baseline; }
+    .lyric-spacer { height: 12px; }
+    @media (max-width: 768px) {
+      .lyrics-meta-grid { padding: 0 16px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lyrics-toolbar, .lyrics-section-bar, .lyrics-textarea, .lyrics-perform { padding-left: 16px; padding-right: 16px; }
+    }
     /* ================= SPREADSHEET & MONEY BUDGET ================= */
     .sheet-container { flex: 1; display: none; flex-direction: column; overflow: hidden; background: var(--bg-surface); }
     .sheet-container.active { display: flex; }
@@ -794,8 +812,9 @@
           <button id="btnAddJournal" class="btn btn-sm">📔 + Journal</button>
           <button id="btnAddAlbum" class="btn btn-sm">🖼️ + Album</button>
           <button id="btnAddRecipe" class="btn btn-sm">🍳 + Recipe</button>
-          <button id="btnAddSheet" class="btn btn-sm">📊 + Table</button>
-          <button id="btnAddBudget" class="btn btn-sm" style="grid-column:1 / -1;">💰 + Money Budget</button>
+          <button id="btnAddSheet" class="btn btn-sm">📊 + Table</button> 
+         <button id="btnAddBudget" class="btn btn-sm" style="grid-column:1 / -1;">💰 + Money Budget</button>
+        <button id="btnAddLyrics" class="btn btn-sm" style="grid-column:1 / -1;">🎵 + Song Lyrics</button>
         </div>
       </aside>
 
@@ -811,6 +830,7 @@
             <button id="btnEmptyNewRecipe" class="btn">🍳 Food Recipe</button>
             <button id="btnEmptyNewAlbum" class="btn">🖼️ Photo Album</button>
             <button id="btnEmptyNewBudget" class="btn">💰 Money Budget</button>
+         <button id="btnEmptyNewLyrics" class="btn">🎵 Song Lyrics</button>
           </div>
         </div>
 
@@ -972,8 +992,37 @@
                     <textarea id="recipeNotesInput" class="recipe-notes-area" placeholder="Storage tips, substitutions, or oven reminders..."></textarea>
                   </div>
                 </div>
+              </div><div id="lyricsContainer" class="lyrics-container">
+                <div class="lyrics-meta-grid">
+                  <div class="recipe-meta-box"><label>Artist / Writer</label><input type="text" id="lyricsArtistInput" placeholder="Artist name..." /></div>
+                  <div class="recipe-meta-box"><label>Key</label><select id="lyricsKeySelect"><option value="C">C</option><option value="C#">C# / Db</option><option value="D">D</option><option value="Eb">Eb</option><option value="E">E</option><option value="F">F</option><option value="F#">F# / Gb</option><option value="G">G</option><option value="Ab">Ab</option><option value="A">A</option><option value="Bb">Bb</option><option value="B">B</option></select></div>
+                  <div class="recipe-meta-box"><label>BPM / Tempo</label><input type="text" id="lyricsBpmInput" placeholder="e.g. 92 BPM" /></div>
+                  <div class="recipe-meta-box"><label>Capo / Transpose</label><div class="servings-scaler"><button id="btnLyricsTransDown" type="button" class="scale-btn">−</button><span id="lyricsTransposeVal" style="font-weight:700;font-size:0.9rem;">0</span><button id="btnLyricsTransUp" type="button" class="scale-btn">+</button></div></div>
+                </div>
+                <div class="lyrics-toolbar">
+                  <div class="mode-switch" id="lyricsModeSwitch">
+                    <button type="button" class="mode-btn active" data-lyrics-mode="write">✎ Write</button>
+                    <button type="button" class="mode-btn" data-lyrics-mode="perform">🎤 Perform</button>
+                  </div>
+                  <button id="btnLyricsAutoScroll" type="button" class="btn btn-sm">▶ Auto-Scroll</button>
+                  <select id="lyricsScrollSpeed" class="chapter-select" style="width:auto;" title="Scroll Speed">
+                    <option value="1">Slow</option>
+                    <option value="2" selected>Medium</option>
+                    <option value="3">Fast</option>
+                  </select>
+                </div>
+                <div id="lyricsSectionBar" class="lyrics-section-bar">
+                  <button type="button" class="fmt-btn" data-lyric-tag="[Verse 1]\n">+ Verse</button>
+                  <button type="button" class="fmt-btn" data-lyric-tag="[Chorus]\n">+ Chorus</button>
+                  <button type="button" class="fmt-btn" data-lyric-tag="[Pre-Chorus]\n">+ Pre-Chorus</button>
+                  <button type="button" class="fmt-btn" data-lyric-tag="[Bridge]\n">+ Bridge</button>
+                  <button type="button" class="fmt-btn" data-lyric-tag="[Intro]\n">+ Intro</button>
+                  <button type="button" class="fmt-btn" data-lyric-tag="[Outro]\n">+ Outro</button>
+                  <button type="button" class="fmt-btn" data-lyric-chord="true">🎸 + Chord</button>
+                </div>
+                <textarea id="lyricsTextarea" class="lyrics-textarea" placeholder="Tap + Verse or + Chorus above, or type lyrics here... Use [G], [C], [Am] for chords!"></textarea>
+                <div id="lyricsPerformView" class="lyrics-perform"></div>
               </div>
-            </div>
           </div>
 
           <div id="sheetContainer" class="sheet-container">
@@ -4066,6 +4115,204 @@ function openBookModal(bookId = null, defaultShelf = '') {
         await _origInitStorage();
         migrateAndSyncNewspapers();
       };
+      // ================= AUTO-GROWING BOOK PAGE SCROLL + SONG LYRICS ENGINE =================
+      let lyricsMode = 'write';
+      let lyricsScrollTimer = null;
+      const CHROMATIC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const FLAT_MAP = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#' };
+
+      function autoResizeEl(el, minH = 420) {
+        if (!el || el.offsetParent === null) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(minH, el.scrollHeight + 48) + 'px';
+      }
+      function autoResizeActiveTextareas() {
+        autoResizeEl(document.getElementById('noteTextarea'), 420);
+        autoResizeEl(document.getElementById('lyricsTextarea'), 400);
+      }
+      function stopLyricsAutoScroll() {
+        if (lyricsScrollTimer) { clearInterval(lyricsScrollTimer); lyricsScrollTimer = null; }
+        const btn = document.getElementById('btnLyricsAutoScroll');
+        if (btn) { btn.textContent = '▶ Auto-Scroll'; btn.classList.remove('btn-primary'); }
+      }
+      function transposeChordStr(chord, steps) {
+        if (!steps) return chord;
+        return chord.replace(/([A-G][#b]?)/g, (_, root) => {
+          const norm = FLAT_MAP[root] || root;
+          const idx = CHROMATIC.indexOf(norm);
+          return idx === -1 ? root : CHROMATIC[(idx + steps + 120) % 12];
+        });
+      }
+      function lyricsToMarkdown(ly) {
+        if (!ly) return '';
+        let md = `**Artist:** ${ly.artist || '-'} | **Key:** ${ly.key || 'C'} | **BPM:** ${ly.bpm || '-'}${ly.transpose ? ` | **Transpose:** ${ly.transpose > 0 ? '+' : ''}${ly.transpose}` : ''}\n\n`;
+        const lines = (ly.text || '').split('\n').map(line => line.replace(/\[([^\]]+)\]/g, (m, inner) => {
+          if (/^(verse|chorus|pre-chorus|bridge|intro|outro|hook|solo|interlude)/i.test(inner.trim())) return `## ${inner.trim()}`;
+          return `**${m.replace(inner, transposeChordStr(inner, ly.transpose || 0))}**`;
+        }));
+        return md + lines.join('\n');
+      }
+      function renderLyricsPerform(ly) {
+        const steps = ly.transpose || 0;
+        const html = (ly.text || '').split('\n').map(raw => {
+          const t = raw.trim();
+          if (!t) return `<div class="lyric-spacer"></div>`;
+          const secMatch = t.match(/^\[(verse|chorus|pre-chorus|bridge|intro|outro|hook|solo|interlude)[^\]]*\]$/i);
+          if (secMatch) return `<div><span class="lyric-sec-badge">${escapeHtml(t.slice(1, -1))}</span></div>`;
+          const esc = escapeHtml(raw).replace(/\[([^\]]+)\]/g, (_, c) => `<span class="lyric-chord">${escapeHtml(transposeChordStr(c, steps))}</span>`);
+          return `<div class="lyric-line">${esc}</div>`;
+        }).join('');
+        document.getElementById('lyricsPerformView').innerHTML = html || `<p style="color:var(--text-faint);font-style:italic;">Switch to Write mode to add lyrics...</p>`;
+      }
+      function renderLyrics(note) {
+        const ly = note.lyrics || (note.lyrics = { artist: '', key: 'C', bpm: '', transpose: 0, text: '' });
+        document.getElementById('lyricsArtistInput').value = ly.artist || '';
+        document.getElementById('lyricsKeySelect').value = ly.key || 'C';
+        document.getElementById('lyricsBpmInput').value = ly.bpm || '';
+        document.getElementById('lyricsTransposeVal').textContent = (ly.transpose > 0 ? '+' : '') + (ly.transpose || 0);
+        const ta = document.getElementById('lyricsTextarea');
+        ta.value = ly.text || '';
+        document.querySelectorAll('#lyricsModeSwitch [data-lyrics-mode]').forEach(b => b.classList.toggle('active', b.dataset.lyricsMode === lyricsMode));
+        const isPerform = lyricsMode === 'perform';
+        ta.style.display = isPerform ? 'none' : 'block';
+        document.getElementById('lyricsSectionBar').style.display = isPerform ? 'none' : 'flex';
+        document.getElementById('lyricsPerformView').classList.toggle('active', isPerform);
+        if (isPerform) renderLyricsPerform(ly);
+        else autoResizeEl(ta, 400);
+        const words = (ly.text || '').trim() ? ly.text.trim().split(/\s+/).length : 0;
+        document.getElementById('noteWordStats').textContent = `${words} words • Key of ${ly.key || 'C'}`;
+      }
+
+      // Hook Song Lyrics & Auto-Resize into Book Editor
+      const _prevRenderNoteEditorLy = renderNoteEditor;
+      renderNoteEditor = function (book) {
+        stopLyricsAutoScroll();
+        const loc = findNoteLocation(book, currentNoteId);
+        const lyBox = document.getElementById('lyricsContainer');
+        if (loc && loc.note.type === 'lyrics') {
+          document.getElementById('noteEmptyState').style.display = 'none';
+          document.getElementById('noteEditorContainer').style.display = 'flex';
+          const { chapter, note } = loc;
+          document.getElementById('noteChapterSelect').innerHTML = book.chapters.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === chapter.id ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('');
+          const bm = document.getElementById('btnToggleBookmark');
+          bm.textContent = note.bookmarked ? '★' : '☆'; bm.style.color = note.bookmarked ? 'var(--star)' : '';
+          document.getElementById('noteTitleInput').value = note.title || '';
+          renderTags(note);
+          document.getElementById('noteModeSwitch').style.display = 'none';
+          document.getElementById('formatBar').style.display = 'none';
+          document.getElementById('btnToggleJournalStyle').style.display = 'none';
+          document.getElementById('btnOpenScanModal').style.display = 'none';
+          document.getElementById('sheetContainer').classList.remove('active');
+          document.getElementById('bookSheetScroll').style.display = 'flex';
+          document.getElementById('bookSheet').classList.remove('journal-style');
+          document.getElementById('journalMetaBar').classList.remove('active');
+          document.getElementById('notePhotosStrip').classList.remove('has-photos');
+          document.getElementById('noteEditorArea').style.display = 'none';
+          document.getElementById('albumContainer').classList.remove('active');
+          const rec = document.getElementById('recipeContainer'); if (rec) rec.classList.remove('active');
+          document.getElementById('sheetChapterRunning').textContent = chapter.title;
+          document.getElementById('sheetPageTypeLabel').textContent = 'Song Lyrics';
+          lyBox.classList.add('active');
+          renderLyrics(note);
+          if (typeof updateBookPageIndicator === 'function') updateBookPageIndicator();
+          return;
+        }
+        lyBox.classList.remove('active');
+        _prevRenderNoteEditorLy(book);
+        setTimeout(autoResizeActiveTextareas, 10);
+      };
+
+      const _prevRenderTOCLy = renderTOC;
+      renderTOC = function (book) {
+        _prevRenderTOCLy(book);
+        book.chapters.forEach(ch => ch.notes.forEach(n => {
+          if (n.type === 'lyrics') {
+            const el = document.querySelector(`#tocList [data-select-note="${n.id}"] .note-nav-title`);
+            if (el) el.textContent = '🎵 ' + (n.title || 'Untitled Song');
+          }
+        }));
+      };
+
+      // Export & Search support for Song Lyrics
+      function wrapBookLyricsAsMd(book) {
+        return { ...book, chapters: (book.chapters || []).map(ch => ({ ...ch, notes: (ch.notes || []).map(n => n.type === 'lyrics' ? { ...n, type: 'note', content: lyricsToMarkdown(n.lyrics) } : n) })) };
+      }
+      const _prevBuildMdLy = buildBookMarkdown; buildBookMarkdown = b => _prevBuildMdLy(wrapBookLyricsAsMd(b));
+      const _prevBuildTxtLy = buildBookPlainText; buildBookPlainText = b => _prevBuildTxtLy(wrapBookLyricsAsMd(b));
+      const _prevBuildHtmlLy = buildBookStandaloneHtml; buildBookStandaloneHtml = b => _prevBuildHtmlLy(wrapBookLyricsAsMd(b));
+      const _prevBuildEpubLy = buildBookEpub3Blob; buildBookEpub3Blob = b => _prevBuildEpubLy(wrapBookLyricsAsMd(b));
+
+      function createNewLyricsPage() {
+        const book = getBook(currentBookId); if (!book) return;
+        if (!book.chapters.length) book.chapters.push({ id: uid('ch'), title: 'Songs', collapsed: false, notes: [] });
+        const targetCh = findNoteLocation(book, currentNoteId)?.chapter || book.chapters[0];
+        targetCh.collapsed = false;
+        const now = Date.now();
+        const song = {
+          id: uid('lyrics'), type: 'lyrics', title: 'Untitled Song',
+          lyrics: { artist: '', key: 'G', bpm: '90 BPM', transpose: 0, text: '[Verse 1]\n[G]Write your first [C]line right here\n[D]Add chords inside [G]brackets\n\n[Chorus]\n[C]Sing the [G]chorus loud and clear\n' },
+          bookmarked: false, tags: ['song', 'lyrics'], createdAt: now, updatedAt: now
+        };
+        targetCh.notes.push(song);
+        currentNoteId = song.id; currentSideTab = 'contents'; lyricsMode = 'write';
+        saveState(); setMobileDrawer(false); renderBookWorkspace();
+      }
+
+      document.getElementById('btnAddLyrics').addEventListener('click', createNewLyricsPage);
+      document.getElementById('btnEmptyNewLyrics').addEventListener('click', createNewLyricsPage);
+      document.getElementById('noteTextarea').addEventListener('input', () => autoResizeEl(document.getElementById('noteTextarea'), 420));
+      window.addEventListener('resize', autoResizeActiveTextareas);
+
+      // Lyrics Controls Events
+      document.getElementById('lyricsModeSwitch').addEventListener('click', e => {
+        const b = e.target.closest('[data-lyrics-mode]'); if (!b) return;
+        lyricsMode = b.dataset.lyricsMode; stopLyricsAutoScroll();
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc?.note.type === 'lyrics') renderLyrics(loc.note);
+      });
+      document.getElementById('lyricsArtistInput').addEventListener('input', e => { const l = findNoteLocation(getBook(currentBookId), currentNoteId); if (l?.note.lyrics) { l.note.lyrics.artist = e.target.value; saveState(); } });
+      document.getElementById('lyricsKeySelect').addEventListener('change', e => { const l = findNoteLocation(getBook(currentBookId), currentNoteId); if (l?.note.lyrics) { l.note.lyrics.key = e.target.value; saveState(); renderLyrics(l.note); } });
+      document.getElementById('lyricsBpmInput').addEventListener('input', e => { const l = findNoteLocation(getBook(currentBookId), currentNoteId); if (l?.note.lyrics) { l.note.lyrics.bpm = e.target.value; saveState(); } });
+      document.getElementById('lyricsTextarea').addEventListener('input', e => {
+        const l = findNoteLocation(getBook(currentBookId), currentNoteId); if (!l?.note.lyrics) return;
+        l.note.lyrics.text = e.target.value; l.note.updatedAt = Date.now(); saveState();
+        autoResizeEl(e.target, 400);
+        const w = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+        document.getElementById('noteWordStats').textContent = `${w} words • Key of ${l.note.lyrics.key || 'C'}`;
+      });
+      const stepTranspose = (d) => {
+        const l = findNoteLocation(getBook(currentBookId), currentNoteId); if (!l?.note.lyrics) return;
+        l.note.lyrics.transpose = Math.max(-11, Math.min(11, (l.note.lyrics.transpose || 0) + d));
+        saveState(); renderLyrics(l.note);
+      };
+      document.getElementById('btnLyricsTransDown').addEventListener('click', () => stepTranspose(-1));
+      document.getElementById('btnLyricsTransUp').addEventListener('click', () => stepTranspose(1));
+
+      document.getElementById('lyricsSectionBar').addEventListener('click', e => {
+        const ta = document.getElementById('lyricsTextarea');
+        const tagBtn = e.target.closest('[data-lyric-tag]');
+        const chordBtn = e.target.closest('[data-lyric-chord]');
+        let ins = '';
+        if (tagBtn) ins = (ta.value && !ta.value.endsWith('\n') ? '\n\n' : '') + tagBtn.dataset.lyricTag.replace(/\\n/g, '\n');
+        else if (chordBtn) { const c = prompt('Enter chord (e.g. G, Am, Cmaj7, F#m):', 'G'); if (!c || !c.trim()) return; ins = `[${c.trim()}]`; }
+        if (!ins) return;
+        const s = ta.selectionStart ?? ta.value.length, end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, s) + ins + ta.value.slice(end);
+        ta.focus(); ta.setSelectionRange(s + ins.length, s + ins.length);
+        ta.dispatchEvent(new Event('input'));
+      });
+
+      document.getElementById('btnLyricsAutoScroll').addEventListener('click', () => {
+        if (lyricsScrollTimer) { stopLyricsAutoScroll(); return; }
+        const btn = document.getElementById('btnLyricsAutoScroll');
+        btn.textContent = '⏸ Pause Scroll'; btn.classList.add('btn-primary');
+        const scroller = document.getElementById('bookSheetScroll');
+        lyricsScrollTimer = setInterval(() => {
+          const speed = Number(document.getElementById('lyricsScrollSpeed').value) || 2;
+          scroller.scrollTop += speed;
+          if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) stopLyricsAutoScroll();
+        }, 45);
+      });
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
