@@ -1133,33 +1133,41 @@
   </div>
 
   <!-- NEWSSTAND & FREE BOOKS DOWNLOADER MODAL -->
-  <div id="newsstandModalBackdrop" class="modal-backdrop">
+ <div id="newsstandModalBackdrop" class="modal-backdrop">
     <div class="modal modal-wide">
       <div class="modal-header">
-        <h3>📰 Newsstand & Free EPUB3 Books</h3>
+        <h3>📰 Newsstand (RSS) &amp; Free Books</h3>
         <button id="btnCloseNewsstand" class="tiny-btn">✕</button>
       </div>
       <div class="modal-body">
         <div class="sidebar-tabs" id="newsstandTabs">
-          <button class="sidebar-tab active" data-news-tab="newspapers">📰 Newspapers</button>
+          <button class="sidebar-tab active" data-news-tab="newspapers">📰 Newspapers (RSS)</button>
           <button class="sidebar-tab" data-news-tab="books">📚 Free Books</button>
         </div>
+
         <div id="newsstandNewspapersPane" style="display:flex; flex-direction:column; gap:10px;">
-          <div class="info-banner">Download today's live edition of any newspaper onto your <strong>Newspapers</strong> bookshelf for offline reading or EPUB3 export.</div>
-          <div style="display:flex; gap:8px;">
-            <input type="url" id="customRssInput" placeholder="Paste any newspaper RSS URL (optional)..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input);" />
-            <button id="btnFetchCustomRss" class="btn btn-primary btn-sm">Download</button>
+          <div id="rssCategoryPills" class="shelf-pills"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="customRssName" placeholder="Feed name (optional)" style="width:155px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input); font-size:0.84rem;" />
+            <input type="url" id="customRssInput" placeholder="Paste any newspaper RSS URL (https://...)..." style="flex:1; min-width:170px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input); font-size:0.84rem;" />
+            <button id="btnFetchCustomRss" type="button" class="btn btn-primary btn-sm">+ Save &amp; Get</button>
           </div>
           <div id="newspapersList" class="newsstand-list"></div>
         </div>
+
         <div id="newsstandBooksPane" style="display:none; flex-direction:column; gap:10px;">
-          <div class="info-banner">Search and download <strong>70,000+ free public-domain EPUB books</strong> straight onto your library shelf!</div>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="bookCatalogSearchInput" placeholder="Search title or author (e.g. Sherlock Holmes, Dickens)..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input);" />
-            <button id="btnSearchCatalogBooks" class="btn btn-primary btn-sm">Search</button>
+          <div id="bookGenrePills" class="shelf-pills"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="bookCatalogSearchInput" placeholder="Search title or author (Project Gutenberg &amp; Internet Archive)..." style="flex:1; min-width:180px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input); font-size:0.84rem;" />
+            <button id="btnSearchCatalogBooks" type="button" class="btn btn-primary btn-sm">Search</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="directEpubInput" placeholder="Or paste Gutenberg ID (e.g. 345) or .epub link..." style="flex:1; min-width:180px; padding:6px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input); font-size:0.8rem;" />
+            <button id="btnDownloadDirectEpub" type="button" class="btn btn-sm">⬇ Get Book</button>
           </div>
           <div id="freeBooksList" class="newsstand-list"></div>
         </div>
+
         <div id="newsstandStatus" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
       </div>
       <div class="modal-footer">
@@ -1340,20 +1348,36 @@
         'If tomorrow goes smoothly, what will I have accomplished?'
       ];
       const NEWSPAPER_SOURCES = [
-        { name: 'BBC World News', desc: 'Global headlines & analysis', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', color: '#8f2424' },
-        { name: 'NPR News', desc: 'US & world news stories', url: 'https://feeds.npr.org/1001/rss.xml', color: '#2b4c7e' },
-        { name: 'The New York Times (Home)', desc: 'Top stories & breaking news', url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', color: '#2b2b2b' },
-        { name: 'The Guardian World', desc: 'International journalism', url: 'https://www.theguardian.com/world/rss', color: '#1b3b6f' },
-        { name: 'NASA Breaking News', desc: 'Space, science & discovery', url: 'https://www.nasa.gov/rss/dyn/breaking_news.rss', color: '#1e3a5f' },
-        { name: 'Hacker News (Tech)', desc: 'Top technology & startup stories', url: 'https://hnrss.org/frontpage', color: '#9c4221' }
+        { name: 'BBC News (Top Stories)', category: 'World', desc: 'Breaking world & UK headlines', url: 'https://feeds.bbci.co.uk/news/rss.xml', color: '#8f2424' },
+        { name: 'BBC World News', category: 'World', desc: 'International news & analysis', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', color: '#7a1f1f' },
+        { name: 'The Guardian World', category: 'World', desc: 'Open-access global reporting', url: 'https://www.theguardian.com/world/rss', color: '#1b3b6f' },
+        { name: 'Al Jazeera English', category: 'World', desc: 'Latest international news', url: 'https://www.aljazeera.com/xml/rss/all.xml', color: '#8c5a18' },
+        { name: 'France 24', category: 'World', desc: 'World affairs & breaking updates', url: 'https://www.france24.com/en/rss', color: '#1d4ed8' },
+        { name: 'DW (Deutsche Welle)', category: 'World', desc: 'Europe & global news', url: 'https://rss.dw.com/rdf/rss-en-all', color: '#1e3a5f' },
+        { name: 'NPR News', category: 'US', desc: 'US & national news (free to read)', url: 'https://feeds.npr.org/1001/rss.xml', color: '#2b4c7e' },
+        { name: 'AP Top Stories', category: 'US', desc: 'Associated Press wire (via Flipboard)', url: 'https://flipboard.com/@associatedpress/top-stories-u7govdf1z.rss', color: '#991b1b' },
+        { name: 'The New York Times', category: 'US', desc: 'Home page headlines', url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', color: '#2b2b2b' },
+        { name: 'BBC Business', category: 'Business', desc: 'Markets, economy & companies', url: 'https://feeds.bbci.co.uk/news/business/rss.xml', color: '#1f4e43' },
+        { name: 'Ars Technica', category: 'Tech', desc: 'Technology, AI, science & policy', url: 'https://feeds.arstechnica.com/arstechnica/index', color: '#b45309' },
+        { name: 'TechRadar', category: 'Tech', desc: 'Gadgets, phones & tech reviews', url: 'https://www.techradar.com/feeds.xml', color: '#0f4c5c' },
+        { name: 'Hacker News', category: 'Tech', desc: 'Top developer & startup stories', url: 'https://hnrss.org/frontpage', color: '#9c4221' },
+        { name: 'NASA Breaking News', category: 'Science', desc: 'Space, astronomy & discovery', url: 'https://www.nasa.gov/rss/dyn/breaking_news.rss', color: '#1e3a5f' },
+        { name: 'ESPN Top News', category: 'Sports', desc: 'NFL, NBA, MLB & live sports', url: 'https://www.espn.com/espn/rss/news', color: '#991b1b' },
+        { name: 'BBC Sport', category: 'Sports', desc: 'Global sports coverage', url: 'https://feeds.bbci.co.uk/sport/rss.xml', color: '#92400e' }
       ];
       const FEATURED_FREE_BOOKS = [
-        { id: 1342, title: 'Pride and Prejudice', author: 'Jane Austen', epub: 'https://www.gutenberg.org/ebooks/1342.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg' },
-        { id: 1661, title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', epub: 'https://www.gutenberg.org/ebooks/1661.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/1661/pg1661.cover.medium.jpg' },
-        { id: 84, title: 'Frankenstein', author: 'Mary Shelley', epub: 'https://www.gutenberg.org/ebooks/84.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg' },
-        { id: 11, title: "Alice's Adventures in Wonderland", author: 'Lewis Carroll', epub: 'https://www.gutenberg.org/ebooks/11.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/11/pg11.cover.medium.jpg' },
-        { id: 132, title: 'The Art of War', author: 'Sun Tzu', epub: 'https://www.gutenberg.org/ebooks/132.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/132/pg132.cover.medium.jpg' },
-        { id: 2680, title: 'Meditations', author: 'Marcus Aurelius', epub: 'https://www.gutenberg.org/ebooks/2680.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/2680/pg2680.cover.medium.jpg' }
+        { id: 1342, genre: 'Fiction', title: 'Pride and Prejudice', author: 'Jane Austen', epub: 'https://www.gutenberg.org/ebooks/1342.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg' },
+        { id: 1661, genre: 'Mystery', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', epub: 'https://www.gutenberg.org/ebooks/1661.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/1661/pg1661.cover.medium.jpg' },
+        { id: 84, genre: 'Sci-Fi', title: 'Frankenstein', author: 'Mary Shelley', epub: 'https://www.gutenberg.org/ebooks/84.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg' },
+        { id: 345, genre: 'Mystery', title: 'Dracula', author: 'Bram Stoker', epub: 'https://www.gutenberg.org/ebooks/345.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/345/pg345.cover.medium.jpg' },
+        { id: 11, genre: 'Children', title: "Alice's Adventures in Wonderland", author: 'Lewis Carroll', epub: 'https://www.gutenberg.org/ebooks/11.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/11/pg11.cover.medium.jpg' },
+        { id: 132, genre: 'Philosophy', title: 'The Art of War', author: 'Sun Tzu', epub: 'https://www.gutenberg.org/ebooks/132.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/132/pg132.cover.medium.jpg' },
+        { id: 2680, genre: 'Philosophy', title: 'Meditations', author: 'Marcus Aurelius', epub: 'https://www.gutenberg.org/ebooks/2680.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/2680/pg2680.cover.medium.jpg' },
+        { id: 35, genre: 'Sci-Fi', title: 'The Time Machine', author: 'H. G. Wells', epub: 'https://www.gutenberg.org/ebooks/35.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/35/pg35.cover.medium.jpg' },
+        { id: 2701, genre: 'Adventure', title: 'Moby-Dick', author: 'Herman Melville', epub: 'https://www.gutenberg.org/ebooks/2701.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/2701/pg2701.cover.medium.jpg' },
+        { id: 120, genre: 'Adventure', title: 'Treasure Island', author: 'Robert Louis Stevenson', epub: 'https://www.gutenberg.org/ebooks/120.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/120/pg120.cover.medium.jpg' },
+        { id: 74, genre: 'Children', title: 'The Adventures of Tom Sawyer', author: 'Mark Twain', epub: 'https://www.gutenberg.org/ebooks/74.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/74/pg74.cover.medium.jpg' },
+        { id: 1080, genre: 'History', title: 'Narrative of the Life of Frederick Douglass', author: 'Frederick Douglass', epub: 'https://www.gutenberg.org/ebooks/23.epub3.images', cover: 'https://www.gutenberg.org/cache/epub/23/pg23.cover.medium.jpg' }
       ];
 
       function createBudgetTemplateSheet() {
@@ -4312,6 +4336,283 @@ function openBookModal(bookId = null, defaultShelf = '') {
           scroller.scrollTop += speed;
           if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) stopLyricsAutoScroll();
         }, 45);
+      });
+     // ================= UPGRADED RSS NEWSPAPERS & FREE BOOKS =================
+      let activeRssCategory = 'All';
+      let activeBookGenre = 'Featured';
+      const RSS_CATEGORIES = ['All', 'World', 'US', 'Business', 'Tech', 'Science', 'Sports', 'My Feeds'];
+      const BOOK_GENRES = ['Featured', 'Fiction', 'Mystery', 'Sci-Fi', 'Philosophy', 'History', 'Adventure', 'Children'];
+
+      function getAllRssFeeds() {
+        const custom = Array.isArray(state.customRssFeeds) ? state.customRssFeeds : [];
+        return [...custom.map((f, idx) => ({ ...f, isCustom: true, customIdx: idx, category: 'My Feeds' })), ...NEWSPAPER_SOURCES];
+      }
+
+      function parseRssXmlArticles(xmlText) {
+        const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        return Array.from(doc.querySelectorAll('item, entry')).slice(0, 20).map(it => {
+          const title = it.querySelector('title')?.textContent?.trim() || 'Headline';
+          const link = it.querySelector('link')?.textContent?.trim() || it.querySelector('link')?.getAttribute('href') || '';
+          const pub = it.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
+          const rawDesc = it.querySelector('description, summary, content')?.textContent || it.getElementsByTagName('content:encoded')[0]?.textContent || '';
+          const tmp = document.createElement('div');
+          tmp.innerHTML = rawDesc;
+          const summary = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+          let image = '';
+          const mediaEl = it.getElementsByTagName('media:content')[0] || it.getElementsByTagName('media:thumbnail')[0];
+          if (mediaEl?.getAttribute('url')) image = mediaEl.getAttribute('url');
+          if (!image) {
+            const enc = it.querySelector('enclosure[type^="image"]');
+            if (enc?.getAttribute('url')) image = enc.getAttribute('url');
+          }
+          if (!image) {
+            const imgTag = tmp.querySelector('img[src]');
+            if (imgTag) image = imgTag.getAttribute('src');
+          }
+          return { title, link, pub, summary, image: /^https?:\/\//i.test(image) ? image : '' };
+        });
+      }
+
+      // Override fetchNewspaperRss with image extraction, CORS fallback & dedicated Newspapers storage
+      fetchNewspaperRss = async function (rssUrl, paperName, coverColor = '#2c3e50') {
+        let articles = [];
+        const cap = window.Capacitor;
+        if (cap?.isNativePlatform?.() && cap?.Plugins?.CapacitorHttp) {
+          articles = parseRssXmlArticles(await nativeOrWebGetText(rssUrl));
+        } else {
+          try {
+            const json = JSON.parse(await nativeOrWebGetText(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`));
+            if (json.status === 'ok' && Array.isArray(json.items)) {
+              articles = json.items.slice(0, 20).map(it => {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = it.description || it.content || '';
+                const img = it.enclosure?.link || it.thumbnail || tmp.querySelector('img[src]')?.getAttribute('src') || '';
+                return {
+                  title: it.title || 'Headline', link: it.link || '', pub: it.pubDate || '',
+                  summary: (tmp.textContent || '').replace(/\s+/g, ' ').trim(),
+                  image: /^https?:\/\//i.test(img) ? img : ''
+                };
+              });
+            }
+          } catch {}
+          if (!articles.length) {
+            const xml = await nativeOrWebGetText(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
+            articles = parseRssXmlArticles(xml);
+          }
+        }
+        if (!articles.length) throw new Error('No articles found in that RSS feed.');
+
+        const todayStr = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const now = Date.now();
+        const notes = articles.map((a, idx) => ({
+          id: uid('news'), type: 'note', title: a.title.slice(0, 80),
+          content: `# ${a.title}\n\n${a.pub ? `**Published:** ${a.pub}\n\n` : ''}${a.summary || 'Tap link below to read full article.'}\n\n${a.link ? `**Source Link:** [${a.link}](${a.link})` : ''}`,
+          newsImage: a.image || '', photos: [], bookmarked: idx === 0, tags: ['newspaper'], createdAt: now, updatedAt: now
+        }));
+        const paper = {
+          id: uid('paper'), isNewspaper: true, paperName,
+          title: `${paperName} — ${todayStr}`, subtitle: `${articles.length} News Articles`,
+          shelf: 'Newspapers', color: coverColor, coverImage: '',
+          createdAt: now, updatedAt: now,
+          chapters: [{ id: uid('ch'), title: "Today's Headlines", collapsed: false, notes }]
+        };
+        state.newspapers = Array.isArray(state.newspapers) ? state.newspapers : [];
+        state.newspapers.unshift(paper);
+        saveState();
+        return paper;
+      };
+
+      // Show RSS lead images inside Broadsheet Newspaper reader if present
+      if (typeof renderNewspaperPage === 'function') {
+        const _prevRenderNpPage = renderNewspaperPage;
+        renderNewspaperPage = function () {
+          _prevRenderNpPage();
+          const paper = (state.newspapers || []).find(p => p.id === currentNewspaperId);
+          if (!paper) return;
+          const articles = (paper.chapters?.[0]?.notes) || [];
+          const sheet = document.getElementById('npSheet');
+          if (currentNewspaperPage === 0 && articles[0]?.newsImage) {
+            const lead = sheet.querySelector('.np-lead');
+            if (lead && !lead.querySelector('img')) {
+              const im = document.createElement('img');
+              im.src = articles[0].newsImage;
+              im.style.cssText = 'width:100%;max-height:260px;object-fit:cover;border-radius:4px;margin:10px 0 12px;border:1px solid rgba(128,128,128,0.3);';
+              im.onerror = () => im.remove();
+              lead.insertBefore(im, lead.querySelector('p'));
+            }
+          } else if (currentNewspaperPage > 0) {
+            const art = articles[currentNewspaperPage - 1];
+            if (art?.newsImage && !sheet.querySelector('.np-art-img')) {
+              const byline = sheet.querySelector('.np-byline');
+              if (byline) {
+                const im = document.createElement('img');
+                im.className = 'np-art-img';
+                im.src = art.newsImage;
+                im.style.cssText = 'width:100%;max-height:320px;object-fit:cover;border-radius:4px;margin:0 0 16px;border:1px solid rgba(128,128,128,0.3);';
+                im.onerror = () => im.remove();
+                byline.insertAdjacentElement('afterend', im);
+              }
+            }
+          }
+        };
+      }
+
+      // Render RSS Categories + Saved Custom Feeds + Free Book Genres
+      function renderRssCategoryList() {
+        document.getElementById('rssCategoryPills').innerHTML = RSS_CATEGORIES.map(c =>
+          `<button type="button" class="pill ${activeRssCategory === c ? 'active' : ''}" data-rss-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+        ).join('');
+        const all = getAllRssFeeds();
+        const filtered = activeRssCategory === 'All' ? all : all.filter(f => f.category === activeRssCategory);
+        document.getElementById('newspapersList').innerHTML = filtered.length ? filtered.map(np => `
+          <div class="newsstand-item">
+            <div class="newsstand-item-cover" style="background:${np.color || '#2c3e50'}; color:#fff;">📰</div>
+            <div class="newsstand-item-info">
+              <div class="newsstand-item-title">${escapeHtml(np.name)}</div>
+              <div class="newsstand-item-sub">${escapeHtml(np.desc || np.url)}</div>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              ${np.isCustom ? `<button type="button" class="tiny-btn" data-del-custom-rss="${np.customIdx}" title="Remove saved feed">✕</button>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" data-dl-rss-url="${escapeHtml(np.url)}" data-dl-rss-name="${escapeHtml(np.name)}" data-dl-rss-color="${escapeHtml(np.color || '#2c3e50')}">Download</button>
+            </div>
+          </div>`).join('') : `<div class="info-banner">No feeds in <strong>${escapeHtml(activeRssCategory)}</strong> yet. Paste any RSS link above to save your own!</div>`;
+      }
+
+      function renderBookGenrePills() {
+        document.getElementById('bookGenrePills').innerHTML = BOOK_GENRES.map(g =>
+          `<button type="button" class="pill ${activeBookGenre === g ? 'active' : ''}" data-book-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`
+        ).join('');
+      }
+
+      renderNewsstandModal = function () {
+        renderRssCategoryList();
+        renderBookGenrePills();
+        renderCatalogBooks(FEATURED_FREE_BOOKS);
+      };
+
+      // Dual-Source Free Books Search: Gutendex (Project Gutenberg) -> Internet Archive fallback
+      searchFreeBooks = async function (query) {
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = `Searching free EPUB books for "${query}"...`;
+        try {
+          const json = JSON.parse(await nativeOrWebGetText(`https://gutendex.com/books?search=${encodeURIComponent(query)}`));
+          const list = (json.results || []).slice(0, 16).map(b => ({
+            id: b.id, title: b.title || 'Untitled',
+            author: (b.authors || []).map(a => a.name).join(', ') || 'Public Domain',
+            epub: b.formats?.['application/epub+zip'] || `https://www.gutenberg.org/ebooks/${b.id}.epub3.images`,
+            cover: b.formats?.['image/jpeg'] || ''
+          }));
+          if (list.length) {
+            renderCatalogBooks(list);
+            st.textContent = `Found ${list.length} free EPUB book(s) from Project Gutenberg!`;
+            return;
+          }
+        } catch {}
+
+        try {
+          const iaUrl = `https://archive.org/advancedsearch.php?q=mediatype:texts+AND+format:EPUB+AND+(${encodeURIComponent(query)})&fl[]=identifier&fl[]=title&fl[]=creator&rows=12&output=json`;
+          const iaJson = JSON.parse(await nativeOrWebGetText(iaUrl));
+          const docs = (iaJson.response?.docs || []).map(d => ({
+            id: d.identifier,
+            title: Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier),
+            author: Array.isArray(d.creator) ? d.creator.join(', ') : (d.creator || 'Internet Archive'),
+            epub: `https://archive.org/download/${encodeURIComponent(d.identifier)}/${encodeURIComponent(d.identifier)}.epub`,
+            cover: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`
+          }));
+          renderCatalogBooks(docs);
+          st.textContent = docs.length ? `Found ${docs.length} book(s) from Internet Archive!` : 'No free EPUB books found. Try another search word.';
+        } catch {
+          st.textContent = 'Search unavailable offline—you can still download Featured Classics or paste a Gutenberg ID!';
+        }
+      };
+
+      // Wire Upgraded RSS & Free Books Events
+      document.getElementById('rssCategoryPills').addEventListener('click', e => {
+        const b = e.target.closest('[data-rss-cat]'); if (!b) return;
+        activeRssCategory = b.dataset.rssCat;
+        renderRssCategoryList();
+      });
+
+      document.getElementById('newspapersList').addEventListener('click', async e => {
+        const del = e.target.closest('[data-del-custom-rss]');
+        if (del) {
+          state.customRssFeeds = state.customRssFeeds || [];
+          state.customRssFeeds.splice(Number(del.dataset.delCustomRss), 1);
+          saveState(); renderRssCategoryList(); return;
+        }
+        const dl = e.target.closest('[data-dl-rss-url]');
+        if (!dl) return;
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = `Downloading ${dl.dataset.dlRssName}...`;
+        try {
+          const paper = await fetchNewspaperRss(dl.dataset.dlRssUrl, dl.dataset.dlRssName, dl.dataset.dlRssColor);
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
+          activeLibrarySection = 'newspapers';
+          if (typeof openNewspaper === 'function') openNewspaper(paper.id, 0); else openBook(paper.id);
+          showToast(`Downloaded ${dl.dataset.dlRssName}!`);
+        } catch (err) {
+          st.textContent = `Failed: ${err.message}`;
+        }
+      });
+
+      document.getElementById('btnFetchCustomRss').addEventListener('click', async () => {
+        const url = document.getElementById('customRssInput').value.trim();
+        if (!/^https?:\/\//i.test(url)) return alert('Please paste a valid RSS URL starting with https://');
+        const customName = document.getElementById('customRssName').value.trim() || new URL(url).hostname.replace(/^www\./, '');
+        state.customRssFeeds = Array.isArray(state.customRssFeeds) ? state.customRssFeeds : [];
+        if (!state.customRssFeeds.some(f => f.url === url)) {
+          state.customRssFeeds.unshift({ name: customName, desc: 'Saved custom RSS feed', url, color: '#36454f' });
+          saveState();
+        }
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = `Saved & downloading ${customName}...`;
+        try {
+          const paper = await fetchNewspaperRss(url, customName, '#36454f');
+          document.getElementById('customRssInput').value = '';
+          document.getElementById('customRssName').value = '';
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
+          activeLibrarySection = 'newspapers';
+          if (typeof openNewspaper === 'function') openNewspaper(paper.id, 0); else openBook(paper.id);
+          showToast(`Saved & downloaded ${customName}!`);
+        } catch (err) {
+          st.textContent = `Saved feed, but download failed: ${err.message}`;
+          renderRssCategoryList();
+        }
+      }, true);
+
+      document.getElementById('bookGenrePills').addEventListener('click', e => {
+        const b = e.target.closest('[data-book-genre]'); if (!b) return;
+        activeBookGenre = b.dataset.bookGenre;
+        renderBookGenrePills();
+        if (activeBookGenre === 'Featured') {
+          renderCatalogBooks(FEATURED_FREE_BOOKS);
+          document.getElementById('newsstandStatus').textContent = 'Showing featured free classics.';
+        } else {
+          const localMatch = FEATURED_FREE_BOOKS.filter(bk => bk.genre === activeBookGenre);
+          if (localMatch.length) renderCatalogBooks(localMatch);
+          searchFreeBooks(activeBookGenre);
+        }
+      });
+
+      document.getElementById('btnDownloadDirectEpub').addEventListener('click', async () => {
+        const raw = document.getElementById('directEpubInput').value.trim();
+        if (!raw) return alert('Enter a Project Gutenberg book number (e.g. 345) or an .epub URL.');
+        const isId = /^\d+$/.test(raw);
+        const url = isId ? `https://www.gutenberg.org/ebooks/${raw}.epub3.images` : raw;
+        const label = isId ? `Gutenberg Book #${raw}` : raw.split('/').pop().replace(/\.epub.*/i, '') || 'Downloaded Book';
+        const st = document.getElementById('newsstandStatus');
+        st.textContent = `Downloading ${label}...`;
+        try {
+          const ab = await nativeOrWebGetArrayBuffer(url);
+          st.textContent = 'Importing EPUB3 chapters...';
+          const book = await importEpubArrayBuffer(ab, 'Downloaded Books', label, '');
+          document.getElementById('directEpubInput').value = '';
+          document.getElementById('newsstandModalBackdrop').classList.remove('open');
+          openBook(book.id);
+          showToast(`Added "${book.title}"!`);
+        } catch (err) {
+          st.textContent = err.message || 'Could not download book.';
+        }
       });
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
