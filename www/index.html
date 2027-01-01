@@ -6721,6 +6721,339 @@ function openBookModal(bookId = null, defaultShelf = '') {
         }
         _origHandleBackClr();
       };
+      // ================= UNIFIED SETTINGS MENU =================
+      function ensureSettingsState() {
+        if (!state.settings) {
+          state.settings = {
+            fontFamily: 'serif',
+            fontSize: 17,
+            showPageNav: true,
+            defaultCategory: 'Knowledge',
+            defaultDirection: 'ltr',
+            defaultCurrency: '$'
+          };
+        }
+        return state.settings;
+      }
+
+      function applyAppSettings() {
+        const s = ensureSettingsState();
+        const fontMap = {
+          serif: 'Georgia, "Times New Roman", Cambria, serif',
+          sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+          mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+        };
+        document.documentElement.style.setProperty('--user-font', fontMap[s.fontFamily] || fontMap.serif);
+        document.documentElement.style.setProperty('--user-size', `${Number(s.fontSize) || 17}px`);
+        document.body.classList.toggle('hide-page-nav', s.showPageNav === false);
+        applyTheme();
+      }
+
+      function injectSettingsCssAndUi() {
+        if (!document.getElementById('folioSettingsCss')) {
+          const st = document.createElement('style');
+          st.id = 'folioSettingsCss';
+          st.textContent = `
+            :root { --user-font: Georgia, "Times New Roman", Cambria, serif; --user-size: 17px; }
+            .note-textarea, .reader-content, .lyrics-textarea, .lyrics-perform, .np-article-body, .np-para {
+              font-family: var(--user-font) !important;
+              font-size: var(--user-size) !important;
+            }
+            body.hide-page-nav #bookPageNavBar { display: none !important; }
+            .set-tabs { display: flex; gap: 4px; background: var(--bg-app); border: 1px solid var(--border); padding: 3px; border-radius: 9px; overflow-x: auto; }
+            .set-tab { flex: 1; padding: 6px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; text-align: center; }
+            .set-tab.active { background: var(--bg-surface); color: var(--text-main); box-shadow: var(--shadow-sm); }
+            .set-pane { display: none; flex-direction: column; gap: 10px; }
+            .set-pane.active { display: flex; }
+            .set-group-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--text-faint); margin: 4px 2px 0; }
+            .set-item {
+              display: flex; align-items: center; justify-content: space-between; gap: 12px;
+              padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-app);
+              font-size: 0.86rem;
+            }
+            .set-item-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+            .set-item select { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 0.82rem; outline: none; max-width: 170px; }
+            .set-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+            .set-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            @media (max-width: 480px) { .set-btn-grid { grid-template-columns: 1fr; } }
+          `;
+          document.head.appendChild(st);
+        }
+
+        // Add ⚙️ Settings icon to the top bar
+        const topRight = document.querySelector('.topbar-right');
+        if (topRight && !document.getElementById('btnOpenSettings')) {
+          const btn = document.createElement('button');
+          btn.id = 'btnOpenSettings';
+          btn.type = 'button';
+          btn.className = 'btn btn-icon';
+          btn.title = 'Settings';
+          btn.textContent = '⚙️';
+          btn.onclick = openSettingsModal;
+          const themeBtn = document.getElementById('btnToggleTheme');
+          if (themeBtn) topRight.insertBefore(btn, themeBtn);
+          else topRight.appendChild(btn);
+        }
+
+        // Add Settings Modal once
+        if (!document.getElementById('settingsModalBackdrop')) {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `
+            <div id="settingsModalBackdrop" class="modal-backdrop">
+              <div class="modal">
+                <div class="modal-header">
+                  <h3>⚙️ Settings</h3>
+                  <button type="button" id="btnCloseSettings" class="tiny-btn">✕</button>
+                </div>
+                <div class="modal-body">
+                  <div class="set-tabs" id="settingsTabs">
+                    <button type="button" class="set-tab active" data-set-tab="appearance">Appearance</button>
+                    <button type="button" class="set-tab" data-set-tab="writing">Writing</button>
+                    <button type="button" class="set-tab" data-set-tab="security">Security</button>
+                    <button type="button" class="set-tab" data-set-tab="storage">Storage</button>
+                  </div>
+
+                  <!-- APPEARANCE -->
+                  <div class="set-pane active" data-set-pane="appearance">
+                    <div class="set-item">
+                      <div><strong>Theme</strong><div class="set-item-sub">Switch between warm paper and dark reading mode</div></div>
+                      <select id="setThemeSelect">
+                        <option value="light">☀️ Light (Warm Oak)</option>
+                        <option value="dark">🌙 Dark (Mahogany)</option>
+                      </select>
+                    </div>
+                    <div class="set-item">
+                      <div><strong>Bookshelf View</strong><div class="set-item-sub">Display books by cover or standing spine</div></div>
+                      <select id="setShelfModeSelect">
+                        <option value="covers">📖 Covers</option>
+                        <option value="spines">📚 Spines</option>
+                      </select>
+                    </div>
+                    <div class="set-item">
+                      <div><strong>Reading Font</strong><div class="set-item-sub">Applies to books, journals, lyrics &amp; newspapers</div></div>
+                      <select id="setFontFamilySelect">
+                        <option value="serif">Serif (Book)</option>
+                        <option value="sans">Sans-Serif (Modern)</option>
+                        <option value="mono">Monospace</option>
+                      </select>
+                    </div>
+                    <div class="set-item">
+                      <div><strong>Font Size</strong><div class="set-item-sub">Default text size for reading &amp; writing</div></div>
+                      <select id="setFontSizeSelect">
+                        <option value="15">Small (15px)</option>
+                        <option value="17">Medium (17px)</option>
+                        <option value="19">Large (19px)</option>
+                        <option value="21">Extra Large (21px)</option>
+                      </select>
+                    </div>
+                    <label class="set-item" style="cursor:pointer;">
+                      <div><strong>Show Page Turn Bar</strong><div class="set-item-sub">‹ Prev / Page X of Y / Next › bar in books</div></div>
+                      <input type="checkbox" id="setShowPageNavChk" />
+                    </label>
+                  </div>
+
+                  <!-- WRITING -->
+                  <div class="set-pane" data-set-pane="writing">
+                    <div class="set-item">
+                      <div><strong>Default Book Category</strong><div class="set-item-sub">Pre-selected when creating a new book</div></div>
+                      <select id="setDefaultCatSelect">
+                        <option value="Knowledge">Knowledge</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Journals">Journals</option>
+                        <option value="Recipes">Recipes</option>
+                        <option value="Budgets">Budgets</option>
+                        <option value="Photo Albums">Photo Albums</option>
+                        <option value="Books">Books</option>
+                        <option value="Projects">Projects</option>
+                        <option value="Work">Work</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Study">Study</option>
+                      </select>
+                    </div>
+                    <div class="set-item">
+                      <div><strong>Default Writing Direction</strong><div class="set-item-sub">For new notes &amp; custom scripts</div></div>
+                      <select id="setDefaultDirSelect">
+                        <option value="ltr">→ Left to Right</option>
+                        <option value="rtl">← Right to Left</option>
+                        <option value="ttb-rl">↓ Up↓Down (R→L)</option>
+                        <option value="ttb-lr">↓ Up↓Down (L→R)</option>
+                      </select>
+                    </div>
+                    <div class="set-item">
+                      <div><strong>Default Budget Currency</strong><div class="set-item-sub">Used in new Money Budget sheets</div></div>
+                      <select id="setDefaultCurrencySelect">
+                        <option value="$">$ USD</option>
+                        <option value="€">€ EUR</option>
+                        <option value="£">£ GBP</option>
+                        <option value="¥">¥ JPY</option>
+                        <option value="₹">₹ INR</option>
+                      </select>
+                    </div>
+                    <button type="button" id="btnSettingsOpenKb" class="btn btn-sm" style="padding:10px;">⌨️ Manage Custom Keyboards</button>
+                  </div>
+
+                  <!-- SECURITY -->
+                  <div class="set-pane" data-set-pane="security">
+                    <div id="setSecurityInfo" class="info-banner"></div>
+                    <div class="set-btn-grid">
+                      <button type="button" id="btnSettingsOpenSecurity" class="btn btn-primary btn-sm" style="padding:10px;">🔒 Lock, Fingerprint &amp; Hidden</button>
+                      <button type="button" id="btnSettingsLockNow" class="btn btn-sm" style="padding:10px;">🔐 Lock App Now</button>
+                    </div>
+                  </div>
+
+                  <!-- STORAGE -->
+                  <div class="set-pane" data-set-pane="storage">
+                    <div id="setStorageInfo" class="info-banner"></div>
+                    <div class="set-btn-grid">
+                      <button type="button" id="btnSettingsOpenFolder" class="btn btn-sm" style="padding:10px;">📁 Local Folder</button>
+                      <button type="button" id="btnSettingsClearDownloads" class="btn btn-sm" style="padding:10px;">🧹 Clear Downloads</button>
+                      <button type="button" id="btnSettingsBackup" class="btn btn-sm" style="padding:10px;">⬇ Backup (.json)</button>
+                      <button type="button" id="btnSettingsRestore" class="btn btn-sm" style="padding:10px;">⬆ Restore (.json)</button>
+                    </div>
+                    <div class="set-group-title">About &amp; Tips</div>
+                    <div class="info-banner" style="font-size:0.78rem;">
+                      <strong>FolioLibrary v3.0</strong><br/>
+                      • Swipe left/right to turn pages like a real book.<br/>
+                      • Press &amp; hold any book or newspaper to delete it.<br/>
+                      • Clearing storage deletes downloaded files only and keeps all created books &amp; notes.
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" id="btnDoneSettings" class="btn btn-primary btn-sm">Done</button>
+                </div>
+              </div>
+            </div>`;
+          document.body.appendChild(wrap.firstElementChild);
+
+          const closeSet = () => document.getElementById('settingsModalBackdrop').classList.remove('open');
+          document.getElementById('btnCloseSettings').onclick = closeSet;
+          document.getElementById('btnDoneSettings').onclick = closeSet;
+
+          document.getElementById('settingsTabs').addEventListener('click', e => {
+            const tab = e.target.closest('[data-set-tab]');
+            if (!tab) return;
+            const key = tab.dataset.setTab;
+            document.querySelectorAll('#settingsTabs [data-set-tab]').forEach(b => b.classList.toggle('active', b.dataset.setTab === key));
+            document.querySelectorAll('#settingsModalBackdrop [data-set-pane]').forEach(p => p.classList.toggle('active', p.dataset.setPane === key));
+            refreshSettingsDynamicInfo();
+          });
+
+          document.getElementById('setThemeSelect').onchange = e => { state.theme = e.target.value; applyAppSettings(); saveState(); };
+          document.getElementById('setShelfModeSelect').onchange = e => { state.shelfViewMode = e.target.value; saveState(); renderLibrary(); };
+          document.getElementById('setFontFamilySelect').onchange = e => { ensureSettingsState().fontFamily = e.target.value; applyAppSettings(); saveState(); };
+          document.getElementById('setFontSizeSelect').onchange = e => { ensureSettingsState().fontSize = Number(e.target.value); applyAppSettings(); saveState(); };
+          document.getElementById('setShowPageNavChk').onchange = e => { ensureSettingsState().showPageNav = e.target.checked; applyAppSettings(); saveState(); };
+          document.getElementById('setDefaultCatSelect').onchange = e => { ensureSettingsState().defaultCategory = e.target.value; saveState(); };
+          document.getElementById('setDefaultDirSelect').onchange = e => { ensureSettingsState().defaultDirection = e.target.value; saveState(); };
+          document.getElementById('setDefaultCurrencySelect').onchange = e => { ensureSettingsState().defaultCurrency = e.target.value; saveState(); };
+
+          document.getElementById('btnSettingsOpenKb').onclick = () => {
+            closeSet();
+            if (typeof openKbEditorModal === 'function') openKbEditorModal(state.activeKeyboardId || null);
+            else showToast('Open a note and tap ⌨️ Keys to edit keyboards.');
+          };
+          document.getElementById('btnSettingsOpenSecurity').onclick = () => {
+            closeSet();
+            if (typeof openSecurityModal === 'function') openSecurityModal();
+            else showToast('Security menu unavailable.');
+          };
+          document.getElementById('btnSettingsLockNow').onclick = () => {
+            if (!state.security?.passwordHash) {
+              closeSet();
+              if (typeof openSecurityModal === 'function') openSecurityModal('Set a password first to lock the app.');
+              return;
+            }
+            closeSet();
+            if (typeof showAppLockScreen === 'function') showAppLockScreen();
+          };
+          document.getElementById('btnSettingsOpenFolder').onclick = () => {
+            closeSet();
+            if (typeof openLocalFolderModal === 'function') openLocalFolderModal();
+          };
+          document.getElementById('btnSettingsClearDownloads').onclick = () => {
+            closeSet();
+            if (typeof openClearStorageModal === 'function') openClearStorageModal();
+            else showToast('Clear Storage option not installed yet.');
+          };
+          document.getElementById('btnSettingsBackup').onclick = () => {
+            closeSet();
+            document.getElementById('btnExportData')?.click();
+          };
+          document.getElementById('btnSettingsRestore').onclick = () => {
+            closeSet();
+            document.getElementById('importFileInput')?.click();
+          };
+        }
+      }
+
+      function refreshSettingsDynamicInfo() {
+        const s = ensureSettingsState();
+        const themeSel = document.getElementById('setThemeSelect');
+        if (!themeSel) return;
+        themeSel.value = state.theme || 'light';
+        document.getElementById('setShelfModeSelect').value = state.shelfViewMode || 'covers';
+        document.getElementById('setFontFamilySelect').value = s.fontFamily || 'serif';
+        document.getElementById('setFontSizeSelect').value = String(s.fontSize || 17);
+        document.getElementById('setShowPageNavChk').checked = s.showPageNav !== false;
+        document.getElementById('setDefaultCatSelect').value = s.defaultCategory || 'Knowledge';
+        document.getElementById('setDefaultDirSelect').value = s.defaultDirection || 'ltr';
+        document.getElementById('setDefaultCurrencySelect').value = s.defaultCurrency || '$';
+
+        const hasPw = Boolean(state.security?.passwordHash);
+        const secInfo = document.getElementById('setSecurityInfo');
+        if (secInfo) {
+          secInfo.innerHTML = hasPw
+            ? `<strong>App Lock:</strong> ${state.security?.appLockEnabled ? 'Enabled' : 'Disabled'} • <strong>Fingerprint:</strong> ${state.security?.biometricEnabled ? 'Enabled' : 'Off'}`
+            : `No password set yet. Tap below to add a password or fingerprint lock.`;
+        }
+
+        const storInfo = document.getElementById('setStorageInfo');
+        if (storInfo) {
+          const books = (state.books || []).length;
+          const papers = (state.newspapers || []).length;
+          const pages = (state.books || []).reduce((acc, b) => acc + countBookNotes(b), 0);
+          const imgs = Object.keys(state.images || {}).length;
+          let sizeLabel = '';
+          try {
+            const bytes = new Blob([JSON.stringify(state)]).size;
+            sizeLabel = bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+          } catch {}
+          storInfo.innerHTML = `<strong>Library:</strong> ${books} book(s) • ${pages} page(s) • ${papers} newspaper(s) • ${imgs} photo(s)${sizeLabel ? `<br/><strong>Est. Storage:</strong> ~${sizeLabel}` : ''}`;
+        }
+      }
+
+      function openSettingsModal() {
+        injectSettingsCssAndUi();
+        refreshSettingsDynamicInfo();
+        document.getElementById('settingsModalBackdrop').classList.add('open');
+      }
+
+      // Close Settings modal cleanly on Android Back press
+      const _origHandleBackSettings = handleBackNavigation;
+      handleBackNavigation = function () {
+        if (document.getElementById('settingsModalBackdrop')?.classList.contains('open')) {
+          document.getElementById('settingsModalBackdrop').classList.remove('open');
+          return;
+        }
+        _origHandleBackSettings();
+      };
+
+      // Use default category when creating a new book
+      if (typeof openBookModal === 'function') {
+        const _origOpenBookModalSet = openBookModal;
+        openBookModal = function (bookId = null, defaultShelf = '') {
+          _origOpenBookModalSet(bookId, defaultShelf || (!bookId ? ensureSettingsState().defaultCategory : ''));
+        };
+      }
+
+      // Initialize Settings UI & apply saved fonts/theme right after boot
+      injectSettingsCssAndUi();
+      const _origInitStorageSet = initStorage;
+      initStorage = async function () {
+        await _origInitStorageSet();
+        applyAppSettings();
+      };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
