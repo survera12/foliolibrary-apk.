@@ -7829,6 +7829,254 @@ function openBookModal(bookId = null, defaultShelf = '') {
         document.body.classList.remove('recipe-view-active');
         _origShowLibraryViewRv();
       };
+      // ================= UNIVERSAL VIEW / EDIT MODE SEPARATION =================
+      const itemModeMap = new Map(); // noteId -> 'view' | 'edit'
+
+      function getItemDisplayMode(note) {
+        if (!note) return 'view';
+        if (itemModeMap.has(note.id)) return itemModeMap.get(note.id);
+        // Recipes already have their saved state check
+        if (note.type === 'recipe') {
+          return (typeof recipeHasContent === 'function' && !recipeHasContent(note)) ? 'edit' : 'view';
+        }
+        return 'view'; // Default is always clean View Mode!
+      }
+
+      function injectUniversalViewModeCss() {
+        if (document.getElementById('folioUniversalViewModeCss')) return;
+        const st = document.createElement('style');
+        st.id = 'folioUniversalViewModeCss';
+        st.textContent = `
+          /* Universal View Mode Overrides */
+          body.item-view-active #formatBar { display: none !important; }
+          body.item-view-active #noteModeSwitch { display: none !important; }
+          body.item-view-active #editorPane { display: none !important; }
+          body.item-view-active #readerPane { display: block !important; border-left: none !important; width: 100% !important; }
+          body.item-view-active #tagsRow .tag-remove,
+          body.item-view-active #tagsRow #newTagInput { display: none !important; }
+          body.item-view-active .photo-card-del { display: none !important; }
+          body.item-view-active #notePhotosStrip { border-top: none; }
+
+          /* Journal View Mode */
+          body.item-view-active #journalDateInput,
+          body.item-view-active #btnJournalPrompt,
+          body.item-view-active #btnToggleJournalStyle { display: none !important; }
+          body.item-view-active .journal-view-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: var(--font-serif); font-size: 0.95rem; font-style: italic; color: var(--text-muted);
+          }
+
+          /* Album View Mode */
+          body.item-view-active #albumContainer .album-toolbar { display: none !important; }
+          body.item-view-active .album-card { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+          body.item-view-active .album-caption-input {
+            pointer-events: none; border-bottom: none; font-size: 0.96rem; color: var(--text-main);
+          }
+          body.item-view-active .album-note-toggle { display: none !important; }
+          body.item-view-active .album-note-area {
+            border: none; background: transparent; padding: 4px; pointer-events: none;
+            font-style: italic; color: var(--text-muted); text-align: center; resize: none; min-height: 0;
+          }
+
+          /* Lyrics View Mode */
+          body.item-view-active #lyricsSectionBar,
+          body.item-view-active #lyricsModeSwitch,
+          body.item-view-active #lyricsTextarea { display: none !important; }
+          body.item-view-active #lyricsPerformView { display: block !important; }
+          body.item-view-active .lyrics-meta-grid input,
+          body.item-view-active .lyrics-meta-grid select,
+          body.item-view-active .lyrics-meta-grid .servings-scaler { pointer-events: none; }
+
+          /* Spreadsheet & Budget View Mode */
+          body.item-view-active #sheetContainer .sheet-toolbar { display: none !important; }
+          body.item-view-active .sheet-cell-view {
+            padding: 7px 10px; font-family: var(--font-sans); font-size: 0.88rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text;
+          }
+          body.item-view-active .sheet-row-income .sheet-cell-view { font-weight: 600; }
+
+          /* View vs Edit Action Bar */
+          .view-mode-bar {
+            padding: 8px 18px; background: var(--bg-surface);
+            border-bottom: 1px solid var(--border); display: flex;
+            align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+          }
+          .view-mode-pill {
+            font-size: 0.76rem; font-family: var(--font-sans); font-weight: 700;
+            letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-faint);
+            display: inline-flex; align-items: center; gap: 4px;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      function ensureUniversalEditButton() {
+        const topControls = document.querySelector('#noteEditorContainer .note-toolbar-top .note-meta-controls:last-child');
+        if (!topControls || document.getElementById('btnUniversalModeToggle')) return;
+
+        const btn = document.createElement('button');
+        btn.id = 'btnUniversalModeToggle';
+        btn.type = 'button';
+        btn.className = 'btn btn-primary btn-sm';
+        btn.style.fontWeight = '700';
+        btn.textContent = '✎ Edit';
+        topControls.insertBefore(btn, topControls.firstChild);
+
+        btn.onclick = () => {
+          const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+          if (!loc) return;
+          const cur = getItemDisplayMode(loc.note);
+          const next = cur === 'view' ? 'edit' : 'view';
+          itemModeMap.set(loc.note.id, next);
+          if (loc.note.type === 'recipe') {
+            if (typeof recipeModeMap !== 'undefined') recipeModeMap.set(loc.note.id, next);
+            if (next === 'view' && loc.note.recipe) loc.note.recipe.saved = true;
+          }
+          saveState();
+          renderBookWorkspace();
+          if (next === 'view') {
+            showToast('Saved to View Mode');
+            document.getElementById('bookSheetScroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            showToast('Edit Mode enabled');
+          }
+        };
+      }
+
+      function updateUniversalButtonLabel(note, isView) {
+        ensureUniversalEditButton();
+        const btn = document.getElementById('btnUniversalModeToggle');
+        if (!btn) return;
+        if (isView) {
+          btn.className = 'btn btn-primary btn-sm';
+          let lbl = '✎ Edit Page';
+          if (note.type === 'journal') lbl = '✎ Edit Entry';
+          else if (note.type === 'album') lbl = '✎ Edit Album';
+          else if (note.type === 'recipe') lbl = note.recipe?.kind === 'drink' ? '✎ Edit Drink' : '✎ Edit Recipe';
+          else if (note.type === 'lyrics') lbl = '✎ Edit Lyrics';
+          else if (note.type === 'sheet') lbl = note.sheet?.isBudget ? '✎ Edit Budget' : '✎ Edit Table';
+          btn.textContent = lbl;
+        } else {
+          btn.className = 'btn btn-sm';
+          btn.style.background = 'var(--success)';
+          btn.style.color = '#fff';
+          btn.style.borderColor = 'var(--success)';
+          btn.textContent = '✓ Done (Save View)';
+        }
+      }
+
+      function renderCleanTableInView(note) {
+        const table = document.getElementById('sheetTable');
+        const rows = note.sheet?.rows || [['', '']];
+        const colCount = Math.max(1, ...rows.map(r => r.length));
+        const isBudget = Boolean(note.sheet?.isBudget);
+
+        let head = `<tr><th class="corner-cell"></th>` + Array.from({ length: colCount }, (_, c) => `<th>${colIndexToLetter(c)}</th>`).join('') + `</tr>`;
+        let body = '';
+        for (let r = 0; r < rows.length; r++) {
+          const isIncome = isBudget && r > 0 && String(rows[r][1] || '').toLowerCase().includes('income');
+          const rowCls = r === 0 ? 'sheet-row-header' : (isIncome ? 'sheet-row-income' : '');
+          body += `<tr class="${rowCls}"><th class="row-num">${r + 1}</th>`;
+          for (let c = 0; c < colCount; c++) {
+            const raw = rows[r][c] ?? '';
+            const val = raw.startsWith('=') ? evalSheetCell(rows, r, c) : raw;
+            body += `<td><div class="sheet-cell-view">${escapeHtml(val || '—')}</div></td>`;
+          }
+          body += `</tr>`;
+        }
+        table.innerHTML = head + body;
+        if (isBudget && typeof updateBudgetSummaryUI === 'function') updateBudgetSummaryUI(note.sheet);
+      }
+
+      // Override renderNoteEditor to enforce clean View Mode on all types
+      injectUniversalViewModeCss();
+      const _origRenderNoteEditorUniversal = renderNoteEditor;
+
+      renderNoteEditor = function (book) {
+        _origRenderNoteEditorUniversal(book);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc) {
+          document.body.classList.remove('item-view-active');
+          return;
+        }
+
+        const note = loc.note;
+        const mode = getItemDisplayMode(note);
+        const isView = mode === 'view';
+        document.body.classList.toggle('item-view-active', isView);
+        updateUniversalButtonLabel(note, isView);
+
+        // Apply type-specific View Mode formatting
+        if (note.type === 'sheet') {
+          if (isView) renderCleanTableInView(note);
+        } else if (note.type === 'album') {
+          // In view mode, keep photos zoomable and captions read-only
+          if (isView) {
+            document.querySelectorAll('#albumGrid [data-album-caption]').forEach(inp => {
+              inp.setAttribute('readonly', 'true');
+            });
+          }
+        } else if (note.type === 'journal') {
+          const bar = document.getElementById('journalMetaBar');
+          if (bar) {
+            bar.querySelector('.journal-view-badge')?.remove();
+            if (isView) {
+              const b = document.createElement('div');
+              b.className = 'journal-view-badge';
+              const dStr = note.journal?.date ? new Date(note.journal.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '';
+              b.innerHTML = `<span>📅 ${escapeHtml(dStr)}</span>${note.journal?.mood ? `<span>•</span><span>${escapeHtml(note.journal.mood)}</span>` : ''}`;
+              bar.insertBefore(b, bar.firstChild);
+            }
+          }
+        } else if (note.type === 'lyrics') {
+          if (isView) {
+            lyricsMode = 'perform';
+            document.getElementById('lyricsTextarea').style.display = 'none';
+            document.getElementById('lyricsPerformView').classList.add('active');
+            if (typeof renderLyricsPerform === 'function') renderLyricsPerform(note.lyrics || {});
+          }
+        } else if (note.type === 'note') {
+          // Regular book sheet: force clean reader view when in View Mode
+          if (isView) {
+            document.getElementById('editorPane').classList.add('hidden');
+            const reader = document.getElementById('readerPane');
+            reader.classList.remove('hidden');
+            reader.classList.add('full');
+          }
+        }
+      };
+
+      // Set 'edit' mode only when explicitly creating a NEW item
+      const _origAddItemToChapterView = addItemToChapter;
+      addItemToChapter = function (chapterId = null, type = 'note') {
+        _origAddItemToChapterView(chapterId, type);
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (loc) {
+          itemModeMap.set(loc.note.id, 'edit');
+          if (loc.note.type === 'recipe' && typeof recipeModeMap !== 'undefined') {
+            recipeModeMap.set(loc.note.id, 'edit');
+          }
+          saveState();
+          renderBookWorkspace();
+          showToast('New page opened in Edit Mode — tap Done when finished');
+        }
+      };
+
+      // Set 'view' mode when flipping pages or opening items from TOC / Search
+      const _origTurnBookPageMode = turnBookPage;
+      turnBookPage = function (delta) {
+        const book = getBook(currentBookId), pages = getOrderedBookPages(book);
+        const idx = pages.findIndex(p => p.note.id === currentNoteId);
+        const nextIdx = idx + delta;
+        if (pages[nextIdx]) itemModeMap.set(pages[nextIdx].note.id, 'view');
+        _origTurnBookPageMode(delta);
+      };
+
+      const _origOpenBookMode = openBook;
+      openBook = function (bookId, targetNoteId = null) {
+        if (targetNoteId) itemModeMap.set(targetNoteId, 'view');
+        _origOpenBookMode(bookId, targetNoteId);
+      };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
