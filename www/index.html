@@ -7054,6 +7054,313 @@ function openBookModal(bookId = null, defaultShelf = '') {
         await _origInitStorageSet();
         applyAppSettings();
       };
+      // ================= WHATSAPP, SMS & SINGLE-NOTE/ARTICLE SHARING =================
+      let shareScopeMode = 'book'; // 'book' | 'note' | 'newspaper' | 'article'
+      let shareTargetPaperId = null;
+      let shareTargetArticleIdx = 0;
+
+      function formatSingleNoteForShare(note, bookTitle = '') {
+        if (!note) return '';
+        let header = `${note.title || 'Untitled'}`;
+        if (bookTitle) header += `\n(From: ${bookTitle})`;
+        let body = '';
+
+        if (note.type === 'sheet') {
+          if (note.sheet?.isBudget && typeof computeBudgetSummary === 'function') {
+            const cur = note.sheet.currency || '$';
+            const s = computeBudgetSummary(note.sheet);
+            const inc = s.incomeActual > 0 ? s.incomeActual : s.incomePlanned;
+            body += `Income: ${formatMoney(inc, cur)} | Spent: ${formatMoney(s.expenseActual, cur)} | Remaining: ${formatMoney(s.remaining, cur)}\n\n`;
+          }
+          const rows = note.sheet?.rows || [];
+          body += rows.map((row, r) => row.map((_, c) => evalSheetCell(rows, r, c)).join(' | ')).join('\n');
+        } else if (note.type === 'recipe' && typeof recipeToMarkdown === 'function') {
+          body = recipeToMarkdown(note.recipe).replace(/\*\*/g, '*').replace(/^##\s+/gm, '\n');
+        } else if (note.type === 'lyrics' && typeof lyricsToMarkdown === 'function') {
+          body = lyricsToMarkdown(note.lyrics).replace(/\*\*/g, '').replace(/^##\s+/gm, '\n');
+        } else if (note.type === 'album') {
+          const items = note.album?.items || [];
+          body = items.length
+            ? items.map((it, i) => `${i + 1}. ${it.caption || 'Photo'}${it.note ? ' — ' + it.note : ''}`).join('\n')
+            : 'Empty photo album.';
+        } else {
+          if (note.type === 'journal' && note.journal) {
+            body += `${note.journal.date || ''} ${note.journal.mood || ''}\n\n`;
+          }
+          body += (note.content || '')
+            .replace(/!\[([^\]]*)\]\([^)]+\)/g, '[Photo: $1]')
+            .replace(/^#{1,3}\s+/gm, '')
+            .replace(/\*\*/g, '*')
+            .trim();
+        }
+        return `${header}\n${'—'.repeat(24)}\n${body}`.trim();
+      }
+
+      function formatNewspaperArticleForShare(paper, artIdx) {
+        const art = paper?.chapters?.[0]?.notes?.[artIdx];
+        if (!art) return '';
+        const mast = (paper.title || 'Newspaper').split(' — ')[0];
+        const linkMatch = (art.content || '').match(/\((https?:\/\/[^\s)]+)\)/);
+        let body = '';
+        if (Array.isArray(art.fullBlocks) && art.fullBlocks.length >= 2) {
+          body = art.fullBlocks.filter(b => b.text).map(b => b.text).join('\n\n');
+        } else {
+          body = (art.content || '')
+            .replace(/^#.*$/m, '')
+            .replace(/\*\*Published:\*\*/g, 'Published:')
+            .replace(/\*\*Source Link:\*\*.*$/m, '')
+            .replace(/[#*>`]/g, '')
+            .trim();
+        }
+        return `${art.title}\n(${mast})\n${'—'.repeat(24)}\n${body}${linkMatch ? `\n\nLink: ${linkMatch[1]}` : ''}`.trim();
+      }
+
+      function formatWholeNewspaperForShare(paper) {
+        const articles = paper?.chapters?.[0]?.notes || [];
+        let out = `📰 ${paper.title || 'Newspaper'}\n${'='.repeat(26)}\n\n`;
+        articles.forEach((a, i) => {
+          const sum = (a.content || '')
+            .replace(/^#.*$/m, '')
+            .replace(/\*\*Published:\*\*.*$/m, '')
+            .replace(/\*\*Source Link:\*\*.*$/m, '')
+            .replace(/[#*>`]/g, '')
+            .trim()
+            .slice(0, 220);
+          out += `${i + 1}. ${a.title}\n${sum}${sum.length >= 220 ? '…' : ''}\n\n`;
+        });
+        return out.trim();
+      }
+
+      function getCurrentSharePayload() {
+        if (shareScopeMode === 'article' && shareTargetPaperId) {
+          const np = (state.newspapers || []).find(p => p.id === shareTargetPaperId);
+          return { title: np?.chapters?.[0]?.notes?.[shareTargetArticleIdx]?.title || 'Article', text: formatNewspaperArticleForShare(np, shareTargetArticleIdx) };
+        }
+        if (shareScopeMode === 'newspaper' && shareTargetPaperId) {
+          const np = (state.newspapers || []).find(p => p.id === shareTargetPaperId);
+          return { title: np?.title || 'Newspaper', text: formatWholeNewspaperForShare(np) };
+        }
+        const bk = getBook(sharingBookId) || (state.newspapers || []).find(p => p.id === sharingBookId);
+        if (shareScopeMode === 'note' && bk && currentNoteId) {
+          const loc = findNoteLocation(bk, currentNoteId);
+          if (loc) return { title: loc.note.title || 'Note', text: formatSingleNoteForShare(loc.note, bk.title) };
+        }
+        return { title: bk?.title || 'Book', text: bk ? buildBookPlainText(bk) : '' };
+      }
+
+      function refreshShareScopeUi() {
+        const scopeWrap = document.getElementById('shareScopeSwitch');
+        const summary = document.getElementById('shareBookSummary');
+        if (!scopeWrap || !summary) return;
+
+        if (shareTargetPaperId) {
+          const np = (state.newspapers || []).find(p => p.id === shareTargetPaperId);
+          const hasArt = Boolean(np?.chapters?.[0]?.notes?.[shareTargetArticleIdx]);
+          scopeWrap.style.display = hasArt ? 'flex' : 'none';
+          scopeWrap.innerHTML = `
+            <button type="button" class="mode-btn ${shareScopeMode === 'article' ? 'active' : ''}" data-share-scope="article">📰 This Article</button>
+            <button type="button" class="mode-btn ${shareScopeMode === 'newspaper' ? 'active' : ''}" data-share-scope="newspaper">🗞️ Whole Edition</button>`;
+          const artTitle = hasArt ? np.chapters[0].notes[shareTargetArticleIdx].title : '';
+          summary.innerHTML = shareScopeMode === 'article'
+            ? `<strong>Article:</strong> ${escapeHtml(artTitle)}<br/><span style="opacity:0.8;">From ${escapeHtml(np?.title || 'Newspaper')}</span>`
+            : `<strong>Newspaper:</strong> ${escapeHtml(np?.title || 'Newspaper')}<br/>${(np?.chapters?.[0]?.notes || []).length} articles`;
+          document.getElementById('shareEmailSubject').value = shareScopeMode === 'article' ? artTitle : (np?.title || 'Newspaper');
+          return;
+        }
+
+        const bk = getBook(sharingBookId);
+        const loc = (bk && currentBookId === bk.id && currentNoteId) ? findNoteLocation(bk, currentNoteId) : null;
+        scopeWrap.style.display = loc ? 'flex' : 'none';
+        if (loc) {
+          scopeWrap.innerHTML = `
+            <button type="button" class="mode-btn ${shareScopeMode === 'note' ? 'active' : ''}" data-share-scope="note">📄 This Page Only</button>
+            <button type="button" class="mode-btn ${shareScopeMode === 'book' ? 'active' : ''}" data-share-scope="book">📘 Whole Book</button>`;
+        }
+        if (shareScopeMode === 'note' && loc) {
+          summary.innerHTML = `<strong>Page:</strong> ${escapeHtml(loc.note.title || 'Untitled')}<br/><span style="opacity:0.8;">From "${escapeHtml(bk.title)}"</span>`;
+          document.getElementById('shareEmailSubject').value = loc.note.title || bk.title;
+        } else if (bk) {
+          summary.innerHTML = `<strong>Book:</strong> ${escapeHtml(bk.title)}<br/>${bk.chapters.length} chapter(s) • ${countBookNotes(bk)} item(s)`;
+          document.getElementById('shareEmailSubject').value = `Book: ${bk.title}`;
+        }
+      }
+
+      function injectWhatsAppAndSmsShareUi() {
+        if (!document.getElementById('folioShareExtrasCss')) {
+          const st = document.createElement('style');
+          st.id = 'folioShareExtrasCss';
+          st.textContent = `
+            .share-quick-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .btn-whatsapp { background: #1f8f4e !important; color: #fff !important; border-color: #1a7a42 !important; font-weight: 600; }
+            .btn-whatsapp:hover { background: #197841 !important; }
+            .btn-sms { background: #2563eb !important; color: #fff !important; border-color: #1d4ed8 !important; font-weight: 600; }
+            .btn-sms:hover { background: #1e4fc4 !important; }
+          `;
+          document.head.appendChild(st);
+        }
+
+        // Inject Scope Switcher, Phone Input, WhatsApp & SMS buttons inside Share Modal
+        const modalBody = document.querySelector('#shareModalBackdrop .modal-body');
+        if (modalBody && !document.getElementById('btnShareWhatsApp')) {
+          const summary = document.getElementById('shareBookSummary');
+          const scopeEl = document.createElement('div');
+          scopeEl.id = 'shareScopeSwitch';
+          scopeEl.className = 'mode-switch';
+          scopeEl.style.display = 'none';
+          scopeEl.style.alignSelf = 'stretch';
+          modalBody.insertBefore(scopeEl, summary);
+
+          scopeEl.addEventListener('click', e => {
+            const b = e.target.closest('[data-share-scope]');
+            if (!b) return;
+            shareScopeMode = b.dataset.shareScope;
+            refreshShareScopeUi();
+          });
+
+          const emailField = document.getElementById('shareEmailTo')?.closest('.field');
+          if (emailField && !document.getElementById('sharePhoneTo')) {
+            const phoneField = document.createElement('div');
+            phoneField.className = 'field';
+            phoneField.innerHTML = `<label>Phone Number for SMS / WhatsApp (optional — leave blank to pick contact)</label><input type="tel" id="sharePhoneTo" placeholder="e.g. +15551234567" />`;
+            emailField.insertAdjacentElement('afterend', phoneField);
+          }
+
+          const actionsGrid = modalBody.querySelector('.share-actions-grid');
+          if (actionsGrid) {
+            const row = document.createElement('div');
+            row.className = 'share-quick-apps';
+            row.innerHTML = `
+              <button type="button" id="btnShareWhatsApp" class="btn btn-whatsapp" style="padding:10px;">💬 WhatsApp</button>
+              <button type="button" id="btnShareSms" class="btn btn-sms" style="padding:10px;">📱 Text / SMS</button>`;
+            actionsGrid.insertBefore(row, actionsGrid.firstChild);
+          }
+
+          // WhatsApp handler
+          document.getElementById('btnShareWhatsApp').addEventListener('click', async () => {
+            const fb = document.getElementById('shareFeedback');
+            const payload = getCurrentSharePayload();
+            if (!payload.text) { fb.textContent = 'Nothing to share yet.'; return; }
+
+            let textToSend = payload.text;
+            if (encodeURIComponent(textToSend).length > 4200) {
+              try { await navigator.clipboard.writeText(payload.text); } catch {}
+              textToSend = payload.text.slice(0, 1600) + '\n\n...\n[Full text copied to clipboard — paste here!]';
+              fb.textContent = 'Full text copied to clipboard! Opening WhatsApp…';
+            } else {
+              fb.textContent = 'Opening WhatsApp…';
+            }
+
+            const digits = (document.getElementById('sharePhoneTo')?.value || '').replace(/\D/g, '');
+            const waUrl = digits
+              ? `https://wa.me/${digits}?text=${encodeURIComponent(textToSend)}`
+              : `https://api.whatsapp.com/send?text=${encodeURIComponent(textToSend)}`;
+            const a = document.createElement('a');
+            a.href = waUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.click();
+          });
+
+          // Text Message (SMS) handler
+          document.getElementById('btnShareSms').addEventListener('click', async () => {
+            const fb = document.getElementById('shareFeedback');
+            const payload = getCurrentSharePayload();
+            if (!payload.text) { fb.textContent = 'Nothing to share yet.'; return; }
+
+            let textToSend = payload.text;
+            if (encodeURIComponent(textToSend).length > 1800) {
+              try { await navigator.clipboard.writeText(payload.text); } catch {}
+              textToSend = payload.text.slice(0, 650) + '\n\n...\n[Full text copied to clipboard — paste in message!]';
+              fb.textContent = 'Full text copied to clipboard! Opening Messages…';
+            } else {
+              fb.textContent = 'Opening Text Messages…';
+            }
+
+            const num = (document.getElementById('sharePhoneTo')?.value || '').replace(/[^0-9+]/g, '');
+            window.location.href = `sms:${num}?body=${encodeURIComponent(textToSend)}`;
+          });
+        }
+
+        // Add quick "📤 Page" share button right next to "Share / EPUB3" in book note toolbar
+        const bookShareBtn = document.getElementById('btnShareCurrentBook');
+        if (bookShareBtn && !document.getElementById('btnShareSingleNote')) {
+          const nb = document.createElement('button');
+          nb.id = 'btnShareSingleNote';
+          nb.type = 'button';
+          nb.className = 'btn btn-sm';
+          nb.title = 'Share This Page via WhatsApp, Text, or Email';
+          nb.textContent = '💬 Share Page';
+          nb.onclick = () => {
+            if (!currentBookId || !currentNoteId) return;
+            openShareModal(currentBookId, 'note');
+          };
+          bookShareBtn.insertAdjacentElement('beforebegin', nb);
+        }
+      }
+
+      // Hook openShareModal to support Book, Single Note, Newspaper & Single Article cleanly
+      const _prevOpenShareWa = openShareModal;
+      openShareModal = function (id, preferredScope = '') {
+        injectWhatsAppAndSmsShareUi();
+        const np = (state.newspapers || []).find(p => p.id === id);
+        if (np) {
+          shareTargetPaperId = np.id;
+          shareTargetArticleIdx = Math.max(0, (typeof currentNewspaperPage === 'number' && currentNewspaperPage > 0) ? currentNewspaperPage - 1 : 0);
+          shareScopeMode = preferredScope || (typeof currentNewspaperPage === 'number' && currentNewspaperPage > 0 ? 'article' : 'newspaper');
+          sharingBookId = np.id;
+          document.getElementById('shareFeedback').textContent = '';
+          document.getElementById('btnNativeShare').style.display = (window.Capacitor?.isNativePlatform?.() || navigator.share) ? 'inline-flex' : 'none';
+          refreshShareScopeUi();
+          document.getElementById('shareModalBackdrop').classList.add('open');
+          return;
+        }
+        shareTargetPaperId = null;
+        const bk = getBook(id);
+        const loc = (bk && currentBookId === bk.id && currentNoteId) ? findNoteLocation(bk, currentNoteId) : null;
+        shareScopeMode = preferredScope || 'book';
+        if (shareScopeMode === 'note' && !loc) shareScopeMode = 'book';
+        _prevOpenShareWa(id);
+        refreshShareScopeUi();
+      };
+
+      // Make sure Copy / Mailto / Native Share respect the chosen scope (This Page / This Article vs Whole Book)
+      document.getElementById('btnCopyShareText')?.addEventListener('click', async e => {
+        if (shareScopeMode === 'note' || shareScopeMode === 'article' || shareScopeMode === 'newspaper') {
+          e.stopImmediatePropagation();
+          const p = getCurrentSharePayload();
+          try { await navigator.clipboard.writeText(p.text); document.getElementById('shareFeedback').textContent = 'Copied to clipboard!'; }
+          catch { document.getElementById('shareFeedback').textContent = 'Clipboard permission denied.'; }
+        }
+      }, true);
+
+      document.getElementById('btnOpenMailto')?.addEventListener('click', async e => {
+        if (shareScopeMode === 'note' || shareScopeMode === 'article' || shareScopeMode === 'newspaper') {
+          e.stopImmediatePropagation();
+          const p = getCurrentSharePayload();
+          const to = document.getElementById('shareEmailTo').value.trim();
+          const subj = document.getElementById('shareEmailSubject').value.trim() || p.title;
+          let body = p.text;
+          if (encodeURIComponent(p.text).length > 1650) {
+            try { await navigator.clipboard.writeText(p.text); } catch {}
+            body = p.text.slice(0, 700) + '\n\n...\n[Full text copied to clipboard — paste here!]';
+            document.getElementById('shareFeedback').textContent = 'Full text copied to clipboard! Opening email app…';
+          }
+          window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+        }
+      }, true);
+
+      // Re-wire Newspaper Share button to open cleanly with Article / Edition scope
+      const npShareBtn = document.getElementById('btnNpShare');
+      if (npShareBtn) {
+        const cleanNpShare = npShareBtn.cloneNode(true);
+        npShareBtn.replaceWith(cleanNpShare);
+        cleanNpShare.addEventListener('click', () => {
+          if (currentNewspaperId) openShareModal(currentNewspaperId);
+        });
+      }
+
+      // Initialize UI on boot
+      injectWhatsAppAndSmsShareUi();
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
