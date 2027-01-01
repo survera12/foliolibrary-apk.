@@ -6471,6 +6471,256 @@ function openBookModal(bookId = null, defaultShelf = '') {
         }
         _origHandleBackKb();
       };
+      // ================= SMART CLEAR STORAGE (DELETE DOWNLOADS, KEEP CREATED BOOKS & NOTES) =================
+      function formatBytes(bytes) {
+        if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function estimateJsonBytes(val) {
+        try { return new Blob([JSON.stringify(val || '')]).size; } catch { return 0; }
+      }
+
+      function isDownloadedBook(book) {
+        if (!book) return false;
+        if (book.isDownloaded) return true;
+        const shelf = (book.shelf || '').trim().toLowerCase();
+        if (shelf === 'downloaded books' || shelf === 'newspapers') return true;
+        if (book.subtitle === 'Imported EPUB3 Ebook') return true;
+        const notes = (book.chapters || []).flatMap(c => c.notes || []);
+        if (notes.length > 0 && notes.every(n => Array.isArray(n.tags) && n.tags.includes('epub'))) return true;
+        return false;
+      }
+
+      function collectReferencedImageIds(booksList, papersList) {
+        const used = new Set();
+        const scanCollection = (list) => {
+          (list || []).forEach(book => {
+            if (book.coverImage) used.add(book.coverImage);
+            (book.chapters || []).forEach(ch => {
+              (ch.notes || []).forEach(n => {
+                (n.photos || []).forEach(p => { if (p?.id) used.add(p.id); });
+                (n.album?.items || []).forEach(it => { if (it?.id) used.add(it.id); });
+                if (n.recipe?.photoId) used.add(n.recipe.photoId);
+                const matches = (n.content || '').matchAll(/img:\/\/([^)\s]+)/g);
+                for (const m of matches) used.add(m[1]);
+              });
+            });
+          });
+        };
+        scanCollection(booksList);
+        scanCollection(papersList);
+        return used;
+      }
+
+      async function clearNativeShareCache() {
+        const fs = window.Capacitor?.Plugins?.Filesystem;
+        if (!fs || !window.Capacitor?.isNativePlatform?.()) return 0;
+        let removed = 0;
+        try {
+          const res = await fs.readdir({ path: '', directory: 'CACHE' });
+          for (const entry of (res.files || [])) {
+            const name = typeof entry === 'string' ? entry : entry?.name;
+            if (!name || /webkit|code_cache|org\.chromium/i.test(name)) continue;
+            try {
+              if (entry.type === 'directory') await fs.rmdir({ path: name, directory: 'CACHE', recursive: true });
+              else await fs.deleteFile({ path: name, directory: 'CACHE' });
+              removed++;
+            } catch {}
+          }
+        } catch {}
+        return removed;
+      }
+
+      // Mark any newly imported/downloaded EPUB books cleanly
+      if (typeof importEpubArrayBuffer === 'function') {
+        const _origImportEpubTag = importEpubArrayBuffer;
+        importEpubArrayBuffer = async function (ab, defaultShelf, fallbackTitle, fallbackAuthor) {
+          const bk = await _origImportEpubTag(ab, defaultShelf, fallbackTitle, fallbackAuthor);
+          if (bk) { bk.isDownloaded = true; saveState(); }
+          return bk;
+        };
+      }
+
+      // Inject Clear Storage Modal once
+      function ensureClearStorageModal() {
+        if (document.getElementById('clearStorageModalBackdrop')) return;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <div id="clearStorageModalBackdrop" class="modal-backdrop">
+            <div class="modal">
+              <div class="modal-header">
+                <h3>🧹 Clear Downloaded Storage</h3>
+                <button type="button" id="btnCloseClearStorage" class="tiny-btn">✕</button>
+              </div>
+              <div class="modal-body">
+                <div id="clearStorageSummary" class="info-banner"></div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <label class="sec-row" style="cursor:pointer;">
+                    <span id="lblClrPapers">📰 Delete downloaded newspapers</span>
+                    <input type="checkbox" id="chkClrPapers" checked />
+                  </label>
+                  <label class="sec-row" style="cursor:pointer;">
+                    <span id="lblClrEpubs">📘 Delete downloaded / imported EPUB books</span>
+                    <input type="checkbox" id="chkClrEpubs" checked />
+                  </label>
+                  <label class="sec-row" style="cursor:pointer;">
+                    <span id="lblClrCache">🗑️ Delete cached images &amp; temp share files</span>
+                    <input type="checkbox" id="chkClrCache" checked />
+                  </label>
+                </div>
+                <div id="clearStorageKeepBanner" class="info-banner" style="border-color: var(--success); color: var(--success); background: rgba(36, 107, 59, 0.08);"></div>
+                <div id="clearStorageFeedback" style="font-size:0.82rem; color:var(--accent); min-height:18px;"></div>
+              </div>
+              <div class="modal-footer" style="justify-content:space-between;">
+                <button type="button" id="btnCancelClearStorage" class="btn">Close</button>
+                <button type="button" id="btnRunClearStorage" class="btn btn-primary">🧹 Clear Downloaded Files</button>
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(wrap.firstElementChild);
+
+        document.getElementById('btnCloseClearStorage').onclick = () => document.getElementById('clearStorageModalBackdrop').classList.remove('open');
+        document.getElementById('btnCancelClearStorage').onclick = () => document.getElementById('clearStorageModalBackdrop').classList.remove('open');
+        document.getElementById('btnRunClearStorage').onclick = runClearDownloadedStorage;
+      }
+
+      function refreshClearStorageStats() {
+        ensureClearStorageModal();
+        const papers = Array.isArray(state.newspapers) ? state.newspapers : [];
+        const dlBooks = (state.books || []).filter(isDownloadedBook);
+        const keptBooks = (state.books || []).filter(b => !isDownloadedBook(b));
+        const keptPages = keptBooks.reduce((s, b) => s + countBookNotes(b), 0);
+
+        const keptImgIds = collectReferencedImageIds(keptBooks, []);
+        const allImgIds = Object.keys(state.images || {});
+        const removableImgIds = allImgIds.filter(id => !keptImgIds.has(id));
+        const removableImgBytes = removableImgIds.reduce((sum, id) => sum + (state.images[id]?.length || 0), 0);
+        const totalBytes = estimateJsonBytes(state);
+
+        const paperBytes = estimateJsonBytes(papers);
+        const dlBookBytes = estimateJsonBytes(dlBooks);
+
+        document.getElementById('clearStorageSummary').innerHTML =
+          `<strong>Total App Storage:</strong> ~${formatBytes(totalBytes)}<br/>` +
+          `Clearing storage only removes downloaded files &amp; temporary caches.`;
+
+        document.getElementById('lblClrPapers').textContent =
+          `📰 Downloaded newspapers (${papers.length} • ~${formatBytes(paperBytes)})`;
+        document.getElementById('lblClrEpubs').textContent =
+          `📘 Downloaded EPUB books (${dlBooks.length} • ~${formatBytes(dlBookBytes)})`;
+        document.getElementById('lblClrCache').textContent =
+          `🗑️ Cached images & temp files (${removableImgIds.length} unused img • ~${formatBytes(removableImgBytes)})`;
+
+        document.getElementById('clearStorageKeepBanner').innerHTML =
+          `<strong>✓ Always Kept Safe:</strong> ${keptBooks.length} created book(s), ${keptPages} page(s), ${keptImgIds.size} personal photo(s), journals, recipes, lyrics &amp; budgets.`;
+      }
+
+      function openClearStorageModal() {
+        refreshClearStorageStats();
+        document.getElementById('clearStorageFeedback').textContent = '';
+        document.getElementById('clearStorageModalBackdrop').classList.add('open');
+      }
+
+      async function runClearDownloadedStorage() {
+        const delPapers = document.getElementById('chkClrPapers').checked;
+        const delEpubs = document.getElementById('chkClrEpubs').checked;
+        const delCache = document.getElementById('chkClrCache').checked;
+        if (!delPapers && !delEpubs && !delCache) {
+          document.getElementById('clearStorageFeedback').textContent = 'Select at least one item to clear.';
+          return;
+        }
+        if (!confirm('Clear selected downloaded files? Your created books, notes, photos, recipes, journals & budgets will be kept safe.')) return;
+
+        const beforeBytes = estimateJsonBytes(state);
+        let removedPapers = 0, removedBooks = 0, removedImgs = 0, removedCacheFiles = 0;
+
+        if (delPapers && Array.isArray(state.newspapers)) {
+          removedPapers = state.newspapers.length;
+          state.newspapers = [];
+        }
+        if (delEpubs && Array.isArray(state.books)) {
+          const remaining = state.books.filter(b => !isDownloadedBook(b));
+          removedBooks = state.books.length - remaining.length;
+          state.books = remaining;
+        }
+
+        // Remove orphaned images from deleted downloads while preserving 100% of remaining books' photos
+        if (delCache || delPapers || delEpubs) {
+          const stillUsed = collectReferencedImageIds(state.books, state.newspapers);
+          Object.keys(state.images || {}).forEach(id => {
+            if (!stillUsed.has(id)) { delete state.images[id]; removedImgs++; }
+          });
+        }
+
+        if (delCache) {
+          removedCacheFiles += await clearNativeShareCache();
+          try { localStorage.removeItem(LEGACY_LS_KEY); } catch {}
+          if (window.caches?.keys) {
+            try {
+              const keys = await caches.keys();
+              for (const k of keys) { await caches.delete(k); removedCacheFiles++; }
+            } catch {}
+          }
+        }
+
+        // Reset current selection if the currently open item was a deleted download
+        if (currentNewspaperId && !(state.newspapers || []).some(p => p.id === currentNewspaperId)) {
+          currentNewspaperId = null;
+        }
+        if (currentBookId && !getBook(currentBookId)) {
+          currentBookId = null;
+          currentNoteId = null;
+        }
+
+        try { await dbSet(DB_KEY, state); } catch { saveState(); }
+        const afterBytes = estimateJsonBytes(state);
+        const freed = Math.max(0, beforeBytes - afterBytes);
+
+        showLibraryView();
+        refreshClearStorageStats();
+        const msg = `Cleared ${removedPapers} newspaper(s), ${removedBooks} downloaded book(s), ${removedImgs} image(s) & ${removedCacheFiles} cache file(s). Freed ~${formatBytes(freed)}!`;
+        document.getElementById('clearStorageFeedback').textContent = msg;
+        showToast(`Freed ~${formatBytes(freed)} — created books kept!`);
+      }
+
+      // Add "🧹 Clear Storage" button to Library action bar & Security modal
+      const libBar = document.querySelector('#libraryView .library-action-bar');
+      if (libBar && !document.getElementById('btnOpenClearStorageLib')) {
+        const b = document.createElement('button');
+        b.id = 'btnOpenClearStorageLib';
+        b.type = 'button';
+        b.className = 'btn btn-sm';
+        b.textContent = '🧹 Clear Storage';
+        b.title = 'Delete downloaded files & keep your created books & notes';
+        b.onclick = openClearStorageModal;
+        libBar.appendChild(b);
+      }
+      const secBody = document.querySelector('#securityModalBackdrop .modal-body');
+      if (secBody && !document.getElementById('btnOpenClearStorageSec')) {
+        const b2 = document.createElement('button');
+        b2.id = 'btnOpenClearStorageSec';
+        b2.type = 'button';
+        b2.className = 'btn btn-sm';
+        b2.textContent = '🧹 Clear Downloaded Storage (Keep Books & Notes)';
+        b2.onclick = () => {
+          document.getElementById('securityModalBackdrop').classList.remove('open');
+          openClearStorageModal();
+        };
+        const fb = document.getElementById('securityFeedback');
+        secBody.insertBefore(b2, fb || null);
+      }
+
+      // Close Clear Storage modal cleanly on Back press
+      const _origHandleBackClr = handleBackNavigation;
+      handleBackNavigation = function () {
+        if (document.getElementById('clearStorageModalBackdrop')?.classList.contains('open')) {
+          document.getElementById('clearStorageModalBackdrop').classList.remove('open');
+          return;
+        }
+        _origHandleBackClr();
+      };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
