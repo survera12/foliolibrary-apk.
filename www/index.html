@@ -7361,6 +7361,474 @@ function openBookModal(bookId = null, defaultShelf = '') {
 
       // Initialize UI on boot
       injectWhatsAppAndSmsShareUi();
+     // ================= POLISHED RECIPE VIEW SCREEN (FOOD & DRINK ONLY) =================
+      const recipeModeMap = new Map(); // noteId -> 'edit' | 'view'
+
+      function injectPolishedRecipeCss() {
+        if (document.getElementById('folioPolishedRecipeCss')) return;
+        const st = document.createElement('style');
+        st.id = 'folioPolishedRecipeCss';
+        st.textContent = `
+          /* Hide edit form pieces when showing the polished saved view */
+          #recipeContainer.recipe-show-view > .recipe-kind-bar,
+          #recipeContainer.recipe-show-view > .recipe-hero,
+          #recipeContainer.recipe-show-view > .recipe-sections,
+          #recipeContainer.recipe-show-view > .recipe-edit-bar { display: none !important; }
+
+          body.recipe-view-active #bookSheet .note-title-bar,
+          body.recipe-view-active #bookSheet .sheet-running-header { display: none !important; }
+
+          .recipe-edit-bar {
+            padding: 10px 32px;
+            background: var(--bg-app);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+          .recipe-edit-bar-hint { font-size: 0.78rem; color: var(--text-muted); }
+
+          .recipe-polished-view { display: none; flex-direction: column; padding-bottom: 90px; }
+          #recipeContainer.recipe-show-view .recipe-polished-view { display: flex; }
+
+          .rp-topbar {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-app);
+          }
+
+          .rp-hero {
+            position: relative;
+            padding: 28px 32px 24px;
+            background: linear-gradient(135deg, #5e391c 0%, #8b4513 100%);
+            color: #fff;
+            overflow: hidden;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 10px;
+          }
+          .rp-hero.is-drink {
+            background: linear-gradient(135deg, #1b3f35 0%, #2e5e4e 100%);
+          }
+          .rp-hero.has-photo { min-height: 270px; cursor: zoom-in; }
+          .rp-hero-img {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: 0;
+          }
+          .rp-hero-scrim {
+            position: absolute; inset: 0; z-index: 1;
+            background: linear-gradient(to top, rgba(18,12,8,0.88) 0%, rgba(18,12,8,0.35) 55%, rgba(18,12,8,0.18) 100%);
+          }
+          .rp-hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; }
+          .rp-type-pill {
+            align-self: flex-start;
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 12px; border-radius: 999px;
+            background: rgba(255,255,255,0.2); backdrop-filter: blur(4px);
+            font-family: var(--font-sans); font-size: 0.72rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+          }
+          .rp-title {
+            margin: 0; font-family: var(--font-serif); font-size: 2rem; line-height: 1.18;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+          }
+          .rp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+          .rp-tag {
+            font-family: var(--font-sans); font-size: 0.72rem; padding: 2px 9px;
+            border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff;
+          }
+
+          .rp-stats-strip {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+            padding: 14px 32px; background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border);
+          }
+          .rp-stat-chip {
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 10px; padding: 7px 12px;
+            display: flex; flex-direction: column; gap: 1px; min-width: 92px;
+          }
+          .rp-stat-lbl {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--text-faint); font-weight: 700;
+          }
+          .rp-stat-val { font-size: 0.88rem; font-weight: 700; color: var(--text-main); }
+          .rp-scaler-box {
+            margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 999px; padding: 4px 10px;
+          }
+          .rp-scale-btn {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: var(--bg-app); border: 1px solid var(--border);
+            font-weight: 800; font-size: 0.95rem; display: grid; place-items: center;
+          }
+          .rp-scale-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+          .rp-drink-specs {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            padding: 10px 32px 0;
+          }
+          .rp-spec-pill {
+            font-size: 0.78rem; padding: 4px 11px; border-radius: 999px;
+            background: rgba(46, 94, 78, 0.11); border: 1px solid rgba(46, 94, 78, 0.25);
+            color: var(--text-main); font-weight: 500;
+          }
+
+          .rp-body-grid {
+            display: grid;
+            grid-template-columns: minmax(220px, 0.92fr) minmax(0, 1.35fr);
+            gap: 24px;
+            padding: 22px 32px 8px;
+          }
+          .rp-card {
+            background: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+          }
+          .rp-card-title {
+            margin: 0 0 12px; padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: space-between;
+          }
+          .rp-card-count { font-family: var(--font-sans); font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+
+          .rp-ing-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+          .rp-ing-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 7px 8px; border-radius: 8px; background: var(--bg-surface);
+            border: 1px solid var(--border); cursor: pointer; transition: opacity 0.15s;
+          }
+          .rp-ing-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
+          .rp-ing-item.checked { opacity: 0.5; text-decoration: line-through; }
+          .rp-ing-amt { font-weight: 700; color: var(--accent); margin-right: 4px; }
+          .rp-drink-theme .rp-ing-amt { color: #2e5e4e; }
+          [data-theme="dark"] .rp-drink-theme .rp-ing-amt { color: #5ec2a1; }
+
+          .rp-steps-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+          .rp-step-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 11px 12px; border-radius: 10px; background: var(--bg-surface);
+            border: 1px solid var(--border); cursor: pointer; transition: opacity 0.15s;
+          }
+          .rp-step-num {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            background: var(--accent); color: #fff; font-weight: 800; font-size: 0.85rem;
+            display: grid; place-items: center; margin-top: 1px;
+          }
+          .rp-drink-theme .rp-step-num { background: #2e5e4e; }
+          .rp-step-text { font-family: var(--font-serif); font-size: 0.98rem; line-height: 1.6; flex: 1; white-space: pre-wrap; }
+          .rp-step-item.done { opacity: 0.5; }
+          .rp-step-item.done .rp-step-text { text-decoration: line-through; }
+          .rp-step-item.done .rp-step-num { background: var(--success); }
+
+          .rp-notes-card {
+            margin: 18px 32px 0;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            background: var(--bg-app);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+          }
+          .rp-drink-theme .rp-notes-card { border-left-color: #2e5e4e; }
+          .rp-notes-title { margin: 0 0 6px; font-family: var(--font-serif); font-size: 1rem; font-weight: 700; }
+          .rp-notes-body { font-family: var(--font-serif); font-size: 0.95rem; line-height: 1.65; white-space: pre-wrap; color: var(--text-main); }
+
+          @media (max-width: 768px) {
+            .recipe-edit-bar { padding: 10px 14px; }
+            .rp-topbar { padding: 10px 14px; }
+            .rp-hero { padding: 20px 18px 18px; }
+            .rp-hero.has-photo { min-height: 220px; }
+            .rp-title { font-size: 1.55rem; }
+            .rp-stats-strip { padding: 12px 16px; gap: 8px; }
+            .rp-stat-chip { min-width: calc(33% - 6px); flex: 1; padding: 6px 9px; }
+            .rp-scaler-box { width: 100%; justify-content: center; margin-left: 0; }
+            .rp-drink-specs { padding: 10px 16px 0; }
+            .rp-body-grid { grid-template-columns: 1fr; padding: 16px 16px 8px; gap: 16px; }
+            .rp-notes-card { margin: 14px 16px 0; }
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      function recipeHasContent(note) {
+        const r = note?.recipe;
+        if (!r) return false;
+        const hasIng = (r.ingredients || []).some(i => (i.item || '').trim());
+        const hasStep = (r.steps || []).some(s => (s.text || '').trim());
+        return Boolean(r.saved || hasIng || hasStep);
+      }
+
+      function ensureRecipeEditAndViewEls() {
+        const container = document.getElementById('recipeContainer');
+        if (!container) return null;
+
+        let editBar = document.getElementById('recipeEditActionBar');
+        if (!editBar) {
+          editBar = document.createElement('div');
+          editBar.id = 'recipeEditActionBar';
+          editBar.className = 'recipe-edit-bar';
+          editBar.innerHTML = `
+            <span class="recipe-edit-bar-hint">Editing recipe — tap Save when ready to view the formatted card</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btnRecipePreviewCard" class="btn btn-sm">👁️ Preview</button>
+              <button type="button" id="btnRecipeSaveView" class="btn btn-primary btn-sm">💾 Save Recipe</button>
+            </div>`;
+          container.insertBefore(editBar, container.firstChild);
+
+          document.getElementById('btnRecipeSaveView').onclick = () => {
+            const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+            if (!loc || loc.note.type !== 'recipe') return;
+            loc.note.recipe = loc.note.recipe || {};
+            loc.note.recipe.saved = true;
+            loc.note.updatedAt = Date.now();
+            recipeModeMap.set(loc.note.id, 'view');
+            saveState();
+            renderRecipe(loc.note);
+            document.getElementById('bookSheetScroll').scrollTop = 0;
+            showToast('Recipe saved!');
+          };
+          document.getElementById('btnRecipePreviewCard').onclick = () => {
+            const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+            if (!loc || loc.note.type !== 'recipe') return;
+            recipeModeMap.set(loc.note.id, 'view');
+            renderRecipe(loc.note);
+            document.getElementById('bookSheetScroll').scrollTop = 0;
+          };
+        }
+
+        let viewEl = document.getElementById('recipePolishedView');
+        if (!viewEl) {
+          viewEl = document.createElement('div');
+          viewEl.id = 'recipePolishedView';
+          viewEl.className = 'recipe-polished-view';
+          container.appendChild(viewEl);
+
+          viewEl.addEventListener('click', e => {
+            const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+            if (!loc || loc.note.type !== 'recipe') return;
+            const r = loc.note.recipe;
+
+            if (e.target.closest('#btnRpEdit')) {
+              recipeModeMap.set(loc.note.id, 'edit');
+              renderRecipe(loc.note);
+              document.getElementById('bookSheetScroll').scrollTop = 0;
+              return;
+            }
+            if (e.target.closest('#btnRpShare')) {
+              if (typeof openShareModal === 'function') openShareModal(currentBookId, 'note');
+              return;
+            }
+            if (e.target.closest('#btnRpResetChecks')) {
+              (r.ingredients || []).forEach(i => { i.checked = false; });
+              (r.steps || []).forEach(s => { s.done = false; });
+              saveState();
+              renderPolishedRecipeView(loc.note);
+              showToast('Checkmarks cleared!');
+              return;
+            }
+            if (e.target.closest('#btnRpScaleMinus') || e.target.closest('#btnRpScalePlus')) {
+              const delta = e.target.closest('#btnRpScalePlus') ? 1 : -1;
+              const oldS = Math.max(1, Number(r.servings) || (r.kind === 'drink' ? 1 : 4));
+              const newS = Math.max(1, oldS + delta);
+              if (newS === oldS) return;
+              const ratio = newS / oldS;
+              (r.ingredients || []).forEach(ing => {
+                const q = parseRecipeQty(ing.qty);
+                if (!isNaN(q) && q > 0) ing.qty = formatRecipeQty(q * ratio);
+              });
+              r.servings = newS;
+              saveState();
+              renderRecipe(loc.note);
+              return;
+            }
+            const hero = e.target.closest('[data-rp-zoom-hero]');
+            if (hero && r.photoId && state.images[r.photoId]) {
+              openLightbox([{ src: state.images[r.photoId], caption: loc.note.title || 'Recipe Photo' }], 0);
+              return;
+            }
+            const ingRow = e.target.closest('[data-rp-ing]');
+            if (ingRow) {
+              const idx = Number(ingRow.dataset.rpIng);
+              if (r.ingredients?.[idx]) {
+                r.ingredients[idx].checked = !r.ingredients[idx].checked;
+                saveState();
+                renderPolishedRecipeView(loc.note);
+              }
+              return;
+            }
+            const stepRow = e.target.closest('[data-rp-step]');
+            if (stepRow) {
+              const idx = Number(stepRow.dataset.rpStep);
+              if (r.steps?.[idx]) {
+                r.steps[idx].done = !r.steps[idx].done;
+                saveState();
+                renderPolishedRecipeView(loc.note);
+              }
+            }
+          });
+        }
+
+        return viewEl;
+      }
+
+      function renderPolishedRecipeView(note) {
+        const viewEl = ensureRecipeEditAndViewEls();
+        if (!viewEl) return;
+        const r = note.recipe || {};
+        const isDrink = r.kind === 'drink';
+        const src = r.photoId && state.images[r.photoId];
+        const servCount = Number(r.servings) || (isDrink ? 1 : 4);
+        const ings = (r.ingredients || []).filter(i => (i.item || i.qty || i.unit || '').trim());
+        const steps = (r.steps || []).filter(s => (s.text || '').trim());
+        const tags = note.tags || [];
+
+        const statsHtml = isDrink
+          ? `
+            ${r.prepTime ? `<div class="rp-stat-chip"><span class="rp-stat-lbl">Mix Time</span><span class="rp-stat-val">${escapeHtml(r.prepTime)}</span></div>` : ''}
+            ${r.glass ? `<div class="rp-stat-chip"><span class="rp-stat-lbl">Glass</span><span class="rp-stat-val">${escapeHtml(r.glass)}</span></div>` : ''}
+            ${r.method ? `<div class="rp-stat-chip"><span class="rp-stat-lbl">Method</span><span class="rp-stat-val">${escapeHtml(r.method)}</span></div>` : ''}`
+          : `
+            ${r.prepTime ? `<div class="rp-stat-chip"><span class="rp-stat-lbl">Prep</span><span class="rp-stat-val">${escapeHtml(r.prepTime)}</span></div>` : ''}
+            ${r.cookTime ? `<div class="rp-stat-chip"><span class="rp-stat-lbl">Cook</span><span class="rp-stat-val">${escapeHtml(r.cookTime)}</span></div>` : ''}
+            ${r.meal ? `<div class="rp-stat-chip"><span class="rp-stat-lbl">Course</span><span class="rp-stat-val">${escapeHtml(r.meal)}</span></div>` : ''}`;
+
+        const drinkSpecs = isDrink
+          ? [
+              r.drinkStyle ? `🍸 ${r.drinkStyle}` : '',
+              r.ice ? `🧊 ${r.ice}` : '',
+              r.garnish ? `🌿 Garnish: ${r.garnish}` : '',
+              r.strength ? `✨ ${r.strength}` : ''
+            ].filter(Boolean)
+          : [];
+
+        const ingsHtml = ings.length
+          ? ings.map((ing, i) => {
+              const origIdx = r.ingredients.indexOf(ing);
+              const amt = [ing.qty, ing.unit].filter(Boolean).join(' ');
+              return `
+                <li class="rp-ing-item ${ing.checked ? 'checked' : ''}" data-rp-ing="${origIdx}">
+                  <input type="checkbox" ${ing.checked ? 'checked' : ''} tabindex="-1" />
+                  <span>${amt ? `<span class="rp-ing-amt">${escapeHtml(amt)}</span>` : ''}${escapeHtml(ing.item || '')}</span>
+                </li>`;
+            }).join('')
+          : `<li style="color:var(--text-faint);font-style:italic;padding:6px;">No ingredients added yet.</li>`;
+
+        const stepsHtml = steps.length
+          ? steps.map((st, i) => {
+              const origIdx = r.steps.indexOf(st);
+              return `
+                <li class="rp-step-item ${st.done ? 'done' : ''}" data-rp-step="${origIdx}">
+                  <span class="rp-step-num">${st.done ? '✓' : i + 1}</span>
+                  <div class="rp-step-text">${escapeHtml(st.text)}</div>
+                </li>`;
+            }).join('')
+          : `<li style="color:var(--text-faint);font-style:italic;padding:6px;">No steps added yet.</li>`;
+
+        viewEl.className = `recipe-polished-view${isDrink ? ' rp-drink-theme' : ''}`;
+        viewEl.innerHTML = `
+          <div class="rp-topbar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="btnRpEdit" class="btn btn-primary btn-sm">✎ Edit Recipe</button>
+              <button type="button" id="btnRpResetChecks" class="btn btn-sm">↺ Reset Checks</button>
+            </div>
+            <button type="button" id="btnRpShare" class="btn btn-sm">💬 Share</button>
+          </div>
+
+          <div class="rp-hero ${isDrink ? 'is-drink' : ''} ${src ? 'has-photo' : ''}" ${src ? 'data-rp-zoom-hero="true"' : ''}>
+            ${src ? `<img class="rp-hero-img" src="${escapeHtml(src)}" alt="${escapeHtml(note.title || '')}" /><div class="rp-hero-scrim"></div>` : ''}
+            <div class="rp-hero-content">
+              <span class="rp-type-pill">${isDrink ? `🍹 ${escapeHtml(r.drinkStyle || 'Drink Recipe')}` : `🍳 ${escapeHtml(r.meal || 'Food Recipe')}`}</span>
+              <h1 class="rp-title">${escapeHtml(note.title || (isDrink ? 'Untitled Drink' : 'Untitled Recipe'))}</h1>
+              ${tags.length ? `<div class="rp-tags">${tags.map(t => `<span class="rp-tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="rp-stats-strip">
+            ${statsHtml}
+            <div class="rp-scaler-box">
+              <button type="button" id="btnRpScaleMinus" class="rp-scale-btn" title="Decrease">−</button>
+              <span style="font-size:0.84rem; font-weight:700; min-width:74px; text-align:center;">
+                ${servCount} ${isDrink ? (servCount === 1 ? 'Drink' : 'Drinks') : (servCount === 1 ? 'Serving' : 'Servings')}
+              </span>
+              <button type="button" id="btnRpScalePlus" class="rp-scale-btn" title="Increase">+</button>
+            </div>
+          </div>
+
+          ${drinkSpecs.length ? `<div class="rp-drink-specs">${drinkSpecs.map(sp => `<span class="rp-spec-pill">${escapeHtml(sp)}</span>`).join('')}</div>` : ''}
+
+          <div class="rp-body-grid">
+            <section class="rp-card">
+              <h2 class="rp-card-title">
+                <span>${isDrink ? '🍋 Drink Ingredients' : '🥗 Ingredients'}</span>
+                <span class="rp-card-count">${ings.filter(i => i.checked).length}/${ings.length}</span>
+              </h2>
+              <ul class="rp-ing-list">${ingsHtml}</ul>
+            </section>
+
+            <section class="rp-card">
+              <h2 class="rp-card-title">
+                <span>${isDrink ? '🍸 Mixing Steps' : '👩‍🍳 Instructions'}</span>
+                <span class="rp-card-count">${steps.filter(s => s.done).length}/${steps.length}</span>
+              </h2>
+              <ol class="rp-steps-list">${stepsHtml}</ol>
+            </section>
+          </div>
+
+          ${(r.notes || '').trim() ? `
+            <section class="rp-notes-card">
+              <h3 class="rp-notes-title">${isDrink ? '📝 Bartender / Barista Notes' : "📝 Chef's Notes & Tips"}</h3>
+              <div class="rp-notes-body">${escapeHtml(r.notes.trim())}</div>
+            </section>` : ''}
+        `;
+      }
+
+      // Hook into renderRecipe & renderNoteEditor (Food & Drink Recipes ONLY!)
+      injectPolishedRecipeCss();
+
+      if (typeof renderRecipe === 'function') {
+        const _origRenderRecipeView = renderRecipe;
+        renderRecipe = function (note) {
+          _origRenderRecipeView(note);
+          ensureRecipeEditAndViewEls();
+          if (!recipeModeMap.has(note.id)) {
+            recipeModeMap.set(note.id, recipeHasContent(note) ? 'view' : 'edit');
+          }
+          const isView = recipeModeMap.get(note.id) === 'view';
+          const container = document.getElementById('recipeContainer');
+          container.classList.toggle('recipe-show-view', isView);
+          document.body.classList.toggle('recipe-view-active', isView);
+          if (isView) renderPolishedRecipeView(note);
+        };
+      }
+
+      const _origRenderNoteEditorRv = renderNoteEditor;
+      renderNoteEditor = function (book) {
+        const loc = findNoteLocation(book, currentNoteId);
+        if (!loc || loc.note.type !== 'recipe') {
+          document.body.classList.remove('recipe-view-active');
+        }
+        _origRenderNoteEditorRv(book);
+      };
+
+      const _origShowLibraryViewRv = showLibraryView;
+      showLibraryView = function () {
+        document.body.classList.remove('recipe-view-active');
+        _origShowLibraryViewRv();
+      };
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
