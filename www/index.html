@@ -8809,17 +8809,8 @@ function openBookModal(bookId = null, defaultShelf = '') {
         });
       }
 
-    function renderBudgetV2(note) {
-        const nec = document.getElementById('noteEditorContainer');
+      function renderBudgetV2(note) {
         const container = document.getElementById('sheetContainer');
-        const bss = document.getElementById('bookSheetScroll');
-        if (nec && container && bss && bss.contains(container)) {
-          nec.appendChild(container);
-          const pNav = document.getElementById('bookPageNavBar');
-          const sBar = document.querySelector('.note-statusbar');
-          if (pNav) nec.appendChild(pNav);
-          if (sBar) nec.appendChild(sBar);
-        }
         if (!container || !note?.sheet) return;
         const sheet = note.sheet;
         const cur = sheet.currency || '$';
