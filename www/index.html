@@ -1773,8 +1773,7 @@
     </div>
   </div>
   <div id="appToast" class="app-toast"></div>
- <script>window.onerror = function(m,s,l){ alert('ERROR line ' + l + ': ' + m); };</script> 
-  <script>
+ <script>window.onerror = function(m,s,l){ alert('ERROR line ' + l + ': ' + m); }; setTimeout(function(){ var m=document.getElementById('localFolderModalBackdrop'),sc=document.getElementById('shelvesContainer'); alert('CHECK | modal='+(m?getComputedStyle(m).display:'missing')+' | books='+document.querySelectorAll('.book-card,.book-spine').length+' | shelfH='+(sc?sc.offsetHeight:'missing')); }, 1500);</script> 
     (() => {
       const DB_NAME = 'FolioLibraryDB';
       const DB_STORE = 'kv';
