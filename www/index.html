@@ -8558,6 +8558,181 @@ function openBookModal(bookId = null, defaultShelf = '') {
           ensureQuickManualBars(note);
         };
       }
+      // ================= FIX HORIZONTAL CUTOFF ON BOOK EDITING & MODALS =================
+      (function injectCutoffFixStyles() {
+        if (document.getElementById('folioCutoffFixStyles')) return;
+        const st = document.createElement('style');
+        st.id = 'folioCutoffFixStyles';
+        st.textContent = `
+          /* Prevent global horizontal spill */
+          html, body {
+            overflow-x: hidden !important;
+            max-width: 100vw !important;
+            width: 100% !important;
+          }
+
+          /* 1. FIX: Book Edit & Create Modal Window Cutoff */
+          .modal-backdrop {
+            padding: clamp(8px, 2.5vw, 16px) !important;
+            box-sizing: border-box !important;
+          }
+          .modal {
+            width: 100% !important;
+            max-width: min(520px, calc(100vw - 16px)) !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+          }
+          .modal-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            padding: 12px 14px !important;
+          }
+          .modal-header h3, #bookModalTitle {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            font-size: 1.05rem !important;
+            margin: 0 !important;
+          }
+          .modal-header > div {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            flex-shrink: 0 !important;
+          }
+          .modal-body {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+            padding: 14px !important;
+          }
+          .field, .field input, .field textarea, .field select {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+          }
+          .cover-editor-row {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            flex-wrap: wrap !important;
+          }
+          .sec-row {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+          }
+          .sec-row span {
+            min-width: 0 !important;
+            word-break: break-word !important;
+          }
+
+          /* 2. FIX: Book Sheet & Workspace Screen Cutoff */
+          .app-body, #bookView, .note-workspace, #noteEditorContainer {
+            min-width: 0 !important;
+            max-width: 100vw !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+          }
+          .note-toolbar-top {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 8px 12px !important;
+          }
+          .note-meta-controls {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            flex-wrap: wrap !important;
+          }
+
+          .book-sheet-scroll {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+            padding-left: clamp(8px, 2.5vw, 18px) !important;
+            padding-right: clamp(8px, 2.5vw, 18px) !important;
+          }
+          .book-sheet {
+            width: 100% !important;
+            max-width: 780px !important;
+            box-sizing: border-box !important;
+            min-width: 0 !important;
+            overflow-x: hidden !important;
+          }
+
+          .editor-area {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+          }
+          .editor-pane, .reader-pane {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+          }
+          .note-textarea, .reader-content, .lyrics-textarea {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+          }
+
+          /* Stack split view vertically if screen is narrow to prevent side cutoff */
+          @media (max-width: 768px) {
+            .editor-area {
+              flex-direction: column !important;
+            }
+            .reader-pane {
+              border-left: none !important;
+              border-top: 1px solid var(--border) !important;
+            }
+            .note-title-bar, .sheet-running-header {
+              padding-left: 14px !important;
+              padding-right: 14px !important;
+              box-sizing: border-box !important;
+            }
+            .note-textarea, .reader-pane {
+              padding-left: 14px !important;
+              padding-right: 14px !important;
+            }
+            .book-sheet.journal-style {
+              padding-left: 4px !important;
+            }
+            .book-sheet.journal-style .note-title-bar,
+            .book-sheet.journal-style .sheet-running-header,
+            .book-sheet.journal-style .journal-meta-bar,
+            .book-sheet.journal-style .note-textarea,
+            .book-sheet.journal-style .reader-pane {
+              padding-left: 32px !important;
+            }
+
+            /* Recipe ingredient & step rows responsive sizing */
+            .recipe-hero, .recipe-sections, .recipe-kind-bar {
+              padding-left: 12px !important;
+              padding-right: 12px !important;
+              box-sizing: border-box !important;
+            }
+            .recipe-ing-row {
+              grid-template-columns: 20px 48px 58px minmax(0, 1fr) 22px !important;
+              gap: 4px !important;
+              max-width: 100% !important;
+              box-sizing: border-box !important;
+            }
+            .recipe-step-row {
+              grid-template-columns: 20px 22px minmax(0, 1fr) 22px !important;
+              gap: 4px !important;
+              max-width: 100% !important;
+              box-sizing: border-box !important;
+            }
+          }
+        `;
+        document.head.appendChild(st);
+      })();
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
