@@ -1773,8 +1773,8 @@
     </div>
   </div>
   <div id="appToast" class="app-toast"></div>
- <script>window.onerror = function(m,s,l){ alert('ERROR line ' + l + ': ' + m); }; setTimeout(function(){ var m=document.getElementById('localFolderModalBackdrop'),sc=document.getElementById('shelvesContainer'); alert('CHECK | modal='+(m?getComputedStyle(m).display:'missing')+' | books='+document.querySelectorAll('.book-card,.book-spine').length+' | shelfH='+(sc?sc.offsetHeight:'missing')); }, 1500);</script> 
-    (() => {
+<script>window.onerror = function(m,s,l){ alert('ERROR line ' + l + ': ' + m); }; setTimeout(function(){ var s = document.querySelector('style'), t = s ? s.textContent : ''; var o = (t.match(/\{/g)||[]).length, c = (t.match(/\}/g)||[]).length; var co = (t.match(/\/\*/g)||[]).length, cc = (t.match(/\*\//g)||[]).length; var rules = s && s.sheet ? s.sheet.cssRules.length : -1; var lv = document.getElementById('libraryView'); alert('CSS {='+o+' }='+c+' | /*='+co+' */='+cc+' | rules='+rules+' | lib='+(lv?getComputedStyle(lv).display:'no')+' | libH='+(lv?lv.offsetHeight:0)); }, 1500);</script>
+  (() => {
       const DB_NAME = 'FolioLibraryDB';
       const DB_STORE = 'kv';
       const DB_KEY = 'library_v2';
