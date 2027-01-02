@@ -8391,6 +8391,173 @@ function openBookModal(bookId = null, defaultShelf = '') {
 
       // Run device theme check immediately on startup
       applyDeviceDefaultTheme();
+      // ================= QUICK MANUAL INGREDIENTS & STEPS ENGINE =================
+      const QUICK_FOOD_STAPLES = ['Salt', 'Black pepper', 'Olive oil', 'Garlic', 'Butter', 'Onion', 'Water', 'Sugar', 'Flour', 'Egg', 'Lemon juice', 'Soy sauce'];
+      const QUICK_DRINK_STAPLES = ['Ice', 'Simple syrup', 'Lime juice', 'Lemon juice', 'Club soda', 'Angostura bitters', 'Tonic water', 'Mint sprig', 'Orange peel'];
+      const QUICK_FOOD_ACTIONS = ['Preheat oven to 375°F', 'Bring a pot of salted water to boil', 'Whisk ingredients together in a bowl', 'Simmer over medium-low heat for 15 min', 'Season with salt and pepper to taste', 'Bake until golden brown', 'Garnish and serve warm'];
+      const QUICK_DRINK_ACTIONS = ['Fill shaker or glass with ice', 'Add all ingredients and shake vigorously for 15 seconds', 'Strain into chilled glass over fresh ice', 'Stir gently with bar spoon for 30 seconds', 'Top with club soda', 'Express citrus peel and garnish'];
+
+      function injectQuickManualStyles() {
+        if (document.getElementById('folioQuickManualStyles')) return;
+        const st = document.createElement('style');
+        st.id = 'folioQuickManualStyles';
+        st.textContent = `
+          .quick-manual-box {
+            display: flex; flex-direction: column; gap: 6px;
+            background: rgba(139, 69, 19, 0.04);
+            border: 1px dashed var(--border);
+            border-radius: 9px;
+            padding: 9px 11px;
+            margin-bottom: 10px;
+          }
+          .quick-manual-row {
+            display: flex; gap: 6px; align-items: center;
+          }
+          .quick-manual-input {
+            flex: 1; min-width: 0;
+            padding: 8px 11px; border-radius: 7px;
+            border: 1px solid var(--border); background: var(--bg-surface);
+            font-family: var(--font-serif); font-size: 0.92rem; outline: none;
+          }
+          .quick-manual-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(139,69,19,0.15);
+          }
+          .quick-chips-scroll {
+            display: flex; gap: 5px; overflow-x: auto; padding: 2px 0;
+            scrollbar-width: none; -webkit-overflow-scrolling: touch;
+          }
+          .quick-chips-scroll::-webkit-scrollbar { display: none; }
+          .quick-staple-chip {
+            flex: 0 0 auto; padding: 3px 9px; border-radius: 999px;
+            background: var(--bg-surface); border: 1px solid var(--border);
+            font-size: 0.74rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+            white-space: nowrap; user-select: none;
+          }
+          .quick-staple-chip:hover, .quick-staple-chip:active {
+            background: var(--accent); color: #fff; border-color: var(--accent);
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      function ensureQuickManualBars(note) {
+        if (!note || note.type !== 'recipe') return;
+        const r = note.recipe || {};
+        const isDrink = r.kind === 'drink';
+        const container = document.getElementById('recipeContainer');
+        if (!container) return;
+
+        injectQuickManualStyles();
+
+        // 1. Quick Manual Ingredients Bar
+        const ingList = document.getElementById('recipeIngList');
+        if (ingList && !document.getElementById('quickManualIngBox')) {
+          const box = document.createElement('div');
+          box.id = 'quickManualIngBox';
+          box.className = 'quick-manual-box';
+          ingList.parentElement.insertBefore(box, ingList);
+        }
+        const ingBox = document.getElementById('quickManualIngBox');
+        if (ingBox) {
+          const staples = isDrink ? QUICK_DRINK_STAPLES : QUICK_FOOD_STAPLES;
+          ingBox.innerHTML = `
+            <div class="quick-manual-row">
+              <input type="text" id="inputQuickManualIng" class="quick-manual-input" placeholder="${isDrink ? 'Quick add drink ingredient: e.g. 2 oz bourbon, 3/4 oz lemon juice (Enter)' : 'Quick add ingredient: e.g. 2 cups flour, 1 tbsp olive oil (Enter)'}" />
+              <button type="button" id="btnApplyQuickManualIng" class="btn btn-primary btn-sm">+ Add</button>
+            </div>
+            <div class="quick-chips-scroll">
+              ${staples.map(s => `<button type="button" class="quick-staple-chip" data-staple-item="${escapeHtml(s)}">+ ${escapeHtml(s)}</button>`).join('')}
+            </div>`;
+
+          const inp = document.getElementById('inputQuickManualIng');
+          const addFn = () => {
+            const raw = inp.value.trim();
+            if (!raw) return;
+            const parsed = typeof parseIngredientLine === 'function' ? parseIngredientLine(raw) : { qty: '', unit: '', item: raw, checked: false };
+            r.ingredients = r.ingredients || [];
+            r.ingredients.push(parsed);
+            saveState();
+            renderRecipe(note);
+            setTimeout(() => {
+              const freshInp = document.getElementById('inputQuickManualIng');
+              if (freshInp) { freshInp.value = ''; freshInp.focus(); }
+            }, 20);
+          };
+
+          document.getElementById('btnApplyQuickManualIng').onclick = addFn;
+          inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addFn(); } };
+
+          ingBox.querySelector('.quick-chips-scroll').onclick = e => {
+            const chip = e.target.closest('[data-staple-item]');
+            if (!chip) return;
+            const item = chip.dataset.stapleItem;
+            r.ingredients = r.ingredients || [];
+            r.ingredients.push({ qty: '', unit: '', item, checked: false });
+            saveState();
+            renderRecipe(note);
+            showToast(`Added ${item}`);
+          };
+        }
+
+        // 2. Quick Manual Steps Bar
+        const stepsList = document.getElementById('recipeStepsList');
+        if (stepsList && !document.getElementById('quickManualStepsBox')) {
+          const box = document.createElement('div');
+          box.id = 'quickManualStepsBox';
+          box.className = 'quick-manual-box';
+          stepsList.parentElement.insertBefore(box, stepsList);
+        }
+        const stepsBox = document.getElementById('quickManualStepsBox');
+        if (stepsBox) {
+          const actions = isDrink ? QUICK_DRINK_ACTIONS : QUICK_FOOD_ACTIONS;
+          stepsBox.innerHTML = `
+            <div class="quick-manual-row">
+              <input type="text" id="inputQuickManualStep" class="quick-manual-input" placeholder="${isDrink ? 'Quick add mixing step: e.g. Shake vigorously with ice for 15s (Enter)' : 'Quick add cooking step: e.g. Simmer on medium heat for 10 min (Enter)'}" />
+              <button type="button" id="btnApplyQuickManualStep" class="btn btn-primary btn-sm">+ Add Step</button>
+            </div>
+            <div class="quick-chips-scroll">
+              ${actions.map(a => `<button type="button" class="quick-staple-chip" data-action-text="${escapeHtml(a)}">+ ${escapeHtml(a)}</button>`).join('')}
+            </div>`;
+
+          const sInp = document.getElementById('inputQuickManualStep');
+          const addStepFn = () => {
+            const raw = sInp.value.trim();
+            if (!raw) return;
+            r.steps = r.steps || [];
+            r.steps.push({ text: raw.replace(/^\d+[.)]\s*/, ''), done: false });
+            saveState();
+            renderRecipe(note);
+            setTimeout(() => {
+              const freshSInp = document.getElementById('inputQuickManualStep');
+              if (freshSInp) { freshSInp.value = ''; freshSInp.focus(); }
+            }, 20);
+          };
+
+          document.getElementById('btnApplyQuickManualStep').onclick = addStepFn;
+          sInp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addStepFn(); } };
+
+          stepsBox.querySelector('.quick-chips-scroll').onclick = e => {
+            const chip = e.target.closest('[data-action-text]');
+            if (!chip) return;
+            const text = chip.dataset.actionText;
+            r.steps = r.steps || [];
+            r.steps.push({ text, done: false });
+            saveState();
+            renderRecipe(note);
+            showToast('Added step!');
+          };
+        }
+      }
+
+      // Attach quick manual inputs whenever a recipe is rendered in edit mode
+      if (typeof renderRecipe === 'function') {
+        const _origRenderRecipeQuickBars = renderRecipe;
+        renderRecipe = function (note) {
+          _origRenderRecipeQuickBars(note);
+          ensureQuickManualBars(note);
+        };
+      }
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
