@@ -318,10 +318,9 @@
     .book-sheet {
       width: 100%; max-width: 780px; flex: 0 0 auto; height: auto; min-height: calc(100% - 10px);
       background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
-      box-shadow: var(--shadow-sheet); display: flex; flex-direction: column; position: relative; overflow-x: clip; overflow-y: visible;
+     box-shadow: var(--shadow-sheet); display: flex; flex-direction: column; position: relative; overflow-x: clip; overflow-y: visible;
     }
-    }
-    .book-sheet::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(to right, rgba(0,0,0,0.06), transparent); pointer-events: none; z-index: 1; }
+    .book-sheet::before { { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(to right, rgba(0,0,0,0.06), transparent); pointer-events: none; z-index: 1; }
     .book-sheet.journal-style { padding-left: 16px; }
     .book-sheet.journal-style::after { content: ""; position: absolute; left: 44px; top: 0; bottom: 0; width: 1.5px; background: var(--journal-margin); pointer-events: none; z-index: 1; }
 
@@ -1301,6 +1300,7 @@
                 <textarea id="lyricsTextarea" class="lyrics-textarea" placeholder="Tap + Verse or + Chorus above, or type lyrics here... Use [G], [C], [Am] for chords!"></textarea>
                 <div id="lyricsPerformView" class="lyrics-perform"></div>
               </div>
+            </div>
           </div>
 
           <div id="sheetContainer" class="sheet-container">
