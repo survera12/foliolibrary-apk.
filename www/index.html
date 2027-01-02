@@ -8733,6 +8733,134 @@ function openBookModal(bookId = null, defaultShelf = '') {
         `;
         document.head.appendChild(st);
       })();
+      // ================= JUST MUSIC LYRICS OPTION =================
+      (function injectJustLyricsStyles() {
+        if (document.getElementById('folioJustLyricsStyles')) return;
+        const st = document.createElement('style');
+        st.id = 'folioJustLyricsStyles';
+        st.textContent = `
+          /* Just Lyrics Mode Styling */
+          .lyrics-container.plain-lyrics-mode .lyrics-meta-grid > div:not(:first-child) {
+            display: none !important;
+          }
+          .lyrics-container.plain-lyrics-mode .lyrics-meta-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .lyrics-container.plain-lyrics-mode #lyricsSectionBar [data-lyric-chord] {
+            display: none !important;
+          }
+          .lyrics-container.plain-lyrics-mode .lyric-chord {
+            display: none !important;
+          }
+          .lyrics-style-toggle {
+            display: inline-flex;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 2px;
+            margin-right: 4px;
+          }
+        `;
+        document.head.appendChild(st);
+      })();
+
+      function ensureLyricStyleSwitcherUI(note) {
+        if (!note || note.type !== 'lyrics') return;
+        const toolbar = document.querySelector('#lyricsContainer .lyrics-toolbar');
+        if (!toolbar) return;
+
+        let switcher = document.getElementById('lyricStyleSwitch');
+        if (!switcher) {
+          switcher = document.createElement('div');
+          switcher.id = 'lyricStyleSwitch';
+          switcher.className = 'mode-switch lyrics-style-toggle';
+          switcher.innerHTML = `
+            <button type="button" class="mode-btn active" data-lyric-style="chords" title="Chords & Lyrics Lead Sheet">🎸 Chords &amp; Lyrics</button>
+            <button type="button" class="mode-btn" data-lyric-style="plain" title="Clean Lyrics Only (No Chords)">🎤 Just Lyrics</button>`;
+          toolbar.insertBefore(switcher, toolbar.firstChild);
+
+          switcher.addEventListener('click', e => {
+            const btn = e.target.closest('[data-lyric-style]');
+            const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+            if (!btn || !loc || loc.note.type !== 'lyrics') return;
+            loc.note.lyrics = loc.note.lyrics || {};
+            loc.note.lyrics.style = btn.dataset.lyricStyle;
+            saveState();
+            renderLyrics(loc.note);
+            showToast(loc.note.lyrics.style === 'plain' ? 'Switched to Just Lyrics (Clean View)' : 'Switched to Chords & Lyrics');
+          });
+        }
+
+        const currentStyle = note.lyrics?.style || 'chords';
+        switcher.querySelectorAll('[data-lyric-style]').forEach(b => {
+          b.classList.toggle('active', b.dataset.lyricStyle === currentStyle);
+        });
+
+        const container = document.getElementById('lyricsContainer');
+        if (container) {
+          container.classList.toggle('plain-lyrics-mode', currentStyle === 'plain');
+        }
+
+        const pageLabel = document.getElementById('sheetPageTypeLabel');
+        if (pageLabel && currentNoteId === note.id) {
+          pageLabel.textContent = currentStyle === 'plain' ? 'Just Lyrics' : 'Song Lyrics & Chords';
+        }
+      }
+
+      // Upgrade renderLyricsPerform to cleanly hide chords in "Just Lyrics" mode
+      if (typeof renderLyricsPerform === 'function') {
+        const _origRenderLyricsPerform = renderLyricsPerform;
+        renderLyricsPerform = function (ly) {
+          const isPlain = ly?.style === 'plain';
+          if (!isPlain) {
+            _origRenderLyricsPerform(ly);
+            return;
+          }
+          // Pure clean lyrics: keep verse/chorus section badges, strip chord tags completely
+          const html = (ly.text || '').split('\n').map(raw => {
+            const t = raw.trim();
+            if (!t) return `<div class="lyric-spacer"></div>`;
+            const secMatch = t.match(/^\[(verse|chorus|pre-chorus|bridge|intro|outro|hook|solo|interlude|refrain)[^\]]*\]$/i);
+            if (secMatch) return `<div><span class="lyric-sec-badge">${escapeHtml(t.slice(1, -1))}</span></div>`;
+            // Strip any bracketed chords like [G], [Am7], [C/E]
+            const cleanLine = raw.replace(/\[(?!(verse|chorus|pre-chorus|bridge|intro|outro|hook|solo|interlude|refrain))[^\]]+\]\s?/gi, '');
+            return `<div class="lyric-line">${escapeHtml(cleanLine)}</div>`;
+          }).join('');
+
+          document.getElementById('lyricsPerformView').innerHTML = html || `<p style="color:var(--text-faint);font-style:italic;">Type or paste your lyrics in Write mode...</p>`;
+        };
+      }
+
+      // Hook into renderLyrics to sync the switcher and textarea placeholder
+      if (typeof renderLyrics === 'function') {
+        const _origRenderLyricsBase = renderLyrics;
+        renderLyrics = function (note) {
+          _origRenderLyricsBase(note);
+          ensureLyricStyleSwitcherUI(note);
+          const isPlain = note.lyrics?.style === 'plain';
+          const ta = document.getElementById('lyricsTextarea');
+          if (ta) {
+            ta.placeholder = isPlain
+              ? 'Type or paste just your lyrics here... Tap + Verse or + Chorus to organize sections!'
+              : 'Tap + Verse or + Chorus, or type lyrics here... Use [G], [C], [Am] for chords!';
+          }
+        };
+      }
+
+      // Update Markdown export so "Just Lyrics" mode doesn't export chord theory noise
+      if (typeof lyricsToMarkdown === 'function') {
+        const _origLyricsToMd = lyricsToMarkdown;
+        lyricsToMarkdown = function (ly) {
+          if (!ly || ly.style !== 'plain') return _origLyricsToMd(ly);
+          let md = `**Artist:** ${ly.artist || 'Unknown'}\n\n`;
+          const lines = (ly.text || '').split('\n').map(line => {
+            const secMatch = line.trim().match(/^\[(verse|chorus|pre-chorus|bridge|intro|outro|hook|solo|interlude|refrain)[^\]]*\]$/i);
+            if (secMatch) return `\n## ${secMatch[1].toUpperCase()}\n`;
+            return line.replace(/\[(?!(verse|chorus|pre-chorus|bridge|intro|outro|hook|solo|interlude|refrain))[^\]]+\]\s?/gi, '');
+          });
+          return (md + lines.join('\n')).trim();
+        };
+      }
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
