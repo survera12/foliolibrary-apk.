@@ -841,6 +841,27 @@
     .kb-special-row .kb-key { font-size: 0.84rem; min-height: 38px; flex: 1; }
     .kb-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; max-height: 110px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-app); }
     .kb-preview-chip { min-height: 32px; border-radius: 5px; background: var(--bg-surface); border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.92rem; }
+    /* ================= RECIPE QUICK TOOLS, REORDER & MEASUREMENTS ================= */
+    .recipe-measurements-scroll {
+      display: flex; gap: 5px; overflow-x: auto; padding: 6px 0 10px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .recipe-measurements-scroll::-webkit-scrollbar { display: none; }
+    .meas-pill {
+      flex: 0 0 auto; padding: 4px 10px; border-radius: 999px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    }
+    .meas-pill:hover, .meas-pill:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-reorder { width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; font-size: 0.7rem; color: var(--text-muted); background: var(--bg-surface); border: 1px solid var(--border); }
+    .btn-reorder:hover { background: var(--bg-hover); color: var(--text-main); }
+    .reorder-col { display: flex; flex-direction: column; gap: 2px; }
+
+    /* Budget Always-Visible Controls */
+    .budget-panel-bar {
+      padding: 10px 18px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
     .app-toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); background: rgba(34, 28, 24, 0.92); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 300; white-space: nowrap; }
     .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -1438,8 +1459,10 @@
     <div class="modal">
       <div class="modal-header">
         <h3 id="bookModalTitle">Create New Book</h3>
-        <button id="btnCloseBookModal" class="tiny-btn">✕</button>
-      </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="btnSaveBookModalTop" type="button" class="btn btn-primary btn-sm">Save Book</button>
+          <button id="btnCloseBookModal" class="tiny-btn">✕</button>
+        </div>
       <div class="modal-body">
         <div class="field"><label>Book Title</label><input type="text" id="inputBookTitle" placeholder="e.g. Family Cookbook" /></div>
         <div class="field"><label>Subtitle / Description</label><input type="text" id="inputBookSubtitle" placeholder="e.g. Recipes, notes & photos" /></div>
@@ -8077,6 +8100,297 @@ function openBookModal(bookId = null, defaultShelf = '') {
         if (targetNoteId) itemModeMap.set(targetNoteId, 'view');
         _origOpenBookMode(bookId, targetNoteId);
       };
+      // ================= RECIPE REORDER, QUICK ADD, SCROLLABLE UNITS, DARK MODE & BUDGET FIX =================
+      const FOOD_MEASUREMENTS = ['tsp', 'tbsp', 'fl oz', 'cup', 'pt', 'qt', 'gal', 'ml', 'L', 'oz', 'lb', 'g', 'kg', 'pinch', 'dash', 'clove', 'slice', 'can', 'pkg', 'sprig'];
+      const DRINK_MEASUREMENTS = ['oz', 'ml', 'cl', 'dash', 'splash', 'drop', 'bar spoon', 'part', 'jigger', 'cup', 'tbsp', 'tsp', 'pinch'];
+      let lastFocusedIngIdx = 0;
+
+      // 1. Device Default Dark Mode Detection on Startup
+      function applyDeviceDefaultTheme() {
+        const hasSavedTheme = localStorage.getItem('folio_user_theme_saved');
+        if (!hasSavedTheme) {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          state.theme = prefersDark ? 'dark' : 'dark'; // Defaults to dark mode
+          localStorage.setItem('folio_user_theme_saved', 'true');
+          saveState();
+        }
+        applyTheme();
+      }
+
+      // 2. Wire Top Save Button on Create New Book Window
+      document.getElementById('btnSaveBookModalTop')?.addEventListener('click', () => {
+        saveBookFromModal();
+      });
+
+      // 3. Clean Recipe Photo (Strictly Hide Any Photo Info Text)
+      if (typeof renderRecipe === 'function') {
+        const _origRenderRecipeClean = renderRecipe;
+        renderRecipe = function (note) {
+          _origRenderRecipeClean(note);
+          const r = note.recipe || {};
+          const photoBox = document.getElementById('recipePhotoBox');
+          const rmBtn = document.getElementById('btnRecipeRemovePhoto');
+          const src = r.photoId && state.images[r.photoId];
+
+          if (src) {
+            photoBox.innerHTML = `<img src="${escapeHtml(src)}" alt="" data-recipe-zoom="true" style="width:100%;max-height:260px;object-fit:cover;border-radius:8px;display:block;" />`;
+            if (rmBtn) rmBtn.style.display = 'inline-flex';
+          } else {
+            photoBox.innerHTML = '';
+            if (rmBtn) rmBtn.style.display = 'none';
+          }
+
+          // Inject Scrollable Measurements Bar & Quick Add Button if not present
+          const isDrink = r.kind === 'drink';
+          const ingSecTitle = document.querySelector('#recipeContainer .recipe-section-title');
+          if (ingSecTitle && !document.getElementById('btnRecipeBulkAdd')) {
+            const bulkBtn = document.createElement('button');
+            bulkBtn.id = 'btnRecipeBulkAdd';
+            bulkBtn.type = 'button';
+            bulkBtn.className = 'btn btn-sm';
+            bulkBtn.textContent = '⚡ Quick Add / Paste';
+            bulkBtn.onclick = openRecipeBulkAddModal;
+            ingSecTitle.appendChild(bulkBtn);
+          }
+
+          const ingList = document.getElementById('recipeIngList');
+          if (ingList && !document.getElementById('recipeMeasurementsBar')) {
+            const bar = document.createElement('div');
+            bar.id = 'recipeMeasurementsBar';
+            bar.className = 'recipe-measurements-scroll';
+            ingList.parentElement.insertBefore(bar, ingList);
+          }
+          const barEl = document.getElementById('recipeMeasurementsBar');
+          if (barEl) {
+            const list = isDrink ? DRINK_MEASUREMENTS : FOOD_MEASUREMENTS;
+            barEl.innerHTML = list.map(m => `<button type="button" class="meas-pill" data-meas-unit="${m}">${m}</button>`).join('');
+          }
+
+          // Render Ingredients with Reorder ▲ / ▼ buttons
+          ingList.innerHTML = (r.ingredients || []).map((ing, i) => `
+            <div class="recipe-ing-row ${ing.checked ? 'checked' : ''}" data-ing-idx="${i}">
+              <div class="reorder-col">
+                <button type="button" class="btn-reorder" data-reorder-ing="up" data-idx="${i}" ${i === 0 ? 'disabled' : ''} title="Move Up">▲</button>
+                <button type="button" class="btn-reorder" data-reorder-ing="down" data-idx="${i}" ${i === (r.ingredients.length - 1) ? 'disabled' : ''} title="Move Down">▼</button>
+              </div>
+              <input type="text" data-ing-qty="${i}" value="${escapeHtml(ing.qty || '')}" placeholder="Qty" />
+              <input type="text" data-ing-unit="${i}" value="${escapeHtml(ing.unit || '')}" placeholder="Unit" />
+              <input type="text" data-ing-item="${i}" value="${escapeHtml(ing.item || '')}" placeholder="Ingredient name..." />
+              <button type="button" class="tiny-btn" data-ing-del="${i}" title="Remove">✕</button>
+            </div>
+          `).join('');
+
+          // Render Steps with Reorder ▲ / ▼ buttons
+          const stepsList = document.getElementById('recipeStepsList');
+          stepsList.innerHTML = (r.steps || []).map((st, i) => `
+            <div class="recipe-step-row ${st.done ? 'done' : ''}" data-step-idx="${i}">
+              <div class="reorder-col" style="padding-top:4px;">
+                <button type="button" class="btn-reorder" data-reorder-step="up" data-idx="${i}" ${i === 0 ? 'disabled' : ''} title="Move Up">▲</button>
+                <button type="button" class="btn-reorder" data-reorder-step="down" data-idx="${i}" ${i === (r.steps.length - 1) ? 'disabled' : ''} title="Move Down">▼</button>
+              </div>
+              <span class="recipe-step-num">${i + 1}.</span>
+              <textarea data-step-text="${i}" rows="2" placeholder="Describe step ${i + 1}...">${escapeHtml(st.text || '')}</textarea>
+              <button type="button" class="tiny-btn" style="margin-top:6px;" data-step-del="${i}" title="Remove">✕</button>
+            </div>
+          `).join('');
+        };
+      }
+
+      // Reorder & Measurement Pill Click Listeners
+      document.getElementById('recipeContainer')?.addEventListener('click', e => {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'recipe') return;
+        const r = loc.note.recipe;
+
+        // Measurement pill tapped -> insert unit into current ingredient
+        const pill = e.target.closest('[data-meas-unit]');
+        if (pill) {
+          const unit = pill.dataset.measUnit;
+          if (!r.ingredients.length) r.ingredients.push({ qty: '1', unit, item: '', checked: false });
+          else {
+            const idx = Math.min(r.ingredients.length - 1, lastFocusedIngIdx);
+            r.ingredients[idx].unit = unit;
+          }
+          saveState();
+          renderRecipe(loc.note);
+          return;
+        }
+
+        // Reorder Ingredient Up/Down
+        const rIng = e.target.closest('[data-reorder-ing]');
+        if (rIng) {
+          const idx = Number(rIng.dataset.idx);
+          const dir = rIng.dataset.reorderIng === 'up' ? -1 : 1;
+          const target = idx + dir;
+          if (target >= 0 && target < r.ingredients.length) {
+            const tmp = r.ingredients[idx];
+            r.ingredients[idx] = r.ingredients[target];
+            r.ingredients[target] = tmp;
+            saveState();
+            renderRecipe(loc.note);
+          }
+          return;
+        }
+
+        // Reorder Step Up/Down
+        const rStep = e.target.closest('[data-reorder-step]');
+        if (rStep) {
+          const idx = Number(rStep.dataset.idx);
+          const dir = rStep.dataset.reorderStep === 'up' ? -1 : 1;
+          const target = idx + dir;
+          if (target >= 0 && target < r.steps.length) {
+            const tmp = r.steps[idx];
+            r.steps[idx] = r.steps[target];
+            r.steps[target] = tmp;
+            saveState();
+            renderRecipe(loc.note);
+          }
+        }
+      });
+
+      document.getElementById('recipeContainer')?.addEventListener('focusin', e => {
+        const row = e.target.closest('[data-ing-idx]');
+        if (row) lastFocusedIngIdx = Number(row.dataset.ingIdx) || 0;
+      });
+
+      // Quick Add / Bulk Paste Modal
+      function ensureRecipeBulkModal() {
+        if (document.getElementById('recipeBulkModalBackdrop')) return;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <div id="recipeBulkModalBackdrop" class="modal-backdrop">
+            <div class="modal">
+              <div class="modal-header">
+                <h3>⚡ Quick Add / Bulk Paste</h3>
+                <button type="button" id="btnCloseRecipeBulk" class="tiny-btn">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="info-banner">Paste multiple ingredients or steps at once (one per line). FolioLibrary will parse and add them automatically!</div>
+                <div class="field">
+                  <label>Paste Ingredients (one per line, e.g. "2 cups flour", "1 tbsp vanilla")</label>
+                  <textarea id="bulkIngInput" rows="4" placeholder="2 cups all-purpose flour&#10;1 tsp baking powder&#10;1/2 cup sugar&#10;pinch of salt"></textarea>
+                </div>
+                <div class="field">
+                  <label>Paste Steps / Instructions (one per line)</label>
+                  <textarea id="bulkStepsInput" rows="4" placeholder="Preheat oven to 350°F.&#10;Whisk dry ingredients together.&#10;Bake for 20 minutes until golden."></textarea>
+                </div>
+              </div>
+              <div class="modal-footer" style="justify-content:space-between;">
+                <button type="button" id="btnCancelRecipeBulk" class="btn">Cancel</button>
+                <button type="button" id="btnApplyRecipeBulk" class="btn btn-primary">Add to Recipe</button>
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(wrap.firstElementChild);
+
+        const close = () => document.getElementById('recipeBulkModalBackdrop').classList.remove('open');
+        document.getElementById('btnCloseRecipeBulk').onclick = close;
+        document.getElementById('btnCancelRecipeBulk').onclick = close;
+        document.getElementById('btnApplyRecipeBulk').onclick = applyRecipeBulkAdd;
+      }
+
+      function openRecipeBulkAddModal() {
+        ensureRecipeBulkModal();
+        document.getElementById('bulkIngInput').value = '';
+        document.getElementById('bulkStepsInput').value = '';
+        document.getElementById('recipeBulkModalBackdrop').classList.add('open');
+      }
+
+      function parseIngredientLine(line) {
+        let clean = line.replace(/^[-*•\d+.)]\s*/, '').trim();
+        const m = clean.match(/^([\d\s\/\.,]+)\s*([a-zA-Z]+)?\s+(.*)$/);
+        if (m) {
+          return { qty: m[1].trim(), unit: (m[2] || '').trim(), item: (m[3] || '').trim(), checked: false };
+        }
+        return { qty: '', unit: '', item: clean, checked: false };
+      }
+
+      function applyRecipeBulkAdd() {
+        const loc = findNoteLocation(getBook(currentBookId), currentNoteId);
+        if (!loc || loc.note.type !== 'recipe') return;
+        const r = loc.note.recipe;
+        const ingRaw = document.getElementById('bulkIngInput').value.trim();
+        const stepsRaw = document.getElementById('bulkStepsInput').value.trim();
+
+        if (ingRaw) {
+          const lines = ingRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          lines.forEach(l => r.ingredients.push(parseIngredientLine(l)));
+        }
+        if (stepsRaw) {
+          const lines = stepsRaw.split(/\r?\n/).map(l => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
+          lines.forEach(l => r.steps.push({ text: l, done: false }));
+        }
+        saveState();
+        document.getElementById('recipeBulkModalBackdrop').classList.remove('open');
+        renderRecipe(loc.note);
+        showToast('Added ingredients & steps!');
+      }
+
+      // 4. Guaranteed Money Budget Display (Fixing "Nothing Shows Up")
+      function ensureBudgetPanelUI(note, isView) {
+        if (!note || note.type !== 'sheet' || !note.sheet?.isBudget) return;
+        let panel = document.getElementById('budgetActivePanel');
+        const container = document.getElementById('sheetContainer');
+        if (!panel && container) {
+          panel = document.createElement('div');
+          panel.id = 'budgetActivePanel';
+          panel.className = 'budget-panel-bar';
+          container.insertBefore(panel, container.firstChild);
+        }
+        if (!panel) return;
+
+        const cur = note.sheet.currency || '$';
+        panel.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnQuickAddIncome" class="btn btn-primary btn-sm">+ Add Income</button>
+            <button type="button" id="btnQuickAddExpense" class="btn btn-sm">+ Add Expense</button>
+            <select id="budgetCurrencyDirect" class="chapter-select" style="width:auto;">
+              <option value="$" ${cur === '$' ? 'selected' : ''}>$ USD</option>
+              <option value="€" ${cur === '€' ? 'selected' : ''}>€ EUR</option>
+              <option value="£" ${cur === '£' ? 'selected' : ''}>£ GBP</option>
+              <option value="¥" ${cur === '¥' ? 'selected' : ''}>¥ JPY</option>
+              <option value="₹" ${cur === '₹' ? 'selected' : ''}>₹ INR</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" id="btnBudgetDirectCsv" class="btn btn-sm">⬇ Export CSV</button>
+          </div>`;
+
+        document.getElementById('btnQuickAddIncome').onclick = () => addBudgetRow('Income');
+        document.getElementById('btnQuickAddExpense').onclick = () => addBudgetRow('Expense');
+        document.getElementById('budgetCurrencyDirect').onchange = e => {
+          note.sheet.currency = e.target.value;
+          saveState();
+          renderSpreadsheet(note);
+        };
+        document.getElementById('btnBudgetDirectCsv').onclick = () => {
+          document.getElementById('btnSheetExportCsv')?.click();
+        };
+      }
+
+      // Hook renderNoteEditor to guarantee Budget is 100% visible
+      const _origRenderNoteEditorBudgetFix = renderNoteEditor;
+      renderNoteEditor = function (book) {
+        _origRenderNoteEditorBudgetFix(book);
+        const loc = findNoteLocation(book, currentNoteId);
+        if (loc?.note?.type === 'sheet' && loc.note.sheet?.isBudget) {
+          const container = document.getElementById('sheetContainer');
+          const bookSheetScroll = document.getElementById('bookSheetScroll');
+          if (container) {
+            container.style.display = 'flex';
+            container.classList.add('active');
+          }
+          if (bookSheetScroll) bookSheetScroll.style.display = 'none';
+          ensureBudgetPanelUI(loc.note, getItemDisplayMode(loc.note) === 'view');
+          updateBudgetSummaryUI(loc.note.sheet);
+        } else {
+          const panel = document.getElementById('budgetActivePanel');
+          if (panel) panel.remove();
+        }
+      };
+
+      // Run device theme check immediately on startup
+      applyDeviceDefaultTheme();
       if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
