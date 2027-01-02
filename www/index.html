@@ -1453,15 +1453,14 @@
     </div>
   </div>
 
-  <!-- BOOK COVER & DETAILS MODAL -->
-  <div id="bookModalBackdrop" class="modal-backdrop">
+<!-- BOOK COVER & DETAILS WINDOW -->
+  <div id="bookModalBackdrop" class="modal-backdrop book-editor-window">
     <div class="modal">
       <div class="modal-header">
+        <button id="btnCloseBookModal" type="button" class="btn btn-sm">← Back</button>
         <h3 id="bookModalTitle">Create New Book</h3>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <button id="btnSaveBookModalTop" type="button" class="btn btn-primary btn-sm">Save Book</button>
-          <button id="btnCloseBookModal" class="tiny-btn">✕</button>
-        </div>
+        <button id="btnSaveBookModalTop" type="button" class="btn btn-primary btn-sm">Save Book</button>
+      </div>
       <div class="modal-body">
         <div class="field"><label>Book Title</label><input type="text" id="inputBookTitle" placeholder="e.g. Family Cookbook" /></div>
         <div class="field"><label>Subtitle / Description</label><input type="text" id="inputBookSubtitle" placeholder="e.g. Recipes, notes & photos" /></div>
@@ -1470,6 +1469,7 @@
           <select id="selectBookShelf"></select>
           <input type="text" id="inputCustomShelf" placeholder="Type new category name..." style="display:none; margin-top:4px;" />
         </div>
+        <div class="field">
           <label>Book Cover Picture</label>
           <div class="cover-editor-row">
             <div id="bookCoverPreview" class="cover-preview-thumb">Cover</div>
